@@ -1,0 +1,30 @@
+<section class="feed-shell">
+  <div class="feed-header">
+    <div>
+      <span class="eyebrow">Inicio</span>
+      <h1>Publicaciones</h1>
+    </div>
+    <button class="primary-button" type="button">Nueva publicación</button>
+  </div>
+
+  <article class="post-card" *ngFor="let publicacion of publicaciones">
+    <div class="post-header">
+      <div class="user-badge">{{ publicacion.autor.charAt(0) }}</div>
+      <div>
+        <h2>{{ publicacion.titulo }}</h2>
+        <p>{{ publicacion.autor }} · {{ publicacion.fecha }}</p>
+      </div>
+    </div>
+
+    <p class="post-message">{{ publicacion.mensaje }}</p>
+
+    <img *ngIf="publicacion.imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" class="post-image" />
+
+    <div class="post-actions">
+      <button type="button" (click)="alternarLike(publicacion)" [class.liked]="publicacion.meGusta">
+        Me gusta · {{ publicacion.cantidadLikes }}
+      </button>
+      <button type="button" class="muted-button" (click)="eliminarPublicacion(publicacion.id)">Eliminar</button>
+    </div>
+  </article>
+</section>

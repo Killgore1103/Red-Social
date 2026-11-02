@@ -1,0 +1,42 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="eyebrow">Bienvenido</span>
+      <h1>Iniciar sesión</h1>
+    </div>
+
+    <form [formGroup]="formularioInicioSesion" (ngSubmit)="onSubmit()" novalidate>
+      <label>
+        <span>Correo o nombre de usuario</span>
+        <input type="text" formControlName="identificadorUsuario" placeholder="juan@correo.com o juan123" />
+      </label>
+
+      <div class="field-error" *ngIf="formularioInicioSesion.controls.identificadorUsuario.touched && formularioInicioSesion.controls.identificadorUsuario.invalid">
+        Este campo es obligatorio.
+      </div>
+
+      <label>
+        <span>Contraseña</span>
+        <input type="password" formControlName="contrasena" placeholder="********" />
+      </label>
+
+      <div class="field-error" *ngIf="formularioInicioSesion.controls.contrasena.touched && formularioInicioSesion.controls.contrasena.invalid">
+        <ng-container *ngIf="formularioInicioSesion.controls.contrasena.errors?.['required']">La contraseña es obligatoria.</ng-container>
+        <ng-container *ngIf="formularioInicioSesion.controls.contrasena.errors?.['fortalezaContrasena']">
+          La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.
+        </ng-container>
+      </div>
+
+      <button type="submit" class="primary-button">Entrar</button>
+    </form>
+
+    <p class="status-message" *ngIf="mensajeEstado">
+      {{ mensajeEstado }}
+    </p>
+
+    <div class="auth-footer">
+      <span>¿Todavía no tenés cuenta?</span>
+      <a routerLink="/registro">Regístrate</a>
+    </div>
+  </div>
+</section>

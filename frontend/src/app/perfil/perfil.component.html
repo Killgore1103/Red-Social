@@ -1,0 +1,37 @@
+<section class="profile-shell">
+  <div class="profile-card">
+    <div class="profile-header">
+      <img [src]="usuario.imagenPerfil" [alt]="usuario.nombre" class="avatar" />
+      <div>
+        <span class="eyebrow">Perfil</span>
+        <h1>{{ usuario.nombre }}</h1>
+        <p class="username">{{ usuario.nombreUsuario }}</p>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div>
+        <h2>Sobre mí</h2>
+        <p>{{ usuario.biografia }}</p>
+      </div>
+
+      <div>
+        <h2>Datos</h2>
+        <ul>
+          <li><strong>Correo:</strong> {{ usuario.correo }}</li>
+          <li><strong>Fecha de nacimiento:</strong> {{ usuario.fechaNacimiento }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="posts-block">
+      <h2>Últimas 3 publicaciones</h2>
+      <div class="mini-posts" *ngFor="let publicacion of ultimasPublicaciones">
+        <div class="mini-post">
+          <span>{{ publicacion.titulo }}</span>
+          <small>{{ publicacion.comentarios }} comentarios</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

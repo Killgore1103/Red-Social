@@ -1,0 +1,85 @@
+<section class="auth-shell">
+  <div class="auth-card wide-card">
+    <div class="auth-header">
+      <span class="eyebrow">Unite a la comunidad</span>
+      <h1>Crear cuenta</h1>
+    </div>
+
+    <form [formGroup]="formularioRegistro" (ngSubmit)="onSubmit()" novalidate>
+      <div class="two-columns">
+        <label>
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" placeholder="Nombre" />
+        </label>
+
+        <label>
+          <span>Apellido</span>
+          <input type="text" formControlName="apellido" placeholder="Apellido" />
+        </label>
+      </div>
+
+      <div class="two-columns">
+        <label>
+          <span>Correo</span>
+          <input type="email" formControlName="correo" placeholder="tu@email.com" />
+        </label>
+
+        <label>
+          <span>Usuario</span>
+          <input type="text" formControlName="nombreUsuario" placeholder="usuario123" />
+        </label>
+      </div>
+
+      <div class="two-columns">
+        <label>
+          <span>Fecha de nacimiento</span>
+          <input type="date" formControlName="fechaNacimiento" />
+        </label>
+
+        <label>
+          <span>Foto de perfil</span>
+          <input type="file" formControlName="imagenPerfil" accept="image/*" />
+        </label>
+      </div>
+
+      <label>
+        <span>Descripción breve</span>
+        <textarea rows="3" formControlName="biografia" placeholder="Contanos un poco sobre vos..."></textarea>
+      </label>
+
+      <div class="two-columns">
+        <label>
+          <span>Contraseña</span>
+          <input type="password" formControlName="contrasena" placeholder="********" />
+        </label>
+
+        <label>
+          <span>Repetir contraseña</span>
+          <input type="password" formControlName="repetirContrasena" placeholder="********" />
+        </label>
+      </div>
+
+      <div class="field-error" *ngIf="formularioRegistro.touched && formularioRegistro.errors?.['contrasenasNoCoinciden']">
+        Las contraseñas no coinciden.
+      </div>
+
+      <div class="field-error" *ngIf="formularioRegistro.controls.contrasena.touched && formularioRegistro.controls.contrasena.invalid">
+        <ng-container *ngIf="formularioRegistro.controls.contrasena.errors?.['required']">La contraseña es obligatoria.</ng-container>
+        <ng-container *ngIf="formularioRegistro.controls.contrasena.errors?.['fortalezaContrasena']">
+          Debe tener al menos 8 caracteres, una mayúscula y un número.
+        </ng-container>
+      </div>
+
+      <button type="submit" class="primary-button">Registrarme</button>
+    </form>
+
+    <p class="status-message" *ngIf="mensajeEstado">
+      {{ mensajeEstado }}
+    </p>
+
+    <div class="auth-footer">
+      <span>¿Ya tenés una cuenta?</span>
+      <a routerLink="/iniciar-sesion">Iniciá sesión</a>
+    </div>
+  </div>
+</section>
