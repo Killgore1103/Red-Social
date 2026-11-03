@@ -1,36 +1,63 @@
 <section class="profile-shell">
   <div class="profile-card">
+    <div class="profile-cover" [style.background-image]="'url(' + usuario.portada + ')'">
+      <button class="primary-button" type="button">Editar perfil</button>
+    </div>
+
     <div class="profile-header">
       <img [src]="usuario.imagenPerfil" [alt]="usuario.nombre" class="avatar" />
-      <div>
+
+      <div class="profile-identity">
         <span class="eyebrow">Perfil</span>
         <h1>{{ usuario.nombre }}</h1>
         <p class="username">{{ usuario.nombreUsuario }}</p>
       </div>
     </div>
 
+    <div class="stats-row">
+      <div class="stat-item" *ngFor="let item of estadisticas">
+        <strong>{{ item.valor }}</strong>
+        <span>{{ item.etiqueta }}</span>
+      </div>
+    </div>
+
     <div class="profile-grid">
-      <div>
+      <div class="panel">
         <h2>Sobre mí</h2>
         <p>{{ usuario.biografia }}</p>
       </div>
 
-      <div>
+      <div class="panel">
         <h2>Datos</h2>
         <ul>
           <li><strong>Correo:</strong> {{ usuario.correo }}</li>
           <li><strong>Fecha de nacimiento:</strong> {{ usuario.fechaNacimiento }}</li>
+          <li><strong>Ubicación:</strong> {{ usuario.ubicacion }}</li>
+          <li><strong>Sitio web:</strong> {{ usuario.sitioWeb }}</li>
         </ul>
       </div>
     </div>
 
     <div class="posts-block">
-      <h2>Últimas 3 publicaciones</h2>
-      <div class="mini-posts" *ngFor="let publicacion of ultimasPublicaciones">
-        <div class="mini-post">
-          <span>{{ publicacion.titulo }}</span>
-          <small>{{ publicacion.comentarios }} comentarios</small>
-        </div>
+      <div class="posts-title-row">
+        <h2>Últimas publicaciones</h2>
+        <button type="button" class="muted-button">Ver todas</button>
+      </div>
+
+      <div class="mini-posts">
+        <article class="mini-post" *ngFor="let publicacion of ultimasPublicaciones">
+          <div>
+            <span class="mini-title">{{ publicacion.titulo }}</span>
+            <small>{{ publicacion.fecha }}</small>
+          </div>
+
+          <p>{{ publicacion.mensaje }}</p>
+
+          <div class="mini-metrics">
+            <span>{{ publicacion.likes }} likes</span>
+            <span>{{ publicacion.comentarios }} comentarios</span>
+          </div>
+        </article>
       </div>
     </div>
   </div>
