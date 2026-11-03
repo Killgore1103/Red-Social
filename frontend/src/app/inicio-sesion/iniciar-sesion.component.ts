@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 function validarFortalezaContrasena(control: { value: string }) {
   const valor = control.value ?? '';
@@ -21,9 +22,11 @@ function validarFortalezaContrasena(control: { value: string }) {
 })
 export class IniciarSesionComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
   readonly formularioInicioSesion = this.fb.nonNullable.group({
-    identificadorUsuario: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     contrasena: ['', [Validators.required, validarFortalezaContrasena]]
   });
 
@@ -37,7 +40,20 @@ export class IniciarSesionComponent {
       return;
     }
 
-    this.mensajeEstado = 'Inicio de sesión exitoso. (Simulación del sprint #1)';
-    console.log('Datos del inicio de sesión', this.formularioInicioSesion.getRawValue());
+    const datos = this.formularioInicioSesion.getRawValue();
+
+    this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/iniciar-sesion', {
+      email: datos.email,
+      contrasena: datos.contrasena
+    }).subscribe({
+      next: (respuesta) => {
+        localStorage.setItem('tokenRedSocial', respuesta.token);
+        this.mensajeEstado = respuesta.mensaje || 'Inicio de sesión exitoso.';
+        this.router.navigateByUrl('/publicaciones');
+      },
+      error: () => {
+        this.mensajeEstado = 'Email o contraseña inválidos.';
+      }
+    });
   }
 }
