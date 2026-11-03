@@ -4,8 +4,43 @@
       <span class="eyebrow">Inicio</span>
       <h1>Publicaciones</h1>
     </div>
-    <button class="primary-button" type="button">Nueva publicación</button>
+    <div class="feed-stats">
+      <span>{{ publicaciones.length }} publicaciones</span>
+      <button class="primary-button" type="button">Nueva publicación</button>
+    </div>
   </div>
+
+  <form class="composer-card" [formGroup]="formularioPublicacion" (ngSubmit)="crearPublicacion()" novalidate>
+    <h2>Crear una publicación</h2>
+
+    <label>
+      <span>Título</span>
+      <input type="text" formControlName="titulo" placeholder="¿Qué querés compartir?" />
+    </label>
+
+    <div class="field-error" *ngIf="formularioPublicacion.controls.titulo.touched && formularioPublicacion.controls.titulo.invalid">
+      <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['required']">El título es obligatorio.</ng-container>
+      <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['minlength']">El título debe tener al menos 3 caracteres.</ng-container>
+    </div>
+
+    <label>
+      <span>Mensaje</span>
+      <textarea rows="4" formControlName="mensaje" placeholder="Escribí tu publicación..."></textarea>
+    </label>
+
+    <div class="field-error" *ngIf="formularioPublicacion.controls.mensaje.touched && formularioPublicacion.controls.mensaje.invalid">
+      <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['required']">El mensaje es obligatorio.</ng-container>
+      <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['minlength']">El mensaje debe tener al menos 10 caracteres.</ng-container>
+      <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['maxlength']">El mensaje no puede superar los 280 caracteres.</ng-container>
+    </div>
+
+    <label>
+      <span>Imagen (opcional)</span>
+      <input type="url" formControlName="imagen" placeholder="https://ejemplo.com/imagen.jpg" />
+    </label>
+
+    <button class="primary-button submit-button" type="submit">Publicar</button>
+  </form>
 
   <article class="post-card" *ngFor="let publicacion of publicaciones">
     <div class="post-header">
