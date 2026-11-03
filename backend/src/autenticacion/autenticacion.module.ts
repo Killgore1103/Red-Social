@@ -15,6 +15,6 @@ import { GuardiaJwt } from './guardia-jwt.js';
   ],
   controllers: [AutenticacionController],
   providers: [AutenticacionService, GuardiaJwt],
-  exports: [AutenticacionService],
+  exports: [AutenticacionService, GuardiaJwt, JwtModule],
 })
 export class AutenticacionModule {}

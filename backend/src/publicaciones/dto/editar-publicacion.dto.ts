@@ -1,0 +1,19 @@
+import { IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
+
+export class EditarPublicacionDto {
+  @IsOptional()
+  @IsString({ message: 'El título debe ser un texto.' })
+  @MinLength(3, { message: 'El título debe tener al menos 3 caracteres.' })
+  @MaxLength(80, { message: 'El título no puede superar los 80 caracteres.' })
+  titulo?: string;
+
+  @IsOptional()
+  @IsString({ message: 'El contenido debe ser un texto.' })
+  @MinLength(10, { message: 'El contenido debe tener al menos 10 caracteres.' })
+  @MaxLength(500, { message: 'El contenido no puede superar los 500 caracteres.' })
+  contenido?: string;
+
+  @IsOptional()
+  @IsUrl({}, { message: 'La URL de la imagen no es válida.' })
+  imagenUrl?: string;
+}

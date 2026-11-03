@@ -1,0 +1,84 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards, } from '@nestjs/common';
+import { Solicitante } from '../autenticacion/decorador-solicitante.js';
+import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
+import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
+import { PublicacionesService } from './publicaciones.service.js';
+let PublicacionesController = class PublicacionesController {
+    publicacionesService;
+    constructor(publicacionesService) {
+        this.publicacionesService = publicacionesService;
+    }
+    listar() {
+        return this.publicacionesService.listarPublicaciones();
+    }
+    obtenerUna(id) {
+        return this.publicacionesService.obtenerPublicacion(id);
+    }
+    crear(dto, usuario) {
+        return this.publicacionesService.crearPublicacion(dto, usuario);
+    }
+    actualizar(id, dto, usuario) {
+        return this.publicacionesService.actualizarPublicacion(id, dto, usuario);
+    }
+    eliminar(id, usuario) {
+        return this.publicacionesService.eliminarPublicacion(id, usuario);
+    }
+};
+__decorate([
+    Get(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "listar", null);
+__decorate([
+    Get(':id'),
+    __param(0, Param('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "obtenerUna", null);
+__decorate([
+    Post(),
+    __param(0, Body()),
+    __param(1, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [CrearPublicacionDto, Object]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "crear", null);
+__decorate([
+    Put(':id'),
+    __param(0, Param('id')),
+    __param(1, Body()),
+    __param(2, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, EditarPublicacionDto, Object]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "actualizar", null);
+__decorate([
+    Delete(':id'),
+    __param(0, Param('id')),
+    __param(1, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "eliminar", null);
+PublicacionesController = __decorate([
+    Controller('publicaciones'),
+    UseGuards(GuardiaJwt),
+    __metadata("design:paramtypes", [PublicacionesService])
+], PublicacionesController);
+export { PublicacionesController };
+//# sourceMappingURL=publicaciones.controller.js.map

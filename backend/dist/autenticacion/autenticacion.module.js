@@ -23,7 +23,7 @@ AutenticacionModule = __decorate([
         ],
         controllers: [AutenticacionController],
         providers: [AutenticacionService, GuardiaJwt],
-        exports: [AutenticacionService],
+        exports: [AutenticacionService, GuardiaJwt, JwtModule],
     })
 ], AutenticacionModule);
 export { AutenticacionModule };
