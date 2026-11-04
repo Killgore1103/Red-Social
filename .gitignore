@@ -1,3 +1,7 @@
 *.pdf
 *.md
 !README.md
+.env
+backend/.env
+.env.local
+.env.*.local
