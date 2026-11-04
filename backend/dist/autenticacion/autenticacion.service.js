@@ -7,52 +7,61 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { Model } from 'mongoose';
+import { Usuario } from './usuario.schema.js';
 let AutenticacionService = class AutenticacionService {
     jwtService;
-    usuarios = new Map();
-    constructor(jwtService) {
+    usuarioModel;
+    constructor(jwtService, usuarioModel) {
         this.jwtService = jwtService;
+        this.usuarioModel = usuarioModel;
+    }
+    serializarUsuario(usuario) {
+        const id = usuario._id ? usuario._id.toString() : usuario.id;
+        return {
+            id,
+            nombre: usuario.nombre,
+            email: usuario.email,
+            rol: usuario.rol,
+            creadoEn: usuario.creadoEn,
+        };
     }
     async registrar(dto) {
         const emailNormalizado = dto.email.trim().toLowerCase();
-        const usuarioExistente = [...this.usuarios.values()].find((usuario) => usuario.email.toLowerCase() === emailNormalizado);
+        const usuarioExistente = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
         if (usuarioExistente) {
             throw new ConflictException('Ya existe un usuario con ese email.');
         }
         const contrasenaEncriptada = await bcrypt.hash(dto.contrasena, 10);
-        const usuario = {
-            id: randomUUID(),
+        const usuario = await this.usuarioModel.create({
             nombre: dto.nombre.trim(),
             email: emailNormalizado,
             contrasena: contrasenaEncriptada,
             rol: 'usuario',
-            creadoEn: new Date().toISOString(),
-        };
-        this.usuarios.set(usuario.id, usuario);
+            creadoEn: new Date(),
+        });
+        const usuarioGuardado = usuario.toObject();
         const token = await this.jwtService.signAsync({
-            sub: usuario.id,
-            email: usuario.email,
-            rol: usuario.rol,
+            sub: usuarioGuardado._id.toString(),
+            email: usuarioGuardado.email,
+            rol: usuarioGuardado.rol,
         });
         return {
             mensaje: 'Usuario registrado correctamente.',
             token,
-            usuario: {
-                id: usuario.id,
-                nombre: usuario.nombre,
-                email: usuario.email,
-                rol: usuario.rol,
-                creadoEn: usuario.creadoEn,
-            },
+            usuario: this.serializarUsuario(usuarioGuardado),
         };
     }
     async iniciarSesion(dto) {
         const emailNormalizado = dto.email.trim().toLowerCase();
-        const usuario = [...this.usuarios.values()].find((registro) => registro.email.toLowerCase() === emailNormalizado);
+        const usuario = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
         if (!usuario) {
             throw new UnauthorizedException('Credenciales inválidas.');
         }
@@ -60,40 +69,31 @@ let AutenticacionService = class AutenticacionService {
         if (!contrasenaValida) {
             throw new UnauthorizedException('Credenciales inválidas.');
         }
+        const usuarioGuardado = usuario.toObject();
         const token = await this.jwtService.signAsync({
-            sub: usuario.id,
-            email: usuario.email,
-            rol: usuario.rol,
+            sub: usuarioGuardado._id.toString(),
+            email: usuarioGuardado.email,
+            rol: usuarioGuardado.rol,
         });
         return {
             mensaje: 'Inicio de sesión correcto.',
             token,
-            usuario: {
-                id: usuario.id,
-                nombre: usuario.nombre,
-                email: usuario.email,
-                rol: usuario.rol,
-                creadoEn: usuario.creadoEn,
-            },
+            usuario: this.serializarUsuario(usuarioGuardado),
         };
     }
     async obtenerPerfil(idUsuario) {
-        const usuario = this.usuarios.get(idUsuario);
+        const usuario = await this.usuarioModel.findById(idUsuario).exec();
         if (!usuario) {
             throw new NotFoundException('No se encontró el usuario.');
         }
-        return {
-            id: usuario.id,
-            nombre: usuario.nombre,
-            email: usuario.email,
-            rol: usuario.rol,
-            creadoEn: usuario.creadoEn,
-        };
+        return this.serializarUsuario(usuario.toObject());
     }
 };
 AutenticacionService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [JwtService])
+    __param(1, InjectModel(Usuario.name)),
+    __metadata("design:paramtypes", [JwtService,
+        Model])
 ], AutenticacionService);
 export { AutenticacionService };
 //# sourceMappingURL=autenticacion.service.js.map

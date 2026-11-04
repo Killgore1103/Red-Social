@@ -5,72 +5,67 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { Model } from 'mongoose';
 import type { InicioSesionDto } from './dto/inicio-sesion.dto.js';
 import type { RegistroDto } from './dto/registro.dto.js';
 import type { SolicitanteAutenticado } from './solicitante.interface.js';
-
-interface UsuarioRegistrado {
-  id: string;
-  nombre: string;
-  email: string;
-  contrasena: string;
-  rol: 'usuario' | 'administrador';
-  creadoEn: string;
-}
+import { Usuario, UsuarioDocument } from './usuario.schema.js';
 
 @Injectable()
 export class AutenticacionService {
-  private readonly usuarios = new Map<string, UsuarioRegistrado>();
+  constructor(
+    private readonly jwtService: JwtService,
+    @InjectModel(Usuario.name) private readonly usuarioModel: Model<UsuarioDocument>,
+  ) {}
 
-  constructor(private readonly jwtService: JwtService) {}
+  private serializarUsuario(usuario: UsuarioDocument | Record<string, any>) {
+    const id = usuario._id ? usuario._id.toString() : usuario.id;
+
+    return {
+      id,
+      nombre: usuario.nombre,
+      email: usuario.email,
+      rol: usuario.rol,
+      creadoEn: usuario.creadoEn,
+    };
+  }
 
   async registrar(dto: RegistroDto) {
     const emailNormalizado = dto.email.trim().toLowerCase();
-    const usuarioExistente = [...this.usuarios.values()].find(
-      (usuario) => usuario.email.toLowerCase() === emailNormalizado,
-    );
+    const usuarioExistente = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
 
     if (usuarioExistente) {
       throw new ConflictException('Ya existe un usuario con ese email.');
     }
 
     const contrasenaEncriptada = await bcrypt.hash(dto.contrasena, 10);
-    const usuario: UsuarioRegistrado = {
-      id: randomUUID(),
+    const usuario = await this.usuarioModel.create({
       nombre: dto.nombre.trim(),
       email: emailNormalizado,
       contrasena: contrasenaEncriptada,
       rol: 'usuario',
-      creadoEn: new Date().toISOString(),
-    };
+      creadoEn: new Date(),
+    });
 
-    this.usuarios.set(usuario.id, usuario);
+    const usuarioGuardado = usuario.toObject();
     const token = await this.jwtService.signAsync({
-      sub: usuario.id,
-      email: usuario.email,
-      rol: usuario.rol,
+      sub: usuarioGuardado._id.toString(),
+      email: usuarioGuardado.email,
+      rol: usuarioGuardado.rol,
     } satisfies SolicitanteAutenticado);
 
     return {
       mensaje: 'Usuario registrado correctamente.',
       token,
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol,
-        creadoEn: usuario.creadoEn,
-      },
+      usuario: this.serializarUsuario(usuarioGuardado),
     };
   }
 
   async iniciarSesion(dto: InicioSesionDto) {
     const emailNormalizado = dto.email.trim().toLowerCase();
-    const usuario = [...this.usuarios.values()].find(
-      (registro) => registro.email.toLowerCase() === emailNormalizado,
-    );
+    const usuario = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
 
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas.');
@@ -82,38 +77,27 @@ export class AutenticacionService {
       throw new UnauthorizedException('Credenciales inválidas.');
     }
 
+    const usuarioGuardado = usuario.toObject();
     const token = await this.jwtService.signAsync({
-      sub: usuario.id,
-      email: usuario.email,
-      rol: usuario.rol,
+      sub: usuarioGuardado._id.toString(),
+      email: usuarioGuardado.email,
+      rol: usuarioGuardado.rol,
     } satisfies SolicitanteAutenticado);
 
     return {
       mensaje: 'Inicio de sesión correcto.',
       token,
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol,
-        creadoEn: usuario.creadoEn,
-      },
+      usuario: this.serializarUsuario(usuarioGuardado),
     };
   }
 
   async obtenerPerfil(idUsuario: string) {
-    const usuario = this.usuarios.get(idUsuario);
+    const usuario = await this.usuarioModel.findById(idUsuario).exec();
 
     if (!usuario) {
       throw new NotFoundException('No se encontró el usuario.');
     }
 
-    return {
-      id: usuario.id,
-      nombre: usuario.nombre,
-      email: usuario.email,
-      rol: usuario.rol,
-      creadoEn: usuario.creadoEn,
-    };
+    return this.serializarUsuario(usuario.toObject());
   }
 }

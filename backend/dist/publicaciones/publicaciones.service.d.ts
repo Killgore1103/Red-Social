@@ -1,25 +1,69 @@
+import { Model } from 'mongoose';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import type { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import type { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
-export interface Publicacion {
-    id: string;
-    titulo: string;
-    contenido: string;
-    imagenUrl?: string;
-    autorId: string;
-    autorNombre: string;
-    autorEmail: string;
-    creadoEn: string;
-    actualizadoEn: string;
-}
+import { PublicacionDocument } from './publicacion.schema.js';
 export declare class PublicacionesService {
-    private readonly publicaciones;
-    listarPublicaciones(): Publicacion[];
-    crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado): Publicacion;
-    obtenerPublicacion(id: string): Publicacion;
-    actualizarPublicacion(id: string, dto: EditarPublicacionDto, usuario: SolicitanteAutenticado): Publicacion;
-    eliminarPublicacion(id: string, usuario: SolicitanteAutenticado): {
+    private readonly publicacionModel;
+    constructor(publicacionModel: Model<PublicacionDocument>);
+    private serializarPublicacion;
+    listarPublicaciones(): Promise<{
+        id: any;
+        titulo: any;
+        contenido: any;
+        imagenUrl: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }[]>;
+    crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado): Promise<{
+        id: any;
+        titulo: any;
+        contenido: any;
+        imagenUrl: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    obtenerPublicacion(id: string): Promise<{
+        id: any;
+        titulo: any;
+        contenido: any;
+        imagenUrl: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    actualizarPublicacion(id: string, dto: EditarPublicacionDto, usuario: SolicitanteAutenticado): Promise<{
+        id: any;
+        titulo: any;
+        contenido: any;
+        imagenUrl: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    eliminarPublicacion(id: string, usuario: SolicitanteAutenticado): Promise<{
         mensaje: string;
         id: string;
-    };
+    }>;
+    actualizarImagen(id: string, usuario: SolicitanteAutenticado, imagenUrl: string): Promise<{
+        id: any;
+        titulo: any;
+        contenido: any;
+        imagenUrl: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
 }

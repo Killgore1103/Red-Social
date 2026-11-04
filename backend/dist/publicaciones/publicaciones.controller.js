@@ -10,9 +10,11 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
@@ -29,6 +31,10 @@ let PublicacionesController = class PublicacionesController {
     }
     crear(dto, usuario) {
         return this.publicacionesService.crearPublicacion(dto, usuario);
+    }
+    async subirImagen(id, usuario, archivo) {
+        const imagenUrl = `/uploads/${archivo.filename}`;
+        return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
     }
     actualizar(id, dto, usuario) {
         return this.publicacionesService.actualizarPublicacion(id, dto, usuario);
@@ -58,6 +64,16 @@ __decorate([
     __metadata("design:paramtypes", [CrearPublicacionDto, Object]),
     __metadata("design:returntype", void 0)
 ], PublicacionesController.prototype, "crear", null);
+__decorate([
+    Post(':id/imagen'),
+    UseInterceptors(FileInterceptor('imagen', multerConfig)),
+    __param(0, Param('id')),
+    __param(1, Solicitante()),
+    __param(2, UploadedFile()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PublicacionesController.prototype, "subirImagen", null);
 __decorate([
     Put(':id'),
     __param(0, Param('id')),

@@ -6,9 +6,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { MongooseModule } from '@nestjs/mongoose';
 import { AutenticacionController } from './autenticacion.controller.js';
 import { AutenticacionService } from './autenticacion.service.js';
 import { GuardiaJwt } from './guardia-jwt.js';
+import { Usuario, UsuarioSchema } from './usuario.schema.js';
 let AutenticacionModule = class AutenticacionModule {
 };
 AutenticacionModule = __decorate([
@@ -20,6 +22,7 @@ AutenticacionModule = __decorate([
                     expiresIn: '1h',
                 },
             }),
+            MongooseModule.forFeature([{ name: Usuario.name, schema: UsuarioSchema }]),
         ],
         controllers: [AutenticacionController],
         providers: [AutenticacionService, GuardiaJwt],

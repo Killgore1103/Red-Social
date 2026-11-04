@@ -1,0 +1,98 @@
+import { HydratedDocument } from 'mongoose';
+export type PublicacionDocument = HydratedDocument<Publicacion>;
+export declare class Publicacion {
+    titulo: string;
+    contenido: string;
+    imagenUrl?: string | null;
+    autorId: string;
+    autorNombre: string;
+    autorEmail: string;
+    creadoEn: Date;
+    actualizadoEn: Date;
+}
+export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, import("mongoose").Model<Publicacion, any, any, any, any, any, Publicacion & {
+    _id: import("mongoose").Types.ObjectId;
+} & {
+    __v: number;
+}>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+    id: string;
+}, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+    _id: import("mongoose").Types.ObjectId;
+} & {
+    __v: number;
+}, "id"> & import("mongoose").HydratedDocumentOverrides<{
+    id: string;
+}>, {
+    titulo?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    contenido?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    imagenUrl?: import("mongoose").SchemaDefinitionProperty<string | null | undefined, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    autorId?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    autorNombre?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    autorEmail?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    creadoEn?: import("mongoose").SchemaDefinitionProperty<Date, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    actualizadoEn?: import("mongoose").SchemaDefinitionProperty<Date, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+}, Publicacion>;

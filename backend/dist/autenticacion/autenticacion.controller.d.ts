@@ -9,29 +9,29 @@ export declare class AutenticacionController {
         mensaje: string;
         token: string;
         usuario: {
-            id: string;
-            nombre: string;
-            email: string;
-            rol: "usuario" | "administrador";
-            creadoEn: string;
+            id: any;
+            nombre: any;
+            email: any;
+            rol: any;
+            creadoEn: any;
         };
     }>;
     iniciarSesion(dto: InicioSesionDto): Promise<{
         mensaje: string;
         token: string;
         usuario: {
-            id: string;
-            nombre: string;
-            email: string;
-            rol: "usuario" | "administrador";
-            creadoEn: string;
+            id: any;
+            nombre: any;
+            email: any;
+            rol: any;
+            creadoEn: any;
         };
     }>;
     obtenerMiPerfil(solicitante: SolicitanteAutenticado): Promise<{
-        id: string;
-        nombre: string;
-        email: string;
-        rol: "usuario" | "administrador";
-        creadoEn: string;
+        id: any;
+        nombre: any;
+        email: any;
+        rol: any;
+        creadoEn: any;
     }>;
 }

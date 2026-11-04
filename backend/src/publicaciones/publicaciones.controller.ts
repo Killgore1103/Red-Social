@@ -6,11 +6,15 @@ import {
   Param,
   Post,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
+import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
@@ -36,6 +40,17 @@ export class PublicacionesController {
     @Solicitante() usuario: SolicitanteAutenticado,
   ) {
     return this.publicacionesService.crearPublicacion(dto, usuario);
+  }
+
+  @Post(':id/imagen')
+  @UseInterceptors(FileInterceptor('imagen', multerConfig))
+  async subirImagen(
+    @Param('id') id: string,
+    @Solicitante() usuario: SolicitanteAutenticado,
+    @UploadedFile() archivo: Express.Multer.File,
+  ) {
+    const imagenUrl = `/uploads/${archivo.filename}`;
+    return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
   }
 
   @Put(':id')

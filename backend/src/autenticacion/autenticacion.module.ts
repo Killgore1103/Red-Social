@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { MongooseModule } from '@nestjs/mongoose';
 import { AutenticacionController } from './autenticacion.controller.js';
 import { AutenticacionService } from './autenticacion.service.js';
 import { GuardiaJwt } from './guardia-jwt.js';
+import { Usuario, UsuarioSchema } from './usuario.schema.js';
 
 @Module({
   imports: [
@@ -12,6 +14,7 @@ import { GuardiaJwt } from './guardia-jwt.js';
         expiresIn: '1h',
       },
     }),
+    MongooseModule.forFeature([{ name: Usuario.name, schema: UsuarioSchema }]),
   ],
   controllers: [AutenticacionController],
   providers: [AutenticacionService, GuardiaJwt],
