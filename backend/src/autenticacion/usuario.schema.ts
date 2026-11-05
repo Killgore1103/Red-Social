@@ -9,6 +9,9 @@ export class Usuario {
   nombre!: string;
 
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
+  nombreUsuario!: string;
+
+  @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email!: string;
 
   @Prop({ required: true })

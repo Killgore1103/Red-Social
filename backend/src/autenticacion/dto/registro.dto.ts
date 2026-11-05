@@ -5,6 +5,13 @@ export class RegistroDto {
   @MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres.' })
   nombre!: string;
 
+  @IsString({ message: 'El nombre de usuario es obligatorio.' })
+  @MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres.' })
+  @Matches(/^[a-zA-Z0-9._-]+$/, {
+    message: 'El nombre de usuario solo puede tener letras, números, puntos, guiones y guiones bajos.',
+  })
+  nombreUsuario!: string;
+
   @IsEmail({}, { message: 'Debe ingresar un email válido.' })
   email!: string;
 

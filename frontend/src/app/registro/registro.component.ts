@@ -58,6 +58,7 @@ export class RegistroComponent {
 
     this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/registro', {
       nombre: `${datos.nombre} ${datos.apellido}`.trim(),
+      nombreUsuario: datos.nombreUsuario,
       email: datos.correo,
       contrasena: datos.contrasena
     }).subscribe({

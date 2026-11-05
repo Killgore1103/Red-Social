@@ -14,6 +14,7 @@ export declare class AutenticacionService {
         usuario: {
             id: any;
             nombre: any;
+            nombreUsuario: any;
             email: any;
             creadoEn: any;
         };
@@ -24,6 +25,7 @@ export declare class AutenticacionService {
         usuario: {
             id: any;
             nombre: any;
+            nombreUsuario: any;
             email: any;
             creadoEn: any;
         };
@@ -31,6 +33,7 @@ export declare class AutenticacionService {
     obtenerPerfil(idUsuario: string): Promise<{
         id: any;
         nombre: any;
+        nombreUsuario: any;
         email: any;
         creadoEn: any;
     }>;

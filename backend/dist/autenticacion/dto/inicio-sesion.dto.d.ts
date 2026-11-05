@@ -1,4 +1,5 @@
 export declare class InicioSesionDto {
-    email: string;
+    email?: string;
+    nombreUsuario?: string;
     contrasena: string;
 }

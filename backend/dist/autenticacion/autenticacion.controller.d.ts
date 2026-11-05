@@ -11,6 +11,7 @@ export declare class AutenticacionController {
         usuario: {
             id: any;
             nombre: any;
+            nombreUsuario: any;
             email: any;
             creadoEn: any;
         };
@@ -21,6 +22,7 @@ export declare class AutenticacionController {
         usuario: {
             id: any;
             nombre: any;
+            nombreUsuario: any;
             email: any;
             creadoEn: any;
         };
@@ -28,6 +30,7 @@ export declare class AutenticacionController {
     obtenerMiPerfil(solicitante: SolicitanteAutenticado): Promise<{
         id: any;
         nombre: any;
+        nombreUsuario: any;
         email: any;
         creadoEn: any;
     }>;

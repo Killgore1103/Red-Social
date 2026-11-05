@@ -7,13 +7,12 @@
 
     <form [formGroup]="formularioInicioSesion" (ngSubmit)="onSubmit()" novalidate>
       <label>
-        <span>Correo electrónico</span>
-        <input type="email" formControlName="email" placeholder="juan@correo.com" />
+        <span>Correo o usuario</span>
+        <input type="text" formControlName="identificador" placeholder="juan@correo.com o usuario123" />
       </label>
 
-      <div class="field-error" *ngIf="formularioInicioSesion.controls.email.touched && formularioInicioSesion.controls.email.invalid">
-        <ng-container *ngIf="formularioInicioSesion.controls.email.errors?.['required']">Este campo es obligatorio.</ng-container>
-        <ng-container *ngIf="formularioInicioSesion.controls.email.errors?.['email']">Ingresá un correo válido.</ng-container>
+      <div class="field-error" *ngIf="formularioInicioSesion.controls.identificador.touched && formularioInicioSesion.controls.identificador.invalid">
+        <ng-container *ngIf="formularioInicioSesion.controls.identificador.errors?.['required']">Este campo es obligatorio.</ng-container>
       </div>
 
       <label>

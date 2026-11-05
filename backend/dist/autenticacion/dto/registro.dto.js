@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
 export class RegistroDto {
     nombre;
+    nombreUsuario;
     email;
     contrasena;
 }
@@ -18,6 +19,14 @@ __decorate([
     MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres.' }),
     __metadata("design:type", String)
 ], RegistroDto.prototype, "nombre", void 0);
+__decorate([
+    IsString({ message: 'El nombre de usuario es obligatorio.' }),
+    MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres.' }),
+    Matches(/^[a-zA-Z0-9._-]+$/, {
+        message: 'El nombre de usuario solo puede tener letras, números, puntos, guiones y guiones bajos.',
+    }),
+    __metadata("design:type", String)
+], RegistroDto.prototype, "nombreUsuario", void 0);
 __decorate([
     IsEmail({}, { message: 'Debe ingresar un email válido.' }),
     __metadata("design:type", String)

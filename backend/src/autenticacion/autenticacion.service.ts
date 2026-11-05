@@ -26,6 +26,7 @@ export class AutenticacionService {
     return {
       id,
       nombre: usuario.nombre,
+      nombreUsuario: usuario.nombreUsuario,
       email: usuario.email,
       creadoEn: usuario.creadoEn,
     };
@@ -33,15 +34,25 @@ export class AutenticacionService {
 
   async registrar(dto: RegistroDto) {
     const emailNormalizado = dto.email.trim().toLowerCase();
-    const usuarioExistente = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
+    const nombreUsuarioNormalizado = dto.nombreUsuario.trim().toLowerCase();
+    const usuarioExistente = await this.usuarioModel
+      .findOne({
+        $or: [{ email: emailNormalizado }, { nombreUsuario: nombreUsuarioNormalizado }],
+      })
+      .exec();
 
     if (usuarioExistente) {
-      throw new ConflictException('Ya existe un usuario con ese email.');
+      if (usuarioExistente.email === emailNormalizado) {
+        throw new ConflictException('Ya existe un usuario con ese email.');
+      }
+
+      throw new ConflictException('Ya existe un usuario con ese nombre de usuario.');
     }
 
     const contrasenaEncriptada = await bcrypt.hash(dto.contrasena, 10);
     const usuario = await this.usuarioModel.create({
       nombre: dto.nombre.trim(),
+      nombreUsuario: nombreUsuarioNormalizado,
       email: emailNormalizado,
       contrasena: contrasenaEncriptada,
       creadoEn: new Date(),
@@ -61,8 +72,12 @@ export class AutenticacionService {
   }
 
   async iniciarSesion(dto: InicioSesionDto) {
-    const emailNormalizado = dto.email.trim().toLowerCase();
-    const usuario = await this.usuarioModel.findOne({ email: emailNormalizado }).exec();
+    const emailNormalizado = dto.email?.trim().toLowerCase();
+    const nombreUsuarioNormalizado = dto.nombreUsuario?.trim().toLowerCase();
+
+    const usuario = emailNormalizado
+      ? await this.usuarioModel.findOne({ email: emailNormalizado }).exec()
+      : await this.usuarioModel.findOne({ nombreUsuario: nombreUsuarioNormalizado }).exec();
 
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas.');

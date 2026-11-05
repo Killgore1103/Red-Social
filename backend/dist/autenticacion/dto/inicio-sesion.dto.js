@@ -7,15 +7,25 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MinLength, ValidateIf } from 'class-validator';
 export class InicioSesionDto {
     email;
+    nombreUsuario;
     contrasena;
 }
 __decorate([
+    ValidateIf((dto) => !dto.nombreUsuario),
     IsEmail({}, { message: 'Debe ingresar un email válido.' }),
+    IsOptional(),
     __metadata("design:type", String)
 ], InicioSesionDto.prototype, "email", void 0);
+__decorate([
+    ValidateIf((dto) => !dto.email),
+    IsString({ message: 'El nombre de usuario es obligatorio.' }),
+    MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres.' }),
+    IsOptional(),
+    __metadata("design:type", String)
+], InicioSesionDto.prototype, "nombreUsuario", void 0);
 __decorate([
     IsString({ message: 'La contraseña es obligatoria.' }),
     MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres.' }),

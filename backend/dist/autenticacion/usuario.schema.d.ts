@@ -2,6 +2,7 @@ import { HydratedDocument } from 'mongoose';
 export type UsuarioDocument = HydratedDocument<Usuario>;
 export declare class Usuario {
     nombre: string;
+    nombreUsuario: string;
     email: string;
     contrasena: string;
     creadoEn: Date;
@@ -20,6 +21,15 @@ export declare const UsuarioSchema: import("mongoose").Schema<Usuario, import("m
     id: string;
 }>, {
     nombre?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    nombreUsuario?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
         _id: import("mongoose").Types.ObjectId;

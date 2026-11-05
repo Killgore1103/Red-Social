@@ -26,7 +26,7 @@ export class IniciarSesionComponent {
   private readonly router = inject(Router);
 
   readonly formularioInicioSesion = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    identificador: ['', Validators.required],
     contrasena: ['', [Validators.required, validarFortalezaContrasena]]
   });
 
@@ -41,11 +41,12 @@ export class IniciarSesionComponent {
     }
 
     const datos = this.formularioInicioSesion.getRawValue();
+    const identificador = datos.identificador.trim();
+    const payload = identificador.includes('@')
+      ? { email: identificador, contrasena: datos.contrasena }
+      : { nombreUsuario: identificador, contrasena: datos.contrasena };
 
-    this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/iniciar-sesion', {
-      email: datos.email,
-      contrasena: datos.contrasena
-    }).subscribe({
+    this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/iniciar-sesion', payload).subscribe({
       next: (respuesta) => {
         localStorage.setItem('tokenRedSocial', respuesta.token);
         this.mensajeEstado = respuesta.mensaje || 'Inicio de sesión exitoso.';
