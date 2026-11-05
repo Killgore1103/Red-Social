@@ -15,7 +15,6 @@ export declare class AutenticacionService {
             id: any;
             nombre: any;
             email: any;
-            rol: any;
             creadoEn: any;
         };
     }>;
@@ -26,7 +25,6 @@ export declare class AutenticacionService {
             id: any;
             nombre: any;
             email: any;
-            rol: any;
             creadoEn: any;
         };
     }>;
@@ -34,7 +32,6 @@ export declare class AutenticacionService {
         id: any;
         nombre: any;
         email: any;
-        rol: any;
         creadoEn: any;
     }>;
 }

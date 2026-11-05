@@ -6,7 +6,6 @@ interface PublicacionPerfil {
   titulo: string;
   fecha: string;
   mensaje: string;
-  comentarios: number;
   likes: number;
 }
 
@@ -43,7 +42,6 @@ export class PerfilComponent {
       titulo: 'Explorando nuevas ideas',
       fecha: 'Hace 2 horas',
       mensaje: 'Hoy me tomé un tiempo para revisar referencias visuales y ajustar la identidad del proyecto. El detalle hace la diferencia.',
-      comentarios: 14,
       likes: 82
     },
     {
@@ -51,7 +49,6 @@ export class PerfilComponent {
       titulo: 'Avance del sprint',
       fecha: 'Ayer',
       mensaje: 'Estoy cerrando la parte de perfil y el feed para que la app tenga una experiencia más sólida y coherente.',
-      comentarios: 9,
       likes: 63
     },
     {
@@ -59,7 +56,6 @@ export class PerfilComponent {
       titulo: 'Reflexión del día',
       fecha: 'Hace 2 días',
       mensaje: 'La mejor forma de mejorar es mantener una base ordenada y hacer pequeños avances con consistencia.',
-      comentarios: 18,
       likes: 91
     }
   ];

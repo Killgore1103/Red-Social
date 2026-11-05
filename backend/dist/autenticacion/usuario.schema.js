@@ -12,7 +12,6 @@ let Usuario = class Usuario {
     nombre;
     email;
     contrasena;
-    rol;
     creadoEn;
 };
 __decorate([
@@ -27,10 +26,6 @@ __decorate([
     Prop({ required: true }),
     __metadata("design:type", String)
 ], Usuario.prototype, "contrasena", void 0);
-__decorate([
-    Prop({ required: true, enum: ['usuario', 'administrador'], default: 'usuario' }),
-    __metadata("design:type", String)
-], Usuario.prototype, "rol", void 0);
 __decorate([
     Prop({ required: true, default: () => new Date() }),
     __metadata("design:type", Date)

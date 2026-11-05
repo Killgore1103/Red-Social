@@ -27,7 +27,6 @@ export class AutenticacionService {
       id,
       nombre: usuario.nombre,
       email: usuario.email,
-      rol: usuario.rol,
       creadoEn: usuario.creadoEn,
     };
   }
@@ -45,7 +44,6 @@ export class AutenticacionService {
       nombre: dto.nombre.trim(),
       email: emailNormalizado,
       contrasena: contrasenaEncriptada,
-      rol: 'usuario',
       creadoEn: new Date(),
     });
 
@@ -53,7 +51,6 @@ export class AutenticacionService {
     const token = await this.jwtService.signAsync({
       sub: usuarioGuardado._id.toString(),
       email: usuarioGuardado.email,
-      rol: usuarioGuardado.rol,
     } satisfies SolicitanteAutenticado);
 
     return {
@@ -81,7 +78,6 @@ export class AutenticacionService {
     const token = await this.jwtService.signAsync({
       sub: usuarioGuardado._id.toString(),
       email: usuarioGuardado.email,
-      rol: usuarioGuardado.rol,
     } satisfies SolicitanteAutenticado);
 
     return {

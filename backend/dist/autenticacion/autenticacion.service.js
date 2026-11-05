@@ -29,7 +29,6 @@ let AutenticacionService = class AutenticacionService {
             id,
             nombre: usuario.nombre,
             email: usuario.email,
-            rol: usuario.rol,
             creadoEn: usuario.creadoEn,
         };
     }
@@ -44,14 +43,12 @@ let AutenticacionService = class AutenticacionService {
             nombre: dto.nombre.trim(),
             email: emailNormalizado,
             contrasena: contrasenaEncriptada,
-            rol: 'usuario',
             creadoEn: new Date(),
         });
         const usuarioGuardado = usuario.toObject();
         const token = await this.jwtService.signAsync({
             sub: usuarioGuardado._id.toString(),
             email: usuarioGuardado.email,
-            rol: usuarioGuardado.rol,
         });
         return {
             mensaje: 'Usuario registrado correctamente.',
@@ -73,7 +70,6 @@ let AutenticacionService = class AutenticacionService {
         const token = await this.jwtService.signAsync({
             sub: usuarioGuardado._id.toString(),
             email: usuarioGuardado.email,
-            rol: usuarioGuardado.rol,
         });
         return {
             mensaje: 'Inicio de sesión correcto.',

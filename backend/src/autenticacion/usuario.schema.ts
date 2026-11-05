@@ -14,9 +14,6 @@ export class Usuario {
   @Prop({ required: true })
   contrasena!: string;
 
-  @Prop({ required: true, enum: ['usuario', 'administrador'], default: 'usuario' })
-  rol!: 'usuario' | 'administrador';
-
   @Prop({ required: true, default: () => new Date() })
   creadoEn!: Date;
 }
