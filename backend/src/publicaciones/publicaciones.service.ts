@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -19,7 +20,7 @@ export class PublicacionesService {
     private readonly usuariosService: UsuariosService,
   ) {}
 
-  private serializarPublicacion(publicacion: PublicacionDocument | Record<string, any>) {
+  private serializarPublicacion(publicacion: PublicacionDocument | Record<string, any>, usuarioId?: string) {
     const doc = publicacion as Record<string, any>;
     const cuerpo = doc.cuerpo ?? doc.contenido ?? doc.mensaje ?? '';
     const autor = doc.autorNombre ?? doc.autor ?? 'Usuario';
@@ -39,21 +40,21 @@ export class PublicacionesService {
       fecha: doc.creadoEn,
       datetime: doc.creadoEn,
       cantidadLikes: doc.cantidadLikes ?? 0,
-      meGusta: false,
+      meGusta: usuarioId ? (doc.likes ?? []).includes(usuarioId) : false,
       comentarios: doc.comentarios ?? [],
       creadoEn: doc.creadoEn,
       actualizadoEn: doc.actualizadoEn,
     };
   }
 
-  async listarPublicaciones() {
+  async listarPublicaciones(usuarioId?: string) {
     const publicaciones = await this.publicacionModel
       .find({ eliminada: { $ne: true } })
       .sort({ creadoEn: -1 })
       .lean()
       .exec();
 
-    return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion));
+    return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));
   }
 
   async crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado) {
@@ -75,14 +76,40 @@ export class PublicacionesService {
     return this.serializarPublicacion(nuevaPublicacion.toObject());
   }
 
-  async obtenerPublicacion(id: string) {
+  async obtenerPublicacion(id: string, usuarioId?: string) {
     const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
 
     if (!publicacion) {
       throw new NotFoundException('No se encontró la publicación.');
     }
 
-    return this.serializarPublicacion(publicacion.toObject());
+    return this.serializarPublicacion(publicacion.toObject(), usuarioId);
+  }
+
+  async cambiarLike(id: string, usuarioId: string, darLike: boolean) {
+    const publicacion = await this.publicacionModel.findOneAndUpdate(
+      {
+        _id: id,
+        eliminada: { $ne: true },
+        likes: darLike ? { $ne: usuarioId } : usuarioId,
+      },
+      [
+        { $set: { likes: {
+          [darLike ? '$setUnion' : '$setDifference']: [{ $ifNull: ['$likes', []] }, [usuarioId]],
+        } } },
+        { $set: { cantidadLikes: { $size: '$likes' } } },
+      ],
+      { new: true, updatePipeline: true },
+    ).exec();
+
+    if (!publicacion) {
+      await this.obtenerPublicacion(id, usuarioId);
+      throw new ConflictException(darLike
+        ? 'Ya le diste me gusta a esta publicación.'
+        : 'No le habías dado me gusta a esta publicación.');
+    }
+
+    return this.serializarPublicacion(publicacion.toObject(), usuarioId);
   }
 
   async actualizarPublicacion(id: string, dto: EditarPublicacionDto, usuario: SolicitanteAutenticado) {

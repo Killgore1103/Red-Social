@@ -17,6 +17,7 @@ let Publicacion = class Publicacion {
     autorNombre;
     autorEmail;
     cantidadLikes;
+    likes;
     comentarios;
     creadoEn;
     actualizadoEn;
@@ -53,6 +54,10 @@ __decorate([
     Prop({ required: true, default: 0 }),
     __metadata("design:type", Number)
 ], Publicacion.prototype, "cantidadLikes", void 0);
+__decorate([
+    Prop({ type: [String], default: [] }),
+    __metadata("design:type", Array)
+], Publicacion.prototype, "likes", void 0);
 __decorate([
     Prop({
         type: [

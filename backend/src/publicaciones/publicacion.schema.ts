@@ -29,6 +29,9 @@ export class Publicacion {
   @Prop({ required: true, default: 0 })
   cantidadLikes!: number;
 
+  @Prop({ type: [String], default: [] })
+  likes!: string[];
+
   @Prop({
     type: [
       {

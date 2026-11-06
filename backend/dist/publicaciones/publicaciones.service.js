@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Publicacion } from './publicacion.schema.js';
@@ -22,7 +22,7 @@ let PublicacionesService = class PublicacionesService {
         this.publicacionModel = publicacionModel;
         this.usuariosService = usuariosService;
     }
-    serializarPublicacion(publicacion) {
+    serializarPublicacion(publicacion, usuarioId) {
         const doc = publicacion;
         const cuerpo = doc.cuerpo ?? doc.contenido ?? doc.mensaje ?? '';
         const autor = doc.autorNombre ?? doc.autor ?? 'Usuario';
@@ -41,19 +41,19 @@ let PublicacionesService = class PublicacionesService {
             fecha: doc.creadoEn,
             datetime: doc.creadoEn,
             cantidadLikes: doc.cantidadLikes ?? 0,
-            meGusta: false,
+            meGusta: usuarioId ? (doc.likes ?? []).includes(usuarioId) : false,
             comentarios: doc.comentarios ?? [],
             creadoEn: doc.creadoEn,
             actualizadoEn: doc.actualizadoEn,
         };
     }
-    async listarPublicaciones() {
+    async listarPublicaciones(usuarioId) {
         const publicaciones = await this.publicacionModel
             .find({ eliminada: { $ne: true } })
             .sort({ creadoEn: -1 })
             .lean()
             .exec();
-        return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion));
+        return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));
     }
     async crearPublicacion(dto, usuario) {
         const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? '').trim();
@@ -71,12 +71,31 @@ let PublicacionesService = class PublicacionesService {
         });
         return this.serializarPublicacion(nuevaPublicacion.toObject());
     }
-    async obtenerPublicacion(id) {
+    async obtenerPublicacion(id, usuarioId) {
         const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
         if (!publicacion) {
             throw new NotFoundException('No se encontró la publicación.');
         }
-        return this.serializarPublicacion(publicacion.toObject());
+        return this.serializarPublicacion(publicacion.toObject(), usuarioId);
+    }
+    async cambiarLike(id, usuarioId, darLike) {
+        const publicacion = await this.publicacionModel.findOneAndUpdate({
+            _id: id,
+            eliminada: { $ne: true },
+            likes: darLike ? { $ne: usuarioId } : usuarioId,
+        }, [
+            { $set: { likes: {
+                        [darLike ? '$setUnion' : '$setDifference']: [{ $ifNull: ['$likes', []] }, [usuarioId]],
+                    } } },
+            { $set: { cantidadLikes: { $size: '$likes' } } },
+        ], { new: true, updatePipeline: true }).exec();
+        if (!publicacion) {
+            await this.obtenerPublicacion(id, usuarioId);
+            throw new ConflictException(darLike
+                ? 'Ya le diste me gusta a esta publicación.'
+                : 'No le habías dado me gusta a esta publicación.');
+        }
+        return this.serializarPublicacion(publicacion.toObject(), usuarioId);
     }
     async actualizarPublicacion(id, dto, usuario) {
         const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();

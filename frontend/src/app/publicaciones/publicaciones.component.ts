@@ -1,6 +1,6 @@
 ﻿import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
@@ -15,6 +15,8 @@ interface Publicacion {
   imagen?: string;
   cantidadLikes: number;
   meGusta: boolean;
+  guardandoLike?: boolean;
+  errorLike?: string;
 }
 
 @Component({
@@ -28,6 +30,7 @@ export class PublicacionesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly cacheKey = 'redSocialPublicacionesCache';
 
   cargando = true;
@@ -91,8 +94,29 @@ export class PublicacionesComponent implements OnInit {
   }
 
   alternarLike(publicacion: Publicacion): void {
-    publicacion.meGusta = !publicacion.meGusta;
-    publicacion.cantidadLikes += publicacion.meGusta ? 1 : -1;
+    if (publicacion.guardandoLike) return;
+    publicacion.guardandoLike = true;
+    publicacion.errorLike = '';
+    const url = `${API_BASE_URL}/publicaciones/${publicacion.id}/likes`;
+    const peticion = publicacion.meGusta
+      ? this.http.delete<{ cantidadLikes: number; meGusta: boolean }>(url)
+      : this.http.post<{ cantidadLikes: number; meGusta: boolean }>(url, {});
+    peticion.subscribe({
+      next: (respuesta) => {
+        publicacion.cantidadLikes = respuesta.cantidadLikes;
+        publicacion.meGusta = respuesta.meGusta;
+        publicacion.guardandoLike = false;
+        this.cdr.markForCheck();
+        localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
+      },
+      error: (error: HttpErrorResponse) => {
+        publicacion.guardandoLike = false;
+        this.cdr.markForCheck();
+        publicacion.errorLike = 'No se pudo actualizar el me gusta. Intentá nuevamente.';
+        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
+        if (error.status === 409) this.cargarPublicaciones();
+      }
+    });
   }
 
   eliminarPublicacion(idPublicacion: string | number): void {

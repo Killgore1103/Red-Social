@@ -5,7 +5,7 @@ import { PublicacionesService } from './publicaciones.service.js';
 export declare class PublicacionesController {
     private readonly publicacionesService;
     constructor(publicacionesService: PublicacionesService);
-    listar(): Promise<{
+    listar(usuario: SolicitanteAutenticado): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;
@@ -20,12 +20,12 @@ export declare class PublicacionesController {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
     }[]>;
-    obtenerUna(id: string): Promise<{
+    obtenerUna(id: string, usuario: SolicitanteAutenticado): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;
@@ -40,7 +40,47 @@ export declare class PublicacionesController {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
+        comentarios: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    darLike(id: string, usuario: SolicitanteAutenticado): Promise<{
+        id: any;
+        titulo: any;
+        cuerpo: any;
+        contenido: any;
+        mensaje: any;
+        imagen: any;
+        imagenUrl: any;
+        autor: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        fecha: any;
+        datetime: any;
+        cantidadLikes: any;
+        meGusta: any;
+        comentarios: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    quitarLike(id: string, usuario: SolicitanteAutenticado): Promise<{
+        id: any;
+        titulo: any;
+        cuerpo: any;
+        contenido: any;
+        mensaje: any;
+        imagen: any;
+        imagenUrl: any;
+        autor: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        fecha: any;
+        datetime: any;
+        cantidadLikes: any;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -60,7 +100,7 @@ export declare class PublicacionesController {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -80,7 +120,7 @@ export declare class PublicacionesController {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -100,7 +140,7 @@ export declare class PublicacionesController {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;

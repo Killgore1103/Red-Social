@@ -9,7 +9,7 @@ export declare class PublicacionesService {
     private readonly usuariosService;
     constructor(publicacionModel: Model<PublicacionDocument>, usuariosService: UsuariosService);
     private serializarPublicacion;
-    listarPublicaciones(): Promise<{
+    listarPublicaciones(usuarioId?: string): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;
@@ -24,7 +24,7 @@ export declare class PublicacionesService {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -44,12 +44,12 @@ export declare class PublicacionesService {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
     }>;
-    obtenerPublicacion(id: string): Promise<{
+    obtenerPublicacion(id: string, usuarioId?: string): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;
@@ -64,7 +64,27 @@ export declare class PublicacionesService {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
+        comentarios: any;
+        creadoEn: any;
+        actualizadoEn: any;
+    }>;
+    cambiarLike(id: string, usuarioId: string, darLike: boolean): Promise<{
+        id: any;
+        titulo: any;
+        cuerpo: any;
+        contenido: any;
+        mensaje: any;
+        imagen: any;
+        imagenUrl: any;
+        autor: any;
+        autorId: any;
+        autorNombre: any;
+        autorEmail: any;
+        fecha: any;
+        datetime: any;
+        cantidadLikes: any;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -84,7 +104,7 @@ export declare class PublicacionesService {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
@@ -108,7 +128,7 @@ export declare class PublicacionesService {
         fecha: any;
         datetime: any;
         cantidadLikes: any;
-        meGusta: boolean;
+        meGusta: any;
         comentarios: any;
         creadoEn: any;
         actualizadoEn: any;

@@ -9,6 +9,7 @@ export declare class Publicacion {
     autorNombre: string;
     autorEmail: string;
     cantidadLikes: number;
+    likes: string[];
     comentarios: Array<{
         autor: string;
         texto: string;
@@ -94,6 +95,15 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
         id: string;
     }>> | undefined;
     cantidadLikes?: import("mongoose").SchemaDefinitionProperty<number, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    likes?: import("mongoose").SchemaDefinitionProperty<string[], Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
         _id: import("mongoose").Types.ObjectId;

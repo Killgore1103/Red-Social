@@ -25,13 +25,23 @@ export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Get()
-  listar() {
-    return this.publicacionesService.listarPublicaciones();
+  listar(@Solicitante() usuario: SolicitanteAutenticado) {
+    return this.publicacionesService.listarPublicaciones(usuario.sub);
   }
 
   @Get(':id')
-  obtenerUna(@Param('id') id: string) {
-    return this.publicacionesService.obtenerPublicacion(id);
+  obtenerUna(@Param('id') id: string, @Solicitante() usuario: SolicitanteAutenticado) {
+    return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+  }
+
+  @Post(':id/likes')
+  darLike(@Param('id') id: string, @Solicitante() usuario: SolicitanteAutenticado) {
+    return this.publicacionesService.cambiarLike(id, usuario.sub, true);
+  }
+
+  @Delete(':id/likes')
+  quitarLike(@Param('id') id: string, @Solicitante() usuario: SolicitanteAutenticado) {
+    return this.publicacionesService.cambiarLike(id, usuario.sub, false);
   }
 
   @Post()

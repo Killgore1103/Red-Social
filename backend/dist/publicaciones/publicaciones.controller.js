@@ -23,11 +23,17 @@ let PublicacionesController = class PublicacionesController {
     constructor(publicacionesService) {
         this.publicacionesService = publicacionesService;
     }
-    listar() {
-        return this.publicacionesService.listarPublicaciones();
+    listar(usuario) {
+        return this.publicacionesService.listarPublicaciones(usuario.sub);
     }
-    obtenerUna(id) {
-        return this.publicacionesService.obtenerPublicacion(id);
+    obtenerUna(id, usuario) {
+        return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+    }
+    darLike(id, usuario) {
+        return this.publicacionesService.cambiarLike(id, usuario.sub, true);
+    }
+    quitarLike(id, usuario) {
+        return this.publicacionesService.cambiarLike(id, usuario.sub, false);
     }
     crear(dto, usuario) {
         return this.publicacionesService.crearPublicacion(dto, usuario);
@@ -45,17 +51,35 @@ let PublicacionesController = class PublicacionesController {
 };
 __decorate([
     Get(),
+    __param(0, Solicitante()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], PublicacionesController.prototype, "listar", null);
 __decorate([
     Get(':id'),
     __param(0, Param('id')),
+    __param(1, Solicitante()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], PublicacionesController.prototype, "obtenerUna", null);
+__decorate([
+    Post(':id/likes'),
+    __param(0, Param('id')),
+    __param(1, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "darLike", null);
+__decorate([
+    Delete(':id/likes'),
+    __param(0, Param('id')),
+    __param(1, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PublicacionesController.prototype, "quitarLike", null);
 __decorate([
     Post(),
     __param(0, Body()),
