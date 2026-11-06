@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { API_BASE_URL } from '../config/api';
 
 function validarFortalezaContrasena(control: AbstractControl) {
   const valor = control.value ?? '';
@@ -56,7 +57,7 @@ export class RegistroComponent {
 
     const datos = this.formularioRegistro.getRawValue();
 
-    this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/registro', {
+    this.http.post<{ token: string; mensaje: string }>(`${API_BASE_URL}/autenticacion/registro`, {
       nombre: `${datos.nombre} ${datos.apellido}`.trim(),
       nombreUsuario: datos.nombreUsuario,
       email: datos.correo,

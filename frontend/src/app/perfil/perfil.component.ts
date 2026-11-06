@@ -2,6 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { API_BASE_URL } from '../config/api';
 
 interface PublicacionPerfil {
   id: number;
@@ -64,7 +65,7 @@ export class PerfilComponent implements OnInit {
       return;
     }
 
-    this.http.get<UsuarioPerfilBackend>('http://localhost:3000/autenticacion/mi-perfil', {
+    this.http.get<UsuarioPerfilBackend>(`${API_BASE_URL}/autenticacion/mi-perfil`, {
       headers: {
         Authorization: `Bearer ${token}`
       }

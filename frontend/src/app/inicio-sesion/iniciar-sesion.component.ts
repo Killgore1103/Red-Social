@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { API_BASE_URL } from '../config/api';
 
 function validarFortalezaContrasena(control: { value: string }) {
   const valor = control.value ?? '';
@@ -46,7 +47,7 @@ export class IniciarSesionComponent {
       ? { email: identificador, contrasena: datos.contrasena }
       : { nombreUsuario: identificador, contrasena: datos.contrasena };
 
-    this.http.post<{ token: string; mensaje: string }>('http://localhost:3000/autenticacion/iniciar-sesion', payload).subscribe({
+    this.http.post<{ token: string; mensaje: string }>(`${API_BASE_URL}/autenticacion/iniciar-sesion`, payload).subscribe({
       next: (respuesta) => {
         localStorage.setItem('tokenRedSocial', respuesta.token);
         this.mensajeEstado = respuesta.mensaje || 'Inicio de sesión exitoso.';

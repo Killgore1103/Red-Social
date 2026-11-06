@@ -10,7 +10,7 @@ async function bootstrap() {
         transform: true,
     }));
     app.enableCors();
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(process.env.PORT ?? 49152);
 }
 await bootstrap();
 //# sourceMappingURL=main.js.map
