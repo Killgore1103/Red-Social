@@ -46,6 +46,37 @@ export class RegistroComponent {
   );
 
   mensajeEstado = '';
+  imagenPerfilSeleccionada: File | null = null;
+
+  onImagenSeleccionada(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.imagenPerfilSeleccionada = input.files?.[0] ?? null;
+  }
+
+  private subirFotoPerfil(token: string): void {
+    if (!this.imagenPerfilSeleccionada) {
+      this.router.navigateByUrl('/mi-perfil');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('imagen', this.imagenPerfilSeleccionada);
+
+    this.http.post(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }).subscribe({
+      next: () => {
+        this.mensajeEstado = 'Perfil creado correctamente.';
+        this.router.navigateByUrl('/mi-perfil');
+      },
+      error: () => {
+        this.mensajeEstado = 'La cuenta se creó, pero la foto no pudo guardarse.';
+        this.router.navigateByUrl('/mi-perfil');
+      }
+    });
+  }
 
   onSubmit(): void {
     this.formularioRegistro.markAllAsTouched();
@@ -66,7 +97,7 @@ export class RegistroComponent {
       next: (respuesta) => {
         localStorage.setItem('tokenRedSocial', respuesta.token);
         this.mensajeEstado = respuesta.mensaje || 'Registro exitoso.';
-        this.router.navigateByUrl('/publicaciones');
+        this.subirFotoPerfil(respuesta.token);
       },
       error: () => {
         this.mensajeEstado = 'No se pudo completar el registro. Revisá los datos e intentá nuevamente.';

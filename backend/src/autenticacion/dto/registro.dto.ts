@@ -1,4 +1,4 @@
-import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 
 export class RegistroDto {
   @IsString({ message: 'El nombre es obligatorio.' })
@@ -21,4 +21,8 @@ export class RegistroDto {
       'La contraseña debe tener mínimo 8 caracteres, al menos una mayúscula y un número.',
   })
   contrasena!: string;
+
+  @IsOptional()
+  @IsString({ message: 'La foto de perfil debe ser una URL válida.' })
+  imagenPerfil?: string;
 }

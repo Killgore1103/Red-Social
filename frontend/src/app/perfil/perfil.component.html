@@ -5,13 +5,14 @@
     </div>
 
     <div class="profile-header">
-      <img [src]="usuario.imagenPerfil" [alt]="usuario.nombre" class="avatar" />
+      <img [src]="usuario.imagenPerfil || '/fantasma.ico'" [alt]="usuario.nombre" class="avatar" />
 
       <div class="profile-identity">
         <span class="eyebrow">Perfil</span>
         <h1>{{ usuario.nombre }}</h1>
         <p class="username">{{ usuario.nombreUsuario }}</p>
       </div>
+
     </div>
 
     <div class="stats-row">

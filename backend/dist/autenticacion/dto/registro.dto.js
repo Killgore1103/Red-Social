@@ -7,12 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 export class RegistroDto {
     nombre;
     nombreUsuario;
     email;
     contrasena;
+    imagenPerfil;
 }
 __decorate([
     IsString({ message: 'El nombre es obligatorio.' }),
@@ -38,4 +39,9 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], RegistroDto.prototype, "contrasena", void 0);
+__decorate([
+    IsOptional(),
+    IsString({ message: 'La foto de perfil debe ser una URL válida.' }),
+    __metadata("design:type", String)
+], RegistroDto.prototype, "imagenPerfil", void 0);
 //# sourceMappingURL=registro.dto.js.map

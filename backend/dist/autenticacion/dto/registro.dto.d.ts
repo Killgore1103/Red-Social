@@ -3,4 +3,5 @@ export declare class RegistroDto {
     nombreUsuario: string;
     email: string;
     contrasena: string;
+    imagenPerfil?: string;
 }

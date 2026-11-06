@@ -30,6 +30,7 @@ let AutenticacionService = class AutenticacionService {
             nombre: usuario.nombre,
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
+            imagenPerfil: usuario.imagenPerfil ?? null,
             creadoEn: usuario.creadoEn,
         };
     }
@@ -53,6 +54,7 @@ let AutenticacionService = class AutenticacionService {
             nombreUsuario: nombreUsuarioNormalizado,
             email: emailNormalizado,
             contrasena: contrasenaEncriptada,
+            imagenPerfil: dto.imagenPerfil ?? null,
             creadoEn: new Date(),
         });
         const usuarioGuardado = usuario.toObject();

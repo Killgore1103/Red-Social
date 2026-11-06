@@ -17,6 +17,9 @@ export class Usuario {
   @Prop({ required: true })
   contrasena!: string;
 
+  @Prop({ type: String, default: null })
+  imagenPerfil?: string | null;
+
   @Prop({ required: true, default: () => new Date() })
   creadoEn!: Date;
 }

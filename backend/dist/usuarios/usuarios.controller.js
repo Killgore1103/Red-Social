@@ -10,9 +10,11 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { multerConfig } from '../config/multer.config.js';
 import { UsuariosService } from './usuarios.service.js';
 let UsuariosController = class UsuariosController {
     usuariosService;
@@ -24,6 +26,10 @@ let UsuariosController = class UsuariosController {
     }
     async obtenerPerfilPorId(idUsuario) {
         return this.usuariosService.obtenerPorId(idUsuario);
+    }
+    async actualizarImagenPerfil(solicitante, archivo) {
+        const imagenPerfil = `/uploads/${archivo.filename}`;
+        return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
     }
 };
 __decorate([
@@ -42,6 +48,16 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], UsuariosController.prototype, "obtenerPerfilPorId", null);
+__decorate([
+    Post('mi-perfil/imagen'),
+    UseGuards(GuardiaJwt),
+    UseInterceptors(FileInterceptor('imagen', multerConfig)),
+    __param(0, Solicitante()),
+    __param(1, UploadedFile()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], UsuariosController.prototype, "actualizarImagenPerfil", null);
 UsuariosController = __decorate([
     Controller('usuarios'),
     __metadata("design:paramtypes", [UsuariosService])

@@ -38,7 +38,7 @@
 
         <label>
           <span>Foto de perfil</span>
-          <input type="file" formControlName="imagenPerfil" accept="image/*" />
+          <input type="file" formControlName="imagenPerfil" accept="image/*" (change)="onImagenSeleccionada($event)" />
         </label>
       </div>
 

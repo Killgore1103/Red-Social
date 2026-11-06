@@ -13,6 +13,7 @@ let Usuario = class Usuario {
     nombreUsuario;
     email;
     contrasena;
+    imagenPerfil;
     creadoEn;
 };
 __decorate([
@@ -31,6 +32,10 @@ __decorate([
     Prop({ required: true }),
     __metadata("design:type", String)
 ], Usuario.prototype, "contrasena", void 0);
+__decorate([
+    Prop({ type: String, default: null }),
+    __metadata("design:type", Object)
+], Usuario.prototype, "imagenPerfil", void 0);
 __decorate([
     Prop({ required: true, default: () => new Date() }),
     __metadata("design:type", Date)

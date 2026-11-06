@@ -8,6 +8,7 @@ export declare class UsuariosController {
         nombre: any;
         nombreUsuario: any;
         email: any;
+        imagenPerfil: any;
         creadoEn: any;
     }>;
     obtenerPerfilPorId(idUsuario: string): Promise<{
@@ -15,6 +16,15 @@ export declare class UsuariosController {
         nombre: any;
         nombreUsuario: any;
         email: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
+    actualizarImagenPerfil(solicitante: SolicitanteAutenticado, archivo: Express.Multer.File): Promise<{
+        id: any;
+        nombre: any;
+        nombreUsuario: any;
+        email: any;
+        imagenPerfil: any;
         creadoEn: any;
     }>;
 }

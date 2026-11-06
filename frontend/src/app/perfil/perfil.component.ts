@@ -24,6 +24,7 @@ interface UsuarioPerfilBackend {
   nombre: string;
   nombreUsuario: string;
   email: string;
+  imagenPerfil?: string | null;
   creadoEn?: string;
 }
 
@@ -40,6 +41,7 @@ export class PerfilComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   cargando = true;
+  imagenPerfilSeleccionada: File | null = null;
 
   usuario = {
     nombre: 'Cargando...',
@@ -49,8 +51,8 @@ export class PerfilComponent implements OnInit {
     fechaNacimiento: '11/03/2004',
     ubicacion: 'Buenos Aires, Argentina',
     sitioWeb: 'gonzalo.redsocial.dev',
-    imagenPerfil: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
-    portada: 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1600&q=80'
+    imagenPerfil: '',
+    portada: ''
   };
 
   estadisticas = [
@@ -59,6 +61,50 @@ export class PerfilComponent implements OnInit {
   ];
 
   ultimasPublicaciones: PublicacionPerfil[] = [];
+
+  onImagenSeleccionada(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.imagenPerfilSeleccionada = input.files?.[0] ?? null;
+  }
+
+  subirFotoPerfil(): void {
+    const token = localStorage.getItem('tokenRedSocial');
+
+    if (!token || !this.imagenPerfilSeleccionada) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('imagen', this.imagenPerfilSeleccionada);
+
+    this.http.post<any>(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }).subscribe({
+      next: (usuarioActualizado) => {
+        const imagenPerfil = this.normalizarImagenPerfil(usuarioActualizado?.imagenPerfil);
+
+        this.usuario = {
+          ...this.usuario,
+          imagenPerfil
+        };
+        this.imagenPerfilSeleccionada = null;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.imagenPerfilSeleccionada = null;
+      }
+    });
+  }
+
+  private normalizarImagenPerfil(imagen?: string | null): string {
+    if (!imagen) {
+      return '';
+    }
+
+    return imagen.startsWith('http') ? imagen : `${API_BASE_URL}${imagen}`;
+  }
 
   private formatearFecha(fecha: string | Date | undefined): string {
     if (!fecha) {
@@ -126,11 +172,14 @@ export class PerfilComponent implements OnInit {
       }
     }).subscribe({
       next: (perfil) => {
+        const imagenPerfil = this.normalizarImagenPerfil(perfil.imagenPerfil);
+
         this.usuario = {
           ...this.usuario,
           nombre: perfil.nombre || this.usuario.nombre,
           nombreUsuario: perfil.nombreUsuario ? `@${perfil.nombreUsuario}` : this.usuario.nombreUsuario,
-          correo: perfil.email || this.usuario.correo
+          correo: perfil.email || this.usuario.correo,
+          imagenPerfil
         };
 
         this.cargarUltimasPublicaciones(token, perfil.id);

@@ -4,11 +4,20 @@ export declare class UsuariosService {
     private readonly usuarioModel;
     constructor(usuarioModel: Model<UsuarioDocument>);
     private serializarUsuario;
+    actualizarImagenPerfil(idUsuario: string, imagenPerfil: string): Promise<{
+        id: any;
+        nombre: any;
+        nombreUsuario: any;
+        email: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
     obtenerPorId(idUsuario: string): Promise<{
         id: any;
         nombre: any;
         nombreUsuario: any;
         email: any;
+        imagenPerfil: any;
         creadoEn: any;
     }>;
 }

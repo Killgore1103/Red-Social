@@ -28,6 +28,7 @@ export class AutenticacionService {
       nombre: usuario.nombre,
       nombreUsuario: usuario.nombreUsuario,
       email: usuario.email,
+      imagenPerfil: usuario.imagenPerfil ?? null,
       creadoEn: usuario.creadoEn,
     };
   }
@@ -55,6 +56,7 @@ export class AutenticacionService {
       nombreUsuario: nombreUsuarioNormalizado,
       email: emailNormalizado,
       contrasena: contrasenaEncriptada,
+      imagenPerfil: dto.imagenPerfil ?? null,
       creadoEn: new Date(),
     });
 

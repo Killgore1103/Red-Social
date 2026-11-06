@@ -26,8 +26,16 @@ let UsuariosService = class UsuariosService {
             nombre: usuario.nombre,
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
+            imagenPerfil: usuario.imagenPerfil ?? null,
             creadoEn: usuario.creadoEn,
         };
+    }
+    async actualizarImagenPerfil(idUsuario, imagenPerfil) {
+        const usuario = await this.usuarioModel.findByIdAndUpdate(idUsuario, { imagenPerfil }, { new: true }).exec();
+        if (!usuario) {
+            throw new NotFoundException('No se encontró el usuario.');
+        }
+        return this.serializarUsuario(usuario.toObject());
     }
     async obtenerPorId(idUsuario) {
         const usuario = await this.usuarioModel.findById(idUsuario).exec();
