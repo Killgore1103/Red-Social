@@ -9,7 +9,7 @@ export class Publicacion {
   titulo!: string;
 
   @Prop({ required: true, trim: true })
-  contenido!: string;
+  cuerpo!: string;
 
   @Prop({ type: String, default: null })
   imagenUrl?: string | null;
@@ -22,6 +22,21 @@ export class Publicacion {
 
   @Prop({ required: true, lowercase: true })
   autorEmail!: string;
+
+  @Prop({ required: true, default: 0 })
+  cantidadLikes!: number;
+
+  @Prop({
+    type: [
+      {
+        autor: { type: String, required: true },
+        texto: { type: String, required: true },
+        creadoEn: { type: Date, default: () => new Date() },
+      },
+    ],
+    default: [],
+  })
+  comentarios!: Array<{ autor: string; texto: string; creadoEn: Date }>;
 
   @Prop({ required: true, default: () => new Date() })
   creadoEn!: Date;

@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 
 interface Publicacion {
-  id: number;
+  id: string | number;
   titulo: string;
   autor: string;
   fecha: string;
@@ -20,8 +22,12 @@ interface Publicacion {
   templateUrl: './publicaciones.component.html',
   styleUrl: './publicaciones.component.scss'
 })
-export class PublicacionesComponent {
+export class PublicacionesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  cargando = true;
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.minLength(3)]],
@@ -29,45 +35,66 @@ export class PublicacionesComponent {
     imagen: ['']
   });
 
-  publicaciones: Publicacion[] = [
-    {
-      id: 1,
-      titulo: 'Experiencia de la jornada',
-      autor: 'Lucía',
-      fecha: 'Hace 2 horas',
-      mensaje: 'Hoy aprendí algo muy útil sobre diseño y accesibilidad. También me motivó mucho trabajar en equipo y terminar la parte visual del proyecto.',
-      imagen: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80',
-      cantidadLikes: 24,
-      meGusta: false
-    },
-    {
-      id: 2,
-      titulo: 'Avance del sprint',
-      autor: 'Mateo',
-      fecha: 'Hace 5 horas',
-      mensaje: 'La base del frontend ya está muy avanzando. Queda pulir detalles de la navegación y terminar la experiencia del feed.',
-      cantidadLikes: 18,
-      meGusta: true
-    },
-    {
-      id: 3,
-      titulo: 'Reflexión personal',
-      autor: 'Sofía',
-      fecha: 'Ayer',
-      mensaje: 'La constancia hace la diferencia más que la perfección. Cada pequeño avance se siente grande cuando se trabaja con orden.',
-      imagen: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
-      cantidadLikes: 31,
-      meGusta: false
+  publicaciones: Publicacion[] = [];
+
+  ngOnInit(): void {
+    const token = localStorage.getItem('tokenRedSocial');
+
+    if (!token) {
+      this.router.navigateByUrl('/iniciar-sesion');
+      return;
     }
-  ];
+
+    this.cargarPublicaciones(token);
+  }
+
+  private cargarPublicaciones(token: string): void {
+    this.http.get<any[]>('http://localhost:3000/publicaciones', {
+      headers: { Authorization: `Bearer ${token}` }
+    }).subscribe({
+      next: (publicacionesBackend) => {
+        this.publicaciones = publicacionesBackend.map((publicacion) => ({
+          id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
+          titulo: publicacion.titulo ?? 'Sin título',
+          autor: publicacion.autorNombre ?? publicacion.autor ?? 'Usuario',
+          fecha: publicacion.fecha ? new Date(publicacion.fecha).toLocaleString() : 'Ahora mismo',
+          mensaje: publicacion.cuerpo ?? publicacion.contenido ?? publicacion.mensaje ?? '',
+          imagen: publicacion.imagen ?? publicacion.imagenUrl ?? undefined,
+          cantidadLikes: Number(publicacion.cantidadLikes ?? 0),
+          meGusta: Boolean(publicacion.meGusta)
+        }));
+        this.cargando = false;
+      },
+      error: () => {
+        this.cargando = false;
+        this.router.navigateByUrl('/iniciar-sesion');
+      }
+    });
+  }
 
   alternarLike(publicacion: Publicacion): void {
     publicacion.meGusta = !publicacion.meGusta;
     publicacion.cantidadLikes += publicacion.meGusta ? 1 : -1;
   }
 
-  eliminarPublicacion(idPublicacion: number): void {
-    this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
+  eliminarPublicacion(idPublicacion: string | number): void {
+    const token = localStorage.getItem('tokenRedSocial');
+
+    if (!token) {
+      this.router.navigateByUrl('/iniciar-sesion');
+      return;
+    }
+
+    this.http.delete(`http://localhost:3000/publicaciones/${idPublicacion}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).subscribe({
+      next: () => {
+        this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
+      },
+      error: () => {
+        this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
+      }
+    });
   }
 
   crearPublicacion(): void {
@@ -78,19 +105,38 @@ export class PublicacionesComponent {
     }
 
     const datos = this.formularioPublicacion.getRawValue();
+    const token = localStorage.getItem('tokenRedSocial');
 
-    const nuevaPublicacion: Publicacion = {
-      id: Date.now(),
+    if (!token) {
+      this.router.navigateByUrl('/iniciar-sesion');
+      return;
+    }
+
+    this.http.post<any>('http://localhost:3000/publicaciones', {
       titulo: datos.titulo.trim(),
-      autor: 'Tú',
-      fecha: 'Ahora mismo',
-      mensaje: datos.mensaje.trim(),
-      imagen: datos.imagen?.trim() || undefined,
-      cantidadLikes: 0,
-      meGusta: false
-    };
+      contenido: datos.mensaje.trim(),
+      imagenUrl: datos.imagen?.trim() || undefined
+    }, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).subscribe({
+      next: (publicacionCreada) => {
+        const nuevaPublicacion: Publicacion = {
+          id: publicacionCreada.id ?? publicacionCreada._id ?? Date.now().toString(),
+          titulo: publicacionCreada.titulo,
+          autor: publicacionCreada.autorNombre ?? publicacionCreada.autor ?? 'Usuario',
+          fecha: publicacionCreada.fecha ? new Date(publicacionCreada.fecha).toLocaleString() : 'Ahora mismo',
+          mensaje: publicacionCreada.cuerpo ?? publicacionCreada.contenido ?? publicacionCreada.mensaje ?? '',
+          imagen: publicacionCreada.imagen ?? publicacionCreada.imagenUrl ?? undefined,
+          cantidadLikes: Number(publicacionCreada.cantidadLikes ?? 0),
+          meGusta: false
+        };
 
-    this.publicaciones.unshift(nuevaPublicacion);
-    this.formularioPublicacion.reset();
+        this.publicaciones.unshift(nuevaPublicacion);
+        this.formularioPublicacion.reset();
+      },
+      error: () => {
+        this.formularioPublicacion.reset();
+      }
+    });
   }
 }

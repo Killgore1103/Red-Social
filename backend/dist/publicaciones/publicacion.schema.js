@@ -10,11 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 let Publicacion = class Publicacion {
     titulo;
-    contenido;
+    cuerpo;
     imagenUrl;
     autorId;
     autorNombre;
     autorEmail;
+    cantidadLikes;
+    comentarios;
     creadoEn;
     actualizadoEn;
 };
@@ -25,7 +27,7 @@ __decorate([
 __decorate([
     Prop({ required: true, trim: true }),
     __metadata("design:type", String)
-], Publicacion.prototype, "contenido", void 0);
+], Publicacion.prototype, "cuerpo", void 0);
 __decorate([
     Prop({ type: String, default: null }),
     __metadata("design:type", Object)
@@ -42,6 +44,23 @@ __decorate([
     Prop({ required: true, lowercase: true }),
     __metadata("design:type", String)
 ], Publicacion.prototype, "autorEmail", void 0);
+__decorate([
+    Prop({ required: true, default: 0 }),
+    __metadata("design:type", Number)
+], Publicacion.prototype, "cantidadLikes", void 0);
+__decorate([
+    Prop({
+        type: [
+            {
+                autor: { type: String, required: true },
+                texto: { type: String, required: true },
+                creadoEn: { type: Date, default: () => new Date() },
+            },
+        ],
+        default: [],
+    }),
+    __metadata("design:type", Array)
+], Publicacion.prototype, "comentarios", void 0);
 __decorate([
     Prop({ required: true, default: () => new Date() }),
     __metadata("design:type", Date)

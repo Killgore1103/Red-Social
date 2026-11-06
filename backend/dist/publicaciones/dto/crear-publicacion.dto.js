@@ -11,7 +11,10 @@ import { IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validat
 export class CrearPublicacionDto {
     titulo;
     contenido;
+    cuerpo;
+    mensaje;
     imagenUrl;
+    imagen;
 }
 __decorate([
     IsString({ message: 'El título es obligatorio.' }),
@@ -20,6 +23,7 @@ __decorate([
     __metadata("design:type", String)
 ], CrearPublicacionDto.prototype, "titulo", void 0);
 __decorate([
+    IsOptional(),
     IsString({ message: 'El contenido es obligatorio.' }),
     MinLength(10, { message: 'El contenido debe tener al menos 10 caracteres.' }),
     MaxLength(500, { message: 'El contenido no puede superar los 500 caracteres.' }),
@@ -27,7 +31,26 @@ __decorate([
 ], CrearPublicacionDto.prototype, "contenido", void 0);
 __decorate([
     IsOptional(),
+    IsString({ message: 'El cuerpo es obligatorio.' }),
+    MinLength(10, { message: 'El cuerpo debe tener al menos 10 caracteres.' }),
+    MaxLength(500, { message: 'El cuerpo no puede superar los 500 caracteres.' }),
+    __metadata("design:type", String)
+], CrearPublicacionDto.prototype, "cuerpo", void 0);
+__decorate([
+    IsOptional(),
+    IsString({ message: 'El mensaje es obligatorio.' }),
+    MinLength(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }),
+    MaxLength(500, { message: 'El mensaje no puede superar los 500 caracteres.' }),
+    __metadata("design:type", String)
+], CrearPublicacionDto.prototype, "mensaje", void 0);
+__decorate([
+    IsOptional(),
     IsUrl({}, { message: 'La URL de la imagen no es válida.' }),
     __metadata("design:type", String)
 ], CrearPublicacionDto.prototype, "imagenUrl", void 0);
+__decorate([
+    IsOptional(),
+    IsUrl({}, { message: 'La URL de la imagen no es válida.' }),
+    __metadata("design:type", String)
+], CrearPublicacionDto.prototype, "imagen", void 0);
 //# sourceMappingURL=crear-publicacion.dto.js.map

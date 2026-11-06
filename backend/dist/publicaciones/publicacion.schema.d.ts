@@ -2,11 +2,17 @@ import { HydratedDocument } from 'mongoose';
 export type PublicacionDocument = HydratedDocument<Publicacion>;
 export declare class Publicacion {
     titulo: string;
-    contenido: string;
+    cuerpo: string;
     imagenUrl?: string | null;
     autorId: string;
     autorNombre: string;
     autorEmail: string;
+    cantidadLikes: number;
+    comentarios: Array<{
+        autor: string;
+        texto: string;
+        creadoEn: Date;
+    }>;
     creadoEn: Date;
     actualizadoEn: Date;
 }
@@ -32,7 +38,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>> | undefined;
-    contenido?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+    cuerpo?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
         _id: import("mongoose").Types.ObjectId;
@@ -69,6 +75,28 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
         id: string;
     }>> | undefined;
     autorEmail?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    cantidadLikes?: import("mongoose").SchemaDefinitionProperty<number, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    comentarios?: import("mongoose").SchemaDefinitionProperty<{
+        autor: string;
+        texto: string;
+        creadoEn: Date;
+    }[], Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
         _id: import("mongoose").Types.ObjectId;

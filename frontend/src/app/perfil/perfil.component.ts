@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -52,29 +52,7 @@ export class PerfilComponent implements OnInit {
     { etiqueta: 'Me gusta', valor: '18.6K' }
   ];
 
-  ultimasPublicaciones: PublicacionPerfil[] = [
-    {
-      id: 1,
-      titulo: 'Explorando nuevas ideas',
-      fecha: 'Hace 2 horas',
-      mensaje: 'Hoy me tomé un tiempo para revisar referencias visuales y ajustar la identidad del proyecto. El detalle hace la diferencia.',
-      likes: 82
-    },
-    {
-      id: 2,
-      titulo: 'Avance del sprint',
-      fecha: 'Ayer',
-      mensaje: 'Estoy cerrando la parte de perfil y el feed para que la app tenga una experiencia más sólida y coherente.',
-      likes: 63
-    },
-    {
-      id: 3,
-      titulo: 'Reflexión del día',
-      fecha: 'Hace 2 días',
-      mensaje: 'La mejor forma de mejorar es mantener una base ordenada y hacer pequeños avances con consistencia.',
-      likes: 91
-    }
-  ];
+  ultimasPublicaciones: PublicacionPerfil[] = [];
 
   ngOnInit(): void {
     const token = localStorage.getItem('tokenRedSocial');

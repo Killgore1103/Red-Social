@@ -14,6 +14,22 @@ export class EditarPublicacionDto {
   contenido?: string;
 
   @IsOptional()
+  @IsString({ message: 'El cuerpo debe ser un texto.' })
+  @MinLength(10, { message: 'El cuerpo debe tener al menos 10 caracteres.' })
+  @MaxLength(500, { message: 'El cuerpo no puede superar los 500 caracteres.' })
+  cuerpo?: string;
+
+  @IsOptional()
+  @IsString({ message: 'El mensaje debe ser un texto.' })
+  @MinLength(10, { message: 'El mensaje debe tener al menos 10 caracteres.' })
+  @MaxLength(500, { message: 'El mensaje no puede superar los 500 caracteres.' })
+  mensaje?: string;
+
+  @IsOptional()
   @IsUrl({}, { message: 'La URL de la imagen no es válida.' })
   imagenUrl?: string;
+
+  @IsOptional()
+  @IsUrl({}, { message: 'La URL de la imagen no es válida.' })
+  imagen?: string;
 }

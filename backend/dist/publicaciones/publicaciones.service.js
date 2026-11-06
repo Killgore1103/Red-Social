@@ -20,16 +20,28 @@ let PublicacionesService = class PublicacionesService {
         this.publicacionModel = publicacionModel;
     }
     serializarPublicacion(publicacion) {
+        const doc = publicacion;
+        const cuerpo = doc.cuerpo ?? doc.contenido ?? doc.mensaje ?? '';
+        const autor = doc.autorNombre ?? doc.autor ?? 'Usuario';
         return {
-            id: publicacion._id ? publicacion._id.toString() : publicacion.id,
-            titulo: publicacion.titulo,
-            contenido: publicacion.contenido,
-            imagenUrl: publicacion.imagenUrl,
-            autorId: publicacion.autorId,
-            autorNombre: publicacion.autorNombre,
-            autorEmail: publicacion.autorEmail,
-            creadoEn: publicacion.creadoEn,
-            actualizadoEn: publicacion.actualizadoEn,
+            id: doc._id ? doc._id.toString() : doc.id,
+            titulo: doc.titulo,
+            cuerpo,
+            contenido: cuerpo,
+            mensaje: cuerpo,
+            imagen: doc.imagenUrl ?? doc.imagen,
+            imagenUrl: doc.imagenUrl ?? doc.imagen,
+            autor: autor,
+            autorId: doc.autorId,
+            autorNombre: autor,
+            autorEmail: doc.autorEmail,
+            fecha: doc.creadoEn,
+            datetime: doc.creadoEn,
+            cantidadLikes: doc.cantidadLikes ?? 0,
+            meGusta: false,
+            comentarios: doc.comentarios ?? [],
+            creadoEn: doc.creadoEn,
+            actualizadoEn: doc.actualizadoEn,
         };
     }
     async listarPublicaciones() {
@@ -41,13 +53,16 @@ let PublicacionesService = class PublicacionesService {
         return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion));
     }
     async crearPublicacion(dto, usuario) {
+        const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? '').trim();
         const nuevaPublicacion = await this.publicacionModel.create({
             titulo: dto.titulo.trim(),
-            contenido: dto.contenido.trim(),
-            imagenUrl: dto.imagenUrl?.trim(),
+            cuerpo,
+            imagenUrl: dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? null,
             autorId: usuario.sub,
             autorNombre: usuario.email.split('@')[0],
             autorEmail: usuario.email,
+            cantidadLikes: 0,
+            comentarios: [],
             creadoEn: new Date(),
             actualizadoEn: new Date(),
         });
@@ -68,11 +83,13 @@ let PublicacionesService = class PublicacionesService {
         if (publicacion.autorId !== usuario.sub) {
             throw new ForbiddenException('No podés editar una publicación que no te pertenece.');
         }
+        const doc = publicacion;
+        const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? doc.cuerpo ?? doc.contenido ?? '').trim();
         const publicacionActualizada = await this.publicacionModel
             .findByIdAndUpdate(id, {
-            titulo: dto.titulo?.trim() ?? publicacion.titulo,
-            contenido: dto.contenido?.trim() ?? publicacion.contenido,
-            imagenUrl: dto.imagenUrl?.trim() ?? publicacion.imagenUrl,
+            titulo: dto.titulo?.trim() ?? doc.titulo,
+            cuerpo,
+            imagenUrl: dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? doc.imagenUrl,
             actualizadoEn: new Date(),
         }, { new: true })
             .exec();
