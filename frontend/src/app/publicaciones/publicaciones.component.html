@@ -20,6 +20,7 @@
   </div>
 
   <ng-container *ngIf="!cargando && !errorCarga">
+    <p *ngIf="mensajeEliminacion" role="alert">{{ mensajeEliminacion }}</p>
     <form class="composer-card" [formGroup]="formularioPublicacion" (ngSubmit)="crearPublicacion()" novalidate>
       <h2>Crear una publicación</h2>
 
@@ -69,7 +70,7 @@
         <button type="button" (click)="alternarLike(publicacion)" [class.liked]="publicacion.meGusta">
           Me gusta · {{ publicacion.cantidadLikes }}
         </button>
-        <button type="button" class="muted-button" (click)="eliminarPublicacion(publicacion.id)">Eliminar</button>
+        <button *ngIf="usuarioId && publicacion.autorId === usuarioId" type="button" class="muted-button" (click)="eliminarPublicacion(publicacion.id)">Eliminar</button>
       </div>
     </article>
   </ng-container>

@@ -9,6 +9,7 @@ interface Publicacion {
   id: string | number;
   titulo: string;
   autor: string;
+  autorId: string;
   fecha: string;
   mensaje: string;
   imagen?: string;
@@ -31,6 +32,8 @@ export class PublicacionesComponent implements OnInit {
 
   cargando = true;
   errorCarga = false;
+  usuarioId = '';
+  mensajeEliminacion = '';
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.minLength(3)]],
@@ -41,19 +44,17 @@ export class PublicacionesComponent implements OnInit {
   publicaciones: Publicacion[] = [];
 
   ngOnInit(): void {
-    const cache = localStorage.getItem(this.cacheKey);
-
-    if (cache) {
-      try {
-        this.publicaciones = JSON.parse(cache) as Publicacion[];
+    this.http.get<{ id: string }>(`${API_BASE_URL}/autenticacion/mi-perfil`).subscribe({
+      next: (usuario) => {
+        this.usuarioId = usuario.id;
+        this.cargarPublicaciones();
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cargando = false;
-        this.errorCarga = false;
-      } catch {
-        this.publicaciones = [];
+        this.errorCarga = true;
       }
-    }
-
-    this.cargarPublicaciones();
+    });
   }
 
   private cargarPublicaciones(): void {
@@ -63,6 +64,7 @@ export class PublicacionesComponent implements OnInit {
           id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
           titulo: publicacion.titulo ?? 'Sin título',
           autor: publicacion.autorNombre ?? publicacion.autor ?? 'Usuario',
+          autorId: publicacion.autorId ?? '',
           fecha: publicacion.fecha ? new Date(publicacion.fecha).toLocaleString() : 'Ahora mismo',
           mensaje: publicacion.cuerpo ?? publicacion.contenido ?? publicacion.mensaje ?? '',
           imagen: publicacion.imagen ?? publicacion.imagenUrl ?? undefined,
@@ -85,7 +87,7 @@ export class PublicacionesComponent implements OnInit {
   recargarPublicaciones(): void {
     this.cargando = true;
     this.errorCarga = false;
-    this.cargarPublicaciones();
+    this.ngOnInit();
   }
 
   alternarLike(publicacion: Publicacion): void {
@@ -94,6 +96,7 @@ export class PublicacionesComponent implements OnInit {
   }
 
   eliminarPublicacion(idPublicacion: string | number): void {
+    this.mensajeEliminacion = '';
     this.http.delete(`${API_BASE_URL}/publicaciones/${idPublicacion}`).subscribe({
       next: () => {
         this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
@@ -101,6 +104,7 @@ export class PublicacionesComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
+        this.mensajeEliminacion = 'No se pudo eliminar la publicación. Intentá nuevamente.';
       }
     });
   }
@@ -123,6 +127,7 @@ export class PublicacionesComponent implements OnInit {
           id: publicacionCreada.id ?? publicacionCreada._id ?? Date.now().toString(),
           titulo: publicacionCreada.titulo,
           autor: publicacionCreada.autorNombre ?? publicacionCreada.autor ?? 'Usuario',
+          autorId: publicacionCreada.autorId ?? '',
           fecha: publicacionCreada.fecha ? new Date(publicacionCreada.fecha).toLocaleString() : 'Ahora mismo',
           mensaje: publicacionCreada.cuerpo ?? publicacionCreada.contenido ?? publicacionCreada.mensaje ?? '',
           imagen: publicacionCreada.imagen ?? publicacionCreada.imagenUrl ?? undefined,

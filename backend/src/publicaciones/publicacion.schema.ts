@@ -5,6 +5,9 @@ export type PublicacionDocument = HydratedDocument<Publicacion>;
 
 @Schema({ collection: 'publicaciones' })
 export class Publicacion {
+  @Prop({ required: true, default: false })
+  eliminada!: boolean;
+
   @Prop({ required: true, trim: true })
   titulo!: string;
 

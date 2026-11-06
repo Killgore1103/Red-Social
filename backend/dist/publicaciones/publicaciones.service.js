@@ -14,10 +14,13 @@ import { ForbiddenException, Injectable, NotFoundException, } from '@nestjs/comm
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Publicacion } from './publicacion.schema.js';
+import { UsuariosService } from '../usuarios/usuarios.service.js';
 let PublicacionesService = class PublicacionesService {
     publicacionModel;
-    constructor(publicacionModel) {
+    usuariosService;
+    constructor(publicacionModel, usuariosService) {
         this.publicacionModel = publicacionModel;
+        this.usuariosService = usuariosService;
     }
     serializarPublicacion(publicacion) {
         const doc = publicacion;
@@ -46,7 +49,7 @@ let PublicacionesService = class PublicacionesService {
     }
     async listarPublicaciones() {
         const publicaciones = await this.publicacionModel
-            .find()
+            .find({ eliminada: { $ne: true } })
             .sort({ creadoEn: -1 })
             .lean()
             .exec();
@@ -69,14 +72,14 @@ let PublicacionesService = class PublicacionesService {
         return this.serializarPublicacion(nuevaPublicacion.toObject());
     }
     async obtenerPublicacion(id) {
-        const publicacion = await this.publicacionModel.findById(id).exec();
+        const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
         if (!publicacion) {
             throw new NotFoundException('No se encontró la publicación.');
         }
         return this.serializarPublicacion(publicacion.toObject());
     }
     async actualizarPublicacion(id, dto, usuario) {
-        const publicacion = await this.publicacionModel.findById(id).exec();
+        const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
         if (!publicacion) {
             throw new NotFoundException('No se encontró la publicación.');
         }
@@ -86,7 +89,7 @@ let PublicacionesService = class PublicacionesService {
         const doc = publicacion;
         const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? doc.cuerpo ?? doc.contenido ?? '').trim();
         const publicacionActualizada = await this.publicacionModel
-            .findByIdAndUpdate(id, {
+            .findOneAndUpdate({ _id: id, eliminada: { $ne: true } }, {
             titulo: dto.titulo?.trim() ?? doc.titulo,
             cuerpo,
             imagenUrl: dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? doc.imagenUrl,
@@ -99,21 +102,27 @@ let PublicacionesService = class PublicacionesService {
         return this.serializarPublicacion(publicacionActualizada.toObject());
     }
     async eliminarPublicacion(id, usuario) {
-        const publicacion = await this.publicacionModel.findById(id).exec();
+        const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
         if (!publicacion) {
             throw new NotFoundException('No se encontró la publicación.');
         }
         if (publicacion.autorId !== usuario.sub) {
-            throw new ForbiddenException('No podés eliminar una publicación que no te pertenece.');
+            const solicitante = await this.usuariosService.obtenerPorId(usuario.sub);
+            if (solicitante.perfil !== 'administrador') {
+                throw new ForbiddenException('No podés eliminar una publicación que no te pertenece.');
+            }
         }
-        await this.publicacionModel.findByIdAndDelete(id).exec();
+        const eliminada = await this.publicacionModel.findOneAndUpdate({ _id: id, eliminada: { $ne: true } }, { $set: { eliminada: true, actualizadoEn: new Date() } }, { new: true }).exec();
+        if (!eliminada) {
+            throw new NotFoundException('No se encontró la publicación.');
+        }
         return {
             mensaje: 'Publicación eliminada correctamente.',
             id,
         };
     }
     async actualizarImagen(id, usuario, imagenUrl) {
-        const publicacion = await this.publicacionModel.findById(id).exec();
+        const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
         if (!publicacion) {
             throw new NotFoundException('No se encontró la publicación.');
         }
@@ -121,7 +130,7 @@ let PublicacionesService = class PublicacionesService {
             throw new ForbiddenException('No podés actualizar una publicación que no te pertenece.');
         }
         const publicacionActualizada = await this.publicacionModel
-            .findByIdAndUpdate(id, {
+            .findOneAndUpdate({ _id: id, eliminada: { $ne: true } }, {
             imagenUrl,
             actualizadoEn: new Date(),
         }, { new: true })
@@ -135,7 +144,8 @@ let PublicacionesService = class PublicacionesService {
 PublicacionesService = __decorate([
     Injectable(),
     __param(0, InjectModel(Publicacion.name)),
-    __metadata("design:paramtypes", [Model])
+    __metadata("design:paramtypes", [Model,
+        UsuariosService])
 ], PublicacionesService);
 export { PublicacionesService };
 //# sourceMappingURL=publicaciones.service.js.map

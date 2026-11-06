@@ -3,9 +3,11 @@ import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interf
 import type { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import type { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { PublicacionDocument } from './publicacion.schema.js';
+import { UsuariosService } from '../usuarios/usuarios.service.js';
 export declare class PublicacionesService {
     private readonly publicacionModel;
-    constructor(publicacionModel: Model<PublicacionDocument>);
+    private readonly usuariosService;
+    constructor(publicacionModel: Model<PublicacionDocument>, usuariosService: UsuariosService);
     private serializarPublicacion;
     listarPublicaciones(): Promise<{
         id: any;

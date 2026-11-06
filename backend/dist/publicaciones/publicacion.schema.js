@@ -9,6 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 let Publicacion = class Publicacion {
+    eliminada;
     titulo;
     cuerpo;
     imagenUrl;
@@ -20,6 +21,10 @@ let Publicacion = class Publicacion {
     creadoEn;
     actualizadoEn;
 };
+__decorate([
+    Prop({ required: true, default: false }),
+    __metadata("design:type", Boolean)
+], Publicacion.prototype, "eliminada", void 0);
 __decorate([
     Prop({ required: true, trim: true }),
     __metadata("design:type", String)

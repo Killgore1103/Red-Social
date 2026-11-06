@@ -1,6 +1,7 @@
 import { HydratedDocument } from 'mongoose';
 export type PublicacionDocument = HydratedDocument<Publicacion>;
 export declare class Publicacion {
+    eliminada: boolean;
     titulo: string;
     cuerpo: string;
     imagenUrl?: string | null;
@@ -29,6 +30,15 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
 }, "id"> & import("mongoose").HydratedDocumentOverrides<{
     id: string;
 }>, {
+    eliminada?: import("mongoose").SchemaDefinitionProperty<boolean, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
     titulo?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {

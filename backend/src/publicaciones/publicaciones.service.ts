@@ -9,12 +9,14 @@ import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interf
 import type { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import type { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { Publicacion, PublicacionDocument } from './publicacion.schema.js';
+import { UsuariosService } from '../usuarios/usuarios.service.js';
 
 @Injectable()
 export class PublicacionesService {
   constructor(
     @InjectModel(Publicacion.name)
     private readonly publicacionModel: Model<PublicacionDocument>,
+    private readonly usuariosService: UsuariosService,
   ) {}
 
   private serializarPublicacion(publicacion: PublicacionDocument | Record<string, any>) {
@@ -46,7 +48,7 @@ export class PublicacionesService {
 
   async listarPublicaciones() {
     const publicaciones = await this.publicacionModel
-      .find()
+      .find({ eliminada: { $ne: true } })
       .sort({ creadoEn: -1 })
       .lean()
       .exec();
@@ -74,7 +76,7 @@ export class PublicacionesService {
   }
 
   async obtenerPublicacion(id: string) {
-    const publicacion = await this.publicacionModel.findById(id).exec();
+    const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
 
     if (!publicacion) {
       throw new NotFoundException('No se encontró la publicación.');
@@ -84,7 +86,7 @@ export class PublicacionesService {
   }
 
   async actualizarPublicacion(id: string, dto: EditarPublicacionDto, usuario: SolicitanteAutenticado) {
-    const publicacion = await this.publicacionModel.findById(id).exec();
+    const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
 
     if (!publicacion) {
       throw new NotFoundException('No se encontró la publicación.');
@@ -98,8 +100,8 @@ export class PublicacionesService {
     const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? doc.cuerpo ?? doc.contenido ?? '').trim();
 
     const publicacionActualizada = await this.publicacionModel
-      .findByIdAndUpdate(
-        id,
+      .findOneAndUpdate(
+        { _id: id, eliminada: { $ne: true } },
         {
           titulo: dto.titulo?.trim() ?? doc.titulo,
           cuerpo,
@@ -118,17 +120,28 @@ export class PublicacionesService {
   }
 
   async eliminarPublicacion(id: string, usuario: SolicitanteAutenticado) {
-    const publicacion = await this.publicacionModel.findById(id).exec();
+    const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
 
     if (!publicacion) {
       throw new NotFoundException('No se encontró la publicación.');
     }
 
     if (publicacion.autorId !== usuario.sub) {
-      throw new ForbiddenException('No podés eliminar una publicación que no te pertenece.');
+      const solicitante = await this.usuariosService.obtenerPorId(usuario.sub);
+      if (solicitante.perfil !== 'administrador') {
+        throw new ForbiddenException('No podés eliminar una publicación que no te pertenece.');
+      }
     }
 
-    await this.publicacionModel.findByIdAndDelete(id).exec();
+    const eliminada = await this.publicacionModel.findOneAndUpdate(
+      { _id: id, eliminada: { $ne: true } },
+      { $set: { eliminada: true, actualizadoEn: new Date() } },
+      { new: true },
+    ).exec();
+
+    if (!eliminada) {
+      throw new NotFoundException('No se encontró la publicación.');
+    }
 
     return {
       mensaje: 'Publicación eliminada correctamente.',
@@ -137,7 +150,7 @@ export class PublicacionesService {
   }
 
   async actualizarImagen(id: string, usuario: SolicitanteAutenticado, imagenUrl: string) {
-    const publicacion = await this.publicacionModel.findById(id).exec();
+    const publicacion = await this.publicacionModel.findOne({ _id: id, eliminada: { $ne: true } }).exec();
 
     if (!publicacion) {
       throw new NotFoundException('No se encontró la publicación.');
@@ -148,8 +161,8 @@ export class PublicacionesService {
     }
 
     const publicacionActualizada = await this.publicacionModel
-      .findByIdAndUpdate(
-        id,
+      .findOneAndUpdate(
+        { _id: id, eliminada: { $ne: true } },
         {
           imagenUrl,
           actualizadoEn: new Date(),
