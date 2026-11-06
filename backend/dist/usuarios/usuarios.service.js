@@ -29,6 +29,7 @@ let UsuariosService = class UsuariosService {
             biografia: usuario.biografia ?? '',
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
+            perfil: usuario.perfil ?? 'usuario',
             imagenPerfil: usuario.imagenPerfil ?? null,
             creadoEn: usuario.creadoEn,
         };

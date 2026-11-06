@@ -30,6 +30,7 @@ let AutenticacionService = class AutenticacionService {
             biografia: usuario.biografia ?? '',
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
+            perfil: usuario.perfil ?? 'usuario',
             imagenPerfil: usuario.imagenPerfil ?? null,
             creadoEn: usuario.creadoEn,
         };
@@ -56,6 +57,7 @@ let AutenticacionService = class AutenticacionService {
             biografia: dto.biografia.trim(),
             nombreUsuario: nombreUsuarioNormalizado,
             email: emailNormalizado,
+            perfil: 'usuario',
             contrasena: contrasenaEncriptada,
             imagenPerfil: dto.imagenPerfil ?? null,
             creadoEn: new Date(),

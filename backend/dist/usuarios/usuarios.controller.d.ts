@@ -11,6 +11,7 @@ export declare class UsuariosController {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -22,6 +23,7 @@ export declare class UsuariosController {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -33,6 +35,7 @@ export declare class UsuariosController {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;

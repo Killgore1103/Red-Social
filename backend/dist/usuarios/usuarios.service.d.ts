@@ -12,6 +12,7 @@ export declare class UsuariosService {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -23,6 +24,7 @@ export declare class UsuariosService {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;

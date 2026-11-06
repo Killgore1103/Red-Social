@@ -49,6 +49,7 @@ describe('Datos personales del registro', () => {
         apellido: datos.apellido,
         fechaNacimiento: datos.fechaNacimiento,
         biografia: datos.biografia,
+        perfil: 'usuario',
       });
       expect(usuario).not.toHaveProperty('contrasena');
     }

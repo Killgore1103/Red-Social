@@ -23,6 +23,9 @@ export class Usuario {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email!: string;
 
+  @Prop({ required: true, enum: ['usuario', 'administrador'], default: 'usuario' })
+  perfil!: 'usuario' | 'administrador';
+
   @Prop({ required: true })
   contrasena!: string;
 

@@ -16,6 +16,7 @@ export declare class AutenticacionService {
             biografia: any;
             nombreUsuario: any;
             email: any;
+            perfil: any;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -30,6 +31,7 @@ export declare class AutenticacionService {
             biografia: any;
             nombreUsuario: any;
             email: any;
+            perfil: any;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -42,6 +44,7 @@ export declare class AutenticacionService {
         biografia: any;
         nombreUsuario: any;
         email: any;
+        perfil: any;
         imagenPerfil: any;
         creadoEn: any;
     }>;
