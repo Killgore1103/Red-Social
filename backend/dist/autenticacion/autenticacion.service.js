@@ -11,16 +11,13 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
 import { Usuario } from './usuario.schema.js';
 let AutenticacionService = class AutenticacionService {
-    jwtService;
     usuarioModel;
-    constructor(jwtService, usuarioModel) {
-        this.jwtService = jwtService;
+    constructor(usuarioModel) {
         this.usuarioModel = usuarioModel;
     }
     serializarUsuario(usuario) {
@@ -58,13 +55,8 @@ let AutenticacionService = class AutenticacionService {
             creadoEn: new Date(),
         });
         const usuarioGuardado = usuario.toObject();
-        const token = await this.jwtService.signAsync({
-            sub: usuarioGuardado._id.toString(),
-            email: usuarioGuardado.email,
-        });
         return {
             mensaje: 'Usuario registrado correctamente.',
-            token,
             usuario: this.serializarUsuario(usuarioGuardado),
         };
     }
@@ -82,13 +74,8 @@ let AutenticacionService = class AutenticacionService {
             throw new UnauthorizedException('Credenciales inválidas.');
         }
         const usuarioGuardado = usuario.toObject();
-        const token = await this.jwtService.signAsync({
-            sub: usuarioGuardado._id.toString(),
-            email: usuarioGuardado.email,
-        });
         return {
             mensaje: 'Inicio de sesión correcto.',
-            token,
             usuario: this.serializarUsuario(usuarioGuardado),
         };
     }
@@ -102,9 +89,8 @@ let AutenticacionService = class AutenticacionService {
 };
 AutenticacionService = __decorate([
     Injectable(),
-    __param(1, InjectModel(Usuario.name)),
-    __metadata("design:paramtypes", [JwtService,
-        Model])
+    __param(0, InjectModel(Usuario.name)),
+    __metadata("design:paramtypes", [Model])
 ], AutenticacionService);
 export { AutenticacionService };
 //# sourceMappingURL=autenticacion.service.js.map

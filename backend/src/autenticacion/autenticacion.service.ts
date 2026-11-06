@@ -4,19 +4,16 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
 import type { InicioSesionDto } from './dto/inicio-sesion.dto.js';
 import type { RegistroDto } from './dto/registro.dto.js';
-import type { SolicitanteAutenticado } from './solicitante.interface.js';
 import { Usuario, UsuarioDocument } from './usuario.schema.js';
 
 @Injectable()
 export class AutenticacionService {
   constructor(
-    private readonly jwtService: JwtService,
     @InjectModel(Usuario.name) private readonly usuarioModel: Model<UsuarioDocument>,
   ) {}
 
@@ -61,14 +58,9 @@ export class AutenticacionService {
     });
 
     const usuarioGuardado = usuario.toObject();
-    const token = await this.jwtService.signAsync({
-      sub: usuarioGuardado._id.toString(),
-      email: usuarioGuardado.email,
-    } satisfies SolicitanteAutenticado);
 
     return {
       mensaje: 'Usuario registrado correctamente.',
-      token,
       usuario: this.serializarUsuario(usuarioGuardado),
     };
   }
@@ -92,14 +84,9 @@ export class AutenticacionService {
     }
 
     const usuarioGuardado = usuario.toObject();
-    const token = await this.jwtService.signAsync({
-      sub: usuarioGuardado._id.toString(),
-      email: usuarioGuardado.email,
-    } satisfies SolicitanteAutenticado);
 
     return {
       mensaje: 'Inicio de sesión correcto.',
-      token,
       usuario: this.serializarUsuario(usuarioGuardado),
     };
   }

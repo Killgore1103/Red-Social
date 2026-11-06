@@ -68,20 +68,14 @@ export class PerfilComponent implements OnInit {
   }
 
   subirFotoPerfil(): void {
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token || !this.imagenPerfilSeleccionada) {
+    if (!this.imagenPerfilSeleccionada) {
       return;
     }
 
     const formData = new FormData();
     formData.append('imagen', this.imagenPerfilSeleccionada);
 
-    this.http.post<any>(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }).subscribe({
+    this.http.post<any>(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData).subscribe({
       next: (usuarioActualizado) => {
         const imagenPerfil = this.normalizarImagenPerfil(usuarioActualizado?.imagenPerfil);
 
@@ -118,12 +112,8 @@ export class PerfilComponent implements OnInit {
     });
   }
 
-  private cargarUltimasPublicaciones(token: string, idUsuario: string): void {
-    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }).subscribe({
+  private cargarUltimasPublicaciones(idUsuario: string): void {
+    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`).subscribe({
       next: (publicaciones) => {
         this.ultimasPublicaciones = publicaciones
           .filter((publicacion) => {
@@ -157,20 +147,7 @@ export class PerfilComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token) {
-      this.cargando = false;
-      this.cdr.detectChanges();
-      this.router.navigateByUrl('/iniciar-sesion');
-      return;
-    }
-
-    this.http.get<UsuarioPerfilBackend>(`${API_BASE_URL}/autenticacion/mi-perfil`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }).subscribe({
+    this.http.get<UsuarioPerfilBackend>(`${API_BASE_URL}/autenticacion/mi-perfil`).subscribe({
       next: (perfil) => {
         const imagenPerfil = this.normalizarImagenPerfil(perfil.imagenPerfil);
 
@@ -182,7 +159,7 @@ export class PerfilComponent implements OnInit {
           imagenPerfil
         };
 
-        this.cargarUltimasPublicaciones(token, perfil.id);
+        this.cargarUltimasPublicaciones(perfil.id);
         this.cargando = false;
         this.cdr.detectChanges();
       },

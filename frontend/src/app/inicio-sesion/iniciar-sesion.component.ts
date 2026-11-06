@@ -47,9 +47,8 @@ export class IniciarSesionComponent {
       ? { email: identificador, contrasena: datos.contrasena }
       : { nombreUsuario: identificador, contrasena: datos.contrasena };
 
-    this.http.post<{ token: string; mensaje: string }>(`${API_BASE_URL}/autenticacion/iniciar-sesion`, payload).subscribe({
+    this.http.post<{ mensaje: string }>(`${API_BASE_URL}/autenticacion/iniciar-sesion`, payload).subscribe({
       next: (respuesta) => {
-        localStorage.setItem('tokenRedSocial', respuesta.token);
         this.mensajeEstado = respuesta.mensaje || 'Inicio de sesión exitoso.';
         this.router.navigateByUrl('/publicaciones');
       },

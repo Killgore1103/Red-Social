@@ -13,7 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
-import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
@@ -93,7 +93,7 @@ __decorate([
 ], PublicacionesController.prototype, "eliminar", null);
 PublicacionesController = __decorate([
     Controller('publicaciones'),
-    UseGuards(GuardiaJwt),
+    UseGuards(GuardiaSesion),
     __metadata("design:paramtypes", [PublicacionesService])
 ], PublicacionesController);
 export { PublicacionesController };

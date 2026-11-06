@@ -1,13 +1,15 @@
+import type { Request, Response } from 'express';
+import { SesionesService } from './sesiones.service.js';
 import { InicioSesionDto } from './dto/inicio-sesion.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { AutenticacionService } from './autenticacion.service.js';
 import type { SolicitanteAutenticado } from './solicitante.interface.js';
 export declare class AutenticacionController {
     private readonly autenticacionService;
-    constructor(autenticacionService: AutenticacionService);
-    registrar(dto: RegistroDto): Promise<{
+    private readonly sesionesService;
+    constructor(autenticacionService: AutenticacionService, sesionesService: SesionesService);
+    registrar(dto: RegistroDto, solicitud: Request, respuesta: Response): Promise<{
         mensaje: string;
-        token: string;
         usuario: {
             id: any;
             nombre: any;
@@ -17,9 +19,8 @@ export declare class AutenticacionController {
             creadoEn: any;
         };
     }>;
-    iniciarSesion(dto: InicioSesionDto): Promise<{
+    iniciarSesion(dto: InicioSesionDto, solicitud: Request, respuesta: Response): Promise<{
         mensaje: string;
-        token: string;
         usuario: {
             id: any;
             nombre: any;

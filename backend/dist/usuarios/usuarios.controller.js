@@ -13,7 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 import { Controller, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
-import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import { multerConfig } from '../config/multer.config.js';
 import { UsuariosService } from './usuarios.service.js';
 let UsuariosController = class UsuariosController {
@@ -34,7 +34,7 @@ let UsuariosController = class UsuariosController {
 };
 __decorate([
     Get('mi-perfil'),
-    UseGuards(GuardiaJwt),
+    UseGuards(GuardiaSesion),
     __param(0, Solicitante()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -42,7 +42,7 @@ __decorate([
 ], UsuariosController.prototype, "obtenerMiPerfil", null);
 __decorate([
     Get('perfil/:id'),
-    UseGuards(GuardiaJwt),
+    UseGuards(GuardiaSesion),
     __param(0, Param('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -50,7 +50,7 @@ __decorate([
 ], UsuariosController.prototype, "obtenerPerfilPorId", null);
 __decorate([
     Post('mi-perfil/imagen'),
-    UseGuards(GuardiaJwt),
+    UseGuards(GuardiaSesion),
     UseInterceptors(FileInterceptor('imagen', multerConfig)),
     __param(0, Solicitante()),
     __param(1, UploadedFile()),

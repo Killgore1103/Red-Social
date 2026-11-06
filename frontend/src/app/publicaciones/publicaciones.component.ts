@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -41,13 +41,6 @@ export class PublicacionesComponent implements OnInit {
   publicaciones: Publicacion[] = [];
 
   ngOnInit(): void {
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token) {
-      this.router.navigateByUrl('/iniciar-sesion');
-      return;
-    }
-
     const cache = localStorage.getItem(this.cacheKey);
 
     if (cache) {
@@ -60,13 +53,11 @@ export class PublicacionesComponent implements OnInit {
       }
     }
 
-    this.cargarPublicaciones(token);
+    this.cargarPublicaciones();
   }
 
-  private cargarPublicaciones(token: string): void {
-    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`, {
-      headers: { Authorization: `Bearer ${token}` }
-    }).subscribe({
+  private cargarPublicaciones(): void {
+    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`).subscribe({
       next: (publicacionesBackend) => {
         this.publicaciones = publicacionesBackend.map((publicacion) => ({
           id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
@@ -83,7 +74,8 @@ export class PublicacionesComponent implements OnInit {
         this.cargando = false;
         this.errorCarga = false;
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cargando = false;
         this.errorCarga = true;
       }
@@ -91,16 +83,9 @@ export class PublicacionesComponent implements OnInit {
   }
 
   recargarPublicaciones(): void {
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token) {
-      this.router.navigateByUrl('/iniciar-sesion');
-      return;
-    }
-
     this.cargando = true;
     this.errorCarga = false;
-    this.cargarPublicaciones(token);
+    this.cargarPublicaciones();
   }
 
   alternarLike(publicacion: Publicacion): void {
@@ -109,22 +94,13 @@ export class PublicacionesComponent implements OnInit {
   }
 
   eliminarPublicacion(idPublicacion: string | number): void {
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token) {
-      this.router.navigateByUrl('/iniciar-sesion');
-      return;
-    }
-
-    this.http.delete(`${API_BASE_URL}/publicaciones/${idPublicacion}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    }).subscribe({
+    this.http.delete(`${API_BASE_URL}/publicaciones/${idPublicacion}`).subscribe({
       next: () => {
         this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
         localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
       },
-      error: () => {
-        this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
       }
     });
   }
@@ -137,19 +113,10 @@ export class PublicacionesComponent implements OnInit {
     }
 
     const datos = this.formularioPublicacion.getRawValue();
-    const token = localStorage.getItem('tokenRedSocial');
-
-    if (!token) {
-      this.router.navigateByUrl('/iniciar-sesion');
-      return;
-    }
-
     this.http.post<any>(`${API_BASE_URL}/publicaciones`, {
       titulo: datos.titulo.trim(),
       contenido: datos.mensaje.trim(),
       imagenUrl: datos.imagen?.trim() || undefined
-    }, {
-      headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
       next: (publicacionCreada) => {
         const nuevaPublicacion: Publicacion = {

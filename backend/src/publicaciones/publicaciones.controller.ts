@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
-import { GuardiaJwt } from '../autenticacion/guardia-jwt.js';
+import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
@@ -20,7 +20,7 @@ import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
 
 @Controller('publicaciones')
-@UseGuards(GuardiaJwt)
+@UseGuards(GuardiaSesion)
 export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 

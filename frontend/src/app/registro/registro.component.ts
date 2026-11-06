@@ -53,7 +53,7 @@ export class RegistroComponent {
     this.imagenPerfilSeleccionada = input.files?.[0] ?? null;
   }
 
-  private subirFotoPerfil(token: string): void {
+  private subirFotoPerfil(): void {
     if (!this.imagenPerfilSeleccionada) {
       this.router.navigateByUrl('/mi-perfil');
       return;
@@ -62,11 +62,7 @@ export class RegistroComponent {
     const formData = new FormData();
     formData.append('imagen', this.imagenPerfilSeleccionada);
 
-    this.http.post(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }).subscribe({
+    this.http.post(`${API_BASE_URL}/usuarios/mi-perfil/imagen`, formData).subscribe({
       next: () => {
         this.mensajeEstado = 'Perfil creado correctamente.';
         this.router.navigateByUrl('/mi-perfil');
@@ -88,16 +84,15 @@ export class RegistroComponent {
 
     const datos = this.formularioRegistro.getRawValue();
 
-    this.http.post<{ token: string; mensaje: string }>(`${API_BASE_URL}/autenticacion/registro`, {
+    this.http.post<{ mensaje: string }>(`${API_BASE_URL}/autenticacion/registro`, {
       nombre: `${datos.nombre} ${datos.apellido}`.trim(),
       nombreUsuario: datos.nombreUsuario,
       email: datos.correo,
       contrasena: datos.contrasena
     }).subscribe({
       next: (respuesta) => {
-        localStorage.setItem('tokenRedSocial', respuesta.token);
         this.mensajeEstado = respuesta.mensaje || 'Registro exitoso.';
-        this.subirFotoPerfil(respuesta.token);
+        this.subirFotoPerfil();
       },
       error: () => {
         this.mensajeEstado = 'No se pudo completar el registro. Revisá los datos e intentá nuevamente.';
