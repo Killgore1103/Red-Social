@@ -32,8 +32,6 @@
         <ul>
           <li><strong>Correo:</strong> {{ usuario.correo }}</li>
           <li><strong>Fecha de nacimiento:</strong> {{ usuario.fechaNacimiento }}</li>
-          <li><strong>Ubicación:</strong> {{ usuario.ubicacion }}</li>
-          <li><strong>Sitio web:</strong> {{ usuario.sitioWeb }}</li>
         </ul>
       </div>
     </div>
@@ -44,7 +42,7 @@
         <button type="button" class="muted-button">Ver todas</button>
       </div>
 
-      <div class="mini-posts">
+      <div class="mini-posts" *ngIf="ultimasPublicaciones.length; else sinPublicaciones">
         <article class="mini-post" *ngFor="let publicacion of ultimasPublicaciones">
           <div>
             <span class="mini-title">{{ publicacion.titulo }}</span>
@@ -56,8 +54,25 @@
           <div class="mini-metrics">
             <span>{{ publicacion.likes }} likes</span>
           </div>
+
+          <div class="comentarios-block" *ngIf="publicacion.comentarios.length">
+            <strong>Comentarios</strong>
+            <ul>
+              <li *ngFor="let comentario of publicacion.comentarios">
+                <span>{{ comentario.autor }}:</span> {{ comentario.texto }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="comentarios-block" *ngIf="!publicacion.comentarios.length">
+            <small>Sin comentarios</small>
+          </div>
         </article>
       </div>
+
+      <ng-template #sinPublicaciones>
+        <p>No hay publicaciones recientes.</p>
+      </ng-template>
     </div>
   </div>
 </section>

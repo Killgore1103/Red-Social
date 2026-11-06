@@ -4,12 +4,19 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 
+interface ComentarioPerfil {
+  autor: string;
+  texto: string;
+  creadoEn?: string;
+}
+
 interface PublicacionPerfil {
-  id: number;
+  id: string;
   titulo: string;
   fecha: string;
   mensaje: string;
   likes: number;
+  comentarios: ComentarioPerfil[];
 }
 
 interface UsuarioPerfilBackend {
@@ -48,12 +55,60 @@ export class PerfilComponent implements OnInit {
 
   estadisticas = [
     { etiqueta: 'Publicaciones', valor: '128' },
-    { etiqueta: 'Seguidores', valor: '9.4K' },
-    { etiqueta: 'Siguiendo', valor: '421' },
     { etiqueta: 'Me gusta', valor: '18.6K' }
   ];
 
   ultimasPublicaciones: PublicacionPerfil[] = [];
+
+  private formatearFecha(fecha: string | Date | undefined): string {
+    if (!fecha) {
+      return 'Sin fecha';
+    }
+
+    return new Date(fecha).toLocaleDateString('es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+
+  private cargarUltimasPublicaciones(token: string, idUsuario: string): void {
+    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }).subscribe({
+      next: (publicaciones) => {
+        this.ultimasPublicaciones = publicaciones
+          .filter((publicacion) => {
+            const autorId = publicacion.autorId ?? publicacion.usuarioId ?? publicacion.authorId ?? '';
+            return autorId.toString() === idUsuario.toString();
+          })
+          .sort((a, b) => new Date(b.creadoEn ?? b.fecha ?? 0).getTime() - new Date(a.creadoEn ?? a.fecha ?? 0).getTime())
+          .slice(0, 3)
+          .map((publicacion) => ({
+            id: publicacion.id ?? publicacion._id ?? '',
+            titulo: publicacion.titulo ?? 'Sin título',
+            fecha: this.formatearFecha(publicacion.creadoEn ?? publicacion.fecha ?? publicacion.datetime),
+            mensaje: publicacion.cuerpo ?? publicacion.contenido ?? publicacion.mensaje ?? '',
+            likes: Number(publicacion.cantidadLikes ?? 0),
+            comentarios: Array.isArray(publicacion.comentarios)
+              ? publicacion.comentarios.map((comentario: any) => ({
+                  autor: comentario.autor ?? 'Usuario',
+                  texto: comentario.texto ?? comentario.mensaje ?? '',
+                  creadoEn: this.formatearFecha(comentario.creadoEn)
+                }))
+              : []
+          }));
+
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.ultimasPublicaciones = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
   ngOnInit(): void {
     const token = localStorage.getItem('tokenRedSocial');
@@ -71,13 +126,14 @@ export class PerfilComponent implements OnInit {
       }
     }).subscribe({
       next: (perfil) => {
-        console.log('Perfil recibido:', perfil);
         this.usuario = {
           ...this.usuario,
           nombre: perfil.nombre || this.usuario.nombre,
           nombreUsuario: perfil.nombreUsuario ? `@${perfil.nombreUsuario}` : this.usuario.nombreUsuario,
           correo: perfil.email || this.usuario.correo
         };
+
+        this.cargarUltimasPublicaciones(token, perfil.id);
         this.cargando = false;
         this.cdr.detectChanges();
       },
