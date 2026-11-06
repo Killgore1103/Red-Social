@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 
 interface PublicacionPerfil {
   id: number;
@@ -9,6 +11,14 @@ interface PublicacionPerfil {
   likes: number;
 }
 
+interface UsuarioPerfilBackend {
+  id: string;
+  nombre: string;
+  nombreUsuario: string;
+  email: string;
+  creadoEn?: string;
+}
+
 @Component({
   selector: 'app-perfil',
   standalone: true,
@@ -16,11 +26,17 @@ interface PublicacionPerfil {
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss'
 })
-export class PerfilComponent {
+export class PerfilComponent implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  cargando = true;
+
   usuario = {
-    nombre: 'Gonzalo Ochoa',
-    nombreUsuario: '@killgore',
-    correo: 'gonzalito@email.com',
+    nombre: 'Cargando...',
+    nombreUsuario: '@usuario',
+    correo: 'cargando@correo.com',
     biografia: 'Me gustan los videojuegos, la música y construir experiencias digitales con estilo y claridad.',
     fechaNacimiento: '11/03/2004',
     ubicacion: 'Buenos Aires, Argentina',
@@ -59,4 +75,39 @@ export class PerfilComponent {
       likes: 91
     }
   ];
+
+  ngOnInit(): void {
+    const token = localStorage.getItem('tokenRedSocial');
+
+    if (!token) {
+      this.cargando = false;
+      this.cdr.detectChanges();
+      this.router.navigateByUrl('/iniciar-sesion');
+      return;
+    }
+
+    this.http.get<UsuarioPerfilBackend>('http://localhost:3000/autenticacion/mi-perfil', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }).subscribe({
+      next: (perfil) => {
+        console.log('Perfil recibido:', perfil);
+        this.usuario = {
+          ...this.usuario,
+          nombre: perfil.nombre || this.usuario.nombre,
+          nombreUsuario: perfil.nombreUsuario ? `@${perfil.nombreUsuario}` : this.usuario.nombreUsuario,
+          correo: perfil.email || this.usuario.correo
+        };
+        this.cargando = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error al cargar perfil:', error);
+        this.cargando = false;
+        this.cdr.detectChanges();
+        this.router.navigateByUrl('/iniciar-sesion');
+      }
+    });
+  }
 }

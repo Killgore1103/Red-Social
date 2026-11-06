@@ -1,4 +1,4 @@
-<section class="profile-shell">
+<section class="profile-shell" *ngIf="!cargando; else cargandoPerfil">
   <div class="profile-card">
     <div class="profile-cover" [style.background-image]="'url(' + usuario.portada + ')'">
       <button class="primary-button" type="button">Editar perfil</button>
@@ -61,3 +61,11 @@
     </div>
   </div>
 </section>
+
+<ng-template #cargandoPerfil>
+  <section class="profile-shell">
+    <div class="profile-card">
+      <p>Cargando perfil...</p>
+    </div>
+  </section>
+</ng-template>
