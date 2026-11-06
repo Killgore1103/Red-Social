@@ -25,6 +25,9 @@ let AutenticacionService = class AutenticacionService {
         return {
             id,
             nombre: usuario.nombre,
+            apellido: usuario.apellido ?? '',
+            fechaNacimiento: usuario.fechaNacimiento ?? null,
+            biografia: usuario.biografia ?? '',
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
             imagenPerfil: usuario.imagenPerfil ?? null,
@@ -48,6 +51,9 @@ let AutenticacionService = class AutenticacionService {
         const contrasenaEncriptada = await bcrypt.hash(dto.contrasena, 10);
         const usuario = await this.usuarioModel.create({
             nombre: dto.nombre.trim(),
+            apellido: dto.apellido.trim(),
+            fechaNacimiento: dto.fechaNacimiento,
+            biografia: dto.biografia.trim(),
             nombreUsuario: nombreUsuarioNormalizado,
             email: emailNormalizado,
             contrasena: contrasenaEncriptada,

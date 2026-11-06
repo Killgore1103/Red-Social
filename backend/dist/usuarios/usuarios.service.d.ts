@@ -7,6 +7,9 @@ export declare class UsuariosService {
     actualizarImagenPerfil(idUsuario: string, imagenPerfil: string): Promise<{
         id: any;
         nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
         nombreUsuario: any;
         email: any;
         imagenPerfil: any;
@@ -15,6 +18,9 @@ export declare class UsuariosService {
     obtenerPorId(idUsuario: string): Promise<{
         id: any;
         nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
         nombreUsuario: any;
         email: any;
         imagenPerfil: any;

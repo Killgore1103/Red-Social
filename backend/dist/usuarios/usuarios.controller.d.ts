@@ -6,6 +6,9 @@ export declare class UsuariosController {
     obtenerMiPerfil(solicitante: SolicitanteAutenticado): Promise<{
         id: any;
         nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
         nombreUsuario: any;
         email: any;
         imagenPerfil: any;
@@ -14,6 +17,9 @@ export declare class UsuariosController {
     obtenerPerfilPorId(idUsuario: string): Promise<{
         id: any;
         nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
         nombreUsuario: any;
         email: any;
         imagenPerfil: any;
@@ -22,6 +28,9 @@ export declare class UsuariosController {
     actualizarImagenPerfil(solicitante: SolicitanteAutenticado, archivo: Express.Multer.File): Promise<{
         id: any;
         nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
         nombreUsuario: any;
         email: any;
         imagenPerfil: any;

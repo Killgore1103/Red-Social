@@ -85,7 +85,10 @@ export class RegistroComponent {
     const datos = this.formularioRegistro.getRawValue();
 
     this.http.post<{ mensaje: string }>(`${API_BASE_URL}/autenticacion/registro`, {
-      nombre: `${datos.nombre} ${datos.apellido}`.trim(),
+      nombre: datos.nombre.trim(),
+      apellido: datos.apellido.trim(),
+      fechaNacimiento: datos.fechaNacimiento,
+      biografia: datos.biografia.trim(),
       nombreUsuario: datos.nombreUsuario,
       email: datos.correo,
       contrasena: datos.contrasena

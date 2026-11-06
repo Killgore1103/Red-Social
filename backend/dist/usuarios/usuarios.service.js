@@ -24,6 +24,9 @@ let UsuariosService = class UsuariosService {
         return {
             id,
             nombre: usuario.nombre,
+            apellido: usuario.apellido ?? '',
+            fechaNacimiento: usuario.fechaNacimiento ?? null,
+            biografia: usuario.biografia ?? '',
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
             imagenPerfil: usuario.imagenPerfil ?? null,

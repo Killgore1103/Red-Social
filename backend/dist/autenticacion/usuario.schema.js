@@ -10,6 +10,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 let Usuario = class Usuario {
     nombre;
+    apellido;
+    fechaNacimiento;
+    biografia;
     nombreUsuario;
     email;
     contrasena;
@@ -20,6 +23,18 @@ __decorate([
     Prop({ required: true, trim: true }),
     __metadata("design:type", String)
 ], Usuario.prototype, "nombre", void 0);
+__decorate([
+    Prop({ required: true, trim: true }),
+    __metadata("design:type", String)
+], Usuario.prototype, "apellido", void 0);
+__decorate([
+    Prop({ required: true }),
+    __metadata("design:type", String)
+], Usuario.prototype, "fechaNacimiento", void 0);
+__decorate([
+    Prop({ required: true, trim: true, maxlength: 160 }),
+    __metadata("design:type", String)
+], Usuario.prototype, "biografia", void 0);
 __decorate([
     Prop({ required: true, unique: true, lowercase: true, trim: true }),
     __metadata("design:type", String)

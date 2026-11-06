@@ -2,6 +2,9 @@ import { HydratedDocument } from 'mongoose';
 export type UsuarioDocument = HydratedDocument<Usuario>;
 export declare class Usuario {
     nombre: string;
+    apellido: string;
+    fechaNacimiento: string;
+    biografia: string;
     nombreUsuario: string;
     email: string;
     contrasena: string;
@@ -22,6 +25,33 @@ export declare const UsuarioSchema: import("mongoose").Schema<Usuario, import("m
     id: string;
 }>, {
     nombre?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    apellido?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    fechaNacimiento?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    biografia?: import("mongoose").SchemaDefinitionProperty<string, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
         _id: import("mongoose").Types.ObjectId;

@@ -8,6 +8,15 @@ export class Usuario {
   @Prop({ required: true, trim: true })
   nombre!: string;
 
+  @Prop({ required: true, trim: true })
+  apellido!: string;
+
+  @Prop({ required: true })
+  fechaNacimiento!: string;
+
+  @Prop({ required: true, trim: true, maxlength: 160 })
+  biografia!: string;
+
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   nombreUsuario!: string;
 

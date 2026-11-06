@@ -22,6 +22,9 @@ interface PublicacionPerfil {
 interface UsuarioPerfilBackend {
   id: string;
   nombre: string;
+  apellido?: string;
+  fechaNacimiento?: string | null;
+  biografia?: string;
   nombreUsuario: string;
   email: string;
   imagenPerfil?: string | null;
@@ -47,8 +50,8 @@ export class PerfilComponent implements OnInit {
     nombre: 'Cargando...',
     nombreUsuario: '@usuario',
     correo: 'cargando@correo.com',
-    biografia: 'Me gustan los videojuegos, la música y construir experiencias digitales con estilo y claridad.',
-    fechaNacimiento: '11/03/2004',
+    biografia: 'Sin descripción',
+    fechaNacimiento: 'Sin informar',
     ubicacion: 'Buenos Aires, Argentina',
     sitioWeb: 'gonzalo.redsocial.dev',
     imagenPerfil: '',
@@ -153,7 +156,11 @@ export class PerfilComponent implements OnInit {
 
         this.usuario = {
           ...this.usuario,
-          nombre: perfil.nombre || this.usuario.nombre,
+          nombre: [perfil.nombre, perfil.apellido].filter(Boolean).join(' '),
+          biografia: perfil.biografia || 'Sin descripción',
+          fechaNacimiento: perfil.fechaNacimiento
+            ? perfil.fechaNacimiento.split('-').reverse().join('/')
+            : 'Sin informar',
           nombreUsuario: perfil.nombreUsuario ? `@${perfil.nombreUsuario}` : this.usuario.nombreUsuario,
           correo: perfil.email || this.usuario.correo,
           imagenPerfil
