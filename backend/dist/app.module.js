@@ -11,6 +11,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AutenticacionModule } from './autenticacion/autenticacion.module.js';
 import { PublicacionesModule } from './publicaciones/publicaciones.module.js';
+import { UsuariosModule } from './usuarios/usuarios.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -27,6 +28,7 @@ AppModule = __decorate([
                 },
             }),
             AutenticacionModule,
+            UsuariosModule,
             PublicacionesModule,
         ],
         controllers: [AppController],
