@@ -37,6 +37,13 @@ export class PublicacionesComponent implements OnInit {
   errorCarga = false;
   usuarioId = '';
   orden: 'fecha' | 'likes' = 'fecha';
+  pagina = 1;
+  readonly limite = 10;
+  total = 0;
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.total / this.limite));
+  }
   mensajeEliminacion = '';
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
@@ -62,10 +69,18 @@ export class PublicacionesComponent implements OnInit {
   }
 
   private cargarPublicaciones(): void {
-    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`, {
-      params: { orden: this.orden }
+    this.cargando = true;
+    this.errorCarga = false;
+    this.http.get<{ publicaciones: any[]; total: number }>(`${API_BASE_URL}/publicaciones`, {
+      params: { orden: this.orden, offset: (this.pagina - 1) * this.limite, limit: this.limite }
     }).subscribe({
-      next: (publicacionesBackend) => {
+      next: ({ publicaciones: publicacionesBackend, total }) => {
+        this.total = total;
+        if (this.pagina > this.totalPaginas) {
+          this.pagina = this.totalPaginas;
+          this.cargarPublicaciones();
+          return;
+        }
         this.publicaciones = publicacionesBackend.map((publicacion) => ({
           id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
           titulo: publicacion.titulo ?? 'Sin título',
@@ -96,8 +111,15 @@ export class PublicacionesComponent implements OnInit {
     const valor = (evento.target as HTMLSelectElement).value;
     if (valor !== 'fecha' && valor !== 'likes') return;
     this.orden = valor;
+    this.pagina = 1;
     this.cargando = true;
     this.errorCarga = false;
+    this.cargarPublicaciones();
+  }
+
+  cambiarPagina(pagina: number): void {
+    if (this.cargando || pagina < 1 || pagina > this.totalPaginas) return;
+    this.pagina = pagina;
     this.cargarPublicaciones();
   }
 
@@ -138,8 +160,7 @@ export class PublicacionesComponent implements OnInit {
     this.mensajeEliminacion = '';
     this.http.delete(`${API_BASE_URL}/publicaciones/${idPublicacion}`).subscribe({
       next: () => {
-        this.publicaciones = this.publicaciones.filter((publicacion) => publicacion.id !== idPublicacion);
-        localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
+        this.cargarPublicaciones();
       },
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
@@ -163,6 +184,7 @@ export class PublicacionesComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.formularioPublicacion.reset();
+        this.pagina = 1;
         this.cargarPublicaciones();
       },
       error: () => {

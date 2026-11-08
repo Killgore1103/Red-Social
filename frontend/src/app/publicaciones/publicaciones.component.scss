@@ -4,6 +4,20 @@
   padding: 2rem 1rem 3rem;
 }
 
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: #cbd5e1;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .orden-publicaciones {
   display: flex;
   align-items: center;

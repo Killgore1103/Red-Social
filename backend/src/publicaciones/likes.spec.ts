@@ -102,4 +102,39 @@ describe('Likes persistidos en MongoDB', () => {
       expect((await servicio.listarPublicaciones('ana', orden)).map((p) => p.id)).toEqual([otra.id, id]);
     }
   });
+
+  it('limita los resultados por defecto y pagina después de ordenar sin repetir publicaciones', async () => {
+    await modelo.deleteMany({});
+    await modelo.create(Array.from({ length: 23 }, (_, indice) => ({
+      titulo: `Publicación ${indice}`, cuerpo: 'Contenido de prueba',
+      autorId: 'autor', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com',
+      cantidadLikes: indice, creadoEn: new Date(2026, 0, indice + 1),
+    })));
+    expect(await servicio.contarPublicaciones()).toBe(23);
+    expect(await servicio.listarPublicaciones('ana')).toHaveLength(10);
+    for (const orden of ['fecha', 'likes'] as const) {
+      const paginas = await Promise.all([0, 10, 20].map((offset) =>
+        servicio.listarPublicaciones('ana', orden, { offset, limit: 10 })));
+      expect(paginas.map((pagina) => pagina.length)).toEqual([10, 10, 3]);
+      expect(new Set(paginas.flat().map((publicacion) => publicacion.id)).size).toBe(23);
+      expect(paginas[0][0].titulo).toBe('Publicación 22');
+      expect(paginas[2][2].titulo).toBe('Publicación 0');
+    }
+    expect(await servicio.listarPublicaciones('ana', 'fecha', { offset: 30 })).toEqual([]);
+  });
+
+  it('filtra por autor antes de limitar las últimas tres y excluye las eliminadas del total', async () => {
+    await modelo.deleteMany({});
+    await modelo.create(Array.from({ length: 12 }, (_, indice) => ({
+      titulo: `Publicación ${indice}`, cuerpo: 'Contenido',
+      autorId: indice % 2 === 0 ? 'propio' : 'ajeno', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com',
+      creadoEn: new Date(2026, 0, indice + 1), eliminada: indice === 10,
+    })));
+    expect(await servicio.contarPublicaciones('propio')).toBe(5);
+    expect(await servicio.contarPublicaciones()).toBe(11);
+    const propias = await servicio.listarPublicaciones('propio', 'fecha', { autorId: 'propio', limit: 3 });
+    expect(propias.map((p) => p.titulo)).toEqual(['Publicación 8', 'Publicación 6', 'Publicación 4']);
+    expect(propias.every((p) => p.autorId === 'propio')).toBe(true);
+    expect(await servicio.contarPublicaciones('sin-publicaciones')).toBe(0);
+  });
 });

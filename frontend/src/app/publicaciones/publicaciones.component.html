@@ -5,7 +5,7 @@
       <h1>Publicaciones</h1>
     </div>
     <div class="feed-stats">
-      <span>{{ publicaciones.length }} publicaciones</span>
+      <span>{{ total }} publicaciones</span>
       <button class="primary-button" type="button">Nueva publicación</button>
     </div>
   </div>
@@ -82,5 +82,11 @@
       </div>
       <p *ngIf="publicacion.errorLike" role="alert">{{ publicacion.errorLike }}</p>
     </article>
+    <p *ngIf="!publicaciones.length">Todavía no hay publicaciones.</p>
+    <nav class="paginacion" aria-label="Páginas de publicaciones">
+      <button type="button" class="primary-button" [disabled]="pagina === 1 || cargando" (click)="cambiarPagina(pagina - 1)">Anterior</button>
+      <span aria-live="polite">Página {{ pagina }} de {{ totalPaginas }}</span>
+      <button type="button" class="primary-button" [disabled]="pagina >= totalPaginas || cargando" (click)="cambiarPagina(pagina + 1)">Siguiente</button>
+    </nav>
   </ng-container>
 </section>

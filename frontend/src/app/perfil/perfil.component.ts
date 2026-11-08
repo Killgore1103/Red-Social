@@ -116,15 +116,11 @@ export class PerfilComponent implements OnInit {
   }
 
   private cargarUltimasPublicaciones(idUsuario: string): void {
-    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`).subscribe({
-      next: (publicaciones) => {
+    this.http.get<{ publicaciones: any[] }>(`${API_BASE_URL}/publicaciones`, {
+      params: { autorId: idUsuario, offset: 0, limit: 3, orden: 'fecha' }
+    }).subscribe({
+      next: ({ publicaciones }) => {
         this.ultimasPublicaciones = publicaciones
-          .filter((publicacion) => {
-            const autorId = publicacion.autorId ?? publicacion.usuarioId ?? publicacion.authorId ?? '';
-            return autorId.toString() === idUsuario.toString();
-          })
-          .sort((a, b) => new Date(b.creadoEn ?? b.fecha ?? 0).getTime() - new Date(a.creadoEn ?? a.fecha ?? 0).getTime())
-          .slice(0, 3)
           .map((publicacion) => ({
             id: publicacion.id ?? publicacion._id ?? '',
             titulo: publicacion.titulo ?? 'Sin título',

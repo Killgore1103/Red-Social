@@ -47,13 +47,21 @@ let PublicacionesService = class PublicacionesService {
             actualizadoEn: doc.actualizadoEn,
         };
     }
-    async listarPublicaciones(usuarioId, orden = 'fecha') {
+    filtroListado(autorId) {
+        return { eliminada: { $ne: true }, ...(autorId ? { autorId } : {}) };
+    }
+    async contarPublicaciones(autorId) {
+        return this.publicacionModel.countDocuments(this.filtroListado(autorId)).exec();
+    }
+    async listarPublicaciones(usuarioId, orden = 'fecha', opciones = {}) {
         const ordenamiento = orden === 'likes'
             ? { cantidadLikes: -1, creadoEn: -1, _id: -1 }
             : { creadoEn: -1, _id: -1 };
         const publicaciones = await this.publicacionModel
-            .find({ eliminada: { $ne: true } })
+            .find(this.filtroListado(opciones.autorId))
             .sort(ordenamiento)
+            .skip(opciones.offset ?? 0)
+            .limit(opciones.limit ?? 10)
             .lean()
             .exec();
         return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));

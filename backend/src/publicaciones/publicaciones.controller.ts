@@ -27,8 +27,12 @@ export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Get()
-  listar(@Solicitante() usuario: SolicitanteAutenticado, @Query() consulta: ListarPublicacionesDto) {
-    return this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden);
+  async listar(@Solicitante() usuario: SolicitanteAutenticado, @Query() consulta: ListarPublicacionesDto) {
+    const [publicaciones, total] = await Promise.all([
+      this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden, consulta),
+      this.publicacionesService.contarPublicaciones(consulta.autorId),
+    ]);
+    return { publicaciones, total, offset: consulta.offset, limit: consulta.limit };
   }
 
   @Get(':id')

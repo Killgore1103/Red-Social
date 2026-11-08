@@ -24,8 +24,12 @@ let PublicacionesController = class PublicacionesController {
     constructor(publicacionesService) {
         this.publicacionesService = publicacionesService;
     }
-    listar(usuario, consulta) {
-        return this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden);
+    async listar(usuario, consulta) {
+        const [publicaciones, total] = await Promise.all([
+            this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden, consulta),
+            this.publicacionesService.contarPublicaciones(consulta.autorId),
+        ]);
+        return { publicaciones, total, offset: consulta.offset, limit: consulta.limit };
     }
     obtenerUna(id, usuario) {
         return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
@@ -56,7 +60,7 @@ __decorate([
     __param(1, Query()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, ListarPublicacionesDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], PublicacionesController.prototype, "listar", null);
 __decorate([
     Get(':id'),

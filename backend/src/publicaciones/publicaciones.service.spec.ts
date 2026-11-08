@@ -24,9 +24,9 @@ describe('Baja lógica de publicaciones', () => {
         Object.assign(documento, cambios.$set ?? cambios);
         return serializable();
       } })),
-      find: vi.fn((filtro) => ({ sort: () => ({ lean: () => ({
+      find: vi.fn((filtro) => ({ sort: () => ({ skip: () => ({ limit: () => ({ lean: () => ({
         exec: async () => coincide(filtro) ? [{ ...documento }] : [],
-      }) }) })),
+      }) }) }) }) })),
     };
     obtenerPorId = vi.fn().mockResolvedValue({ perfil: 'usuario' });
     servicio = new PublicacionesService(modelo, { obtenerPorId } as unknown as UsuariosService);

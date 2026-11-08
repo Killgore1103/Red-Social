@@ -17,4 +17,19 @@ describe('Ordenamiento de publicaciones', () => {
     const errores = await validate(plainToInstance(ListarPublicacionesDto, { orden }));
     expect(errores.some((error) => error.property === 'orden')).toBe(true);
   });
+
+  it('convierte los parámetros numéricos de la URL y aplica límites predeterminados', async () => {
+    const predeterminada = plainToInstance(ListarPublicacionesDto, {});
+    expect(predeterminada).toMatchObject({ offset: 0, limit: 10 });
+    const consulta = plainToInstance(ListarPublicacionesDto, { offset: '10', limit: '3' });
+    expect(consulta).toMatchObject({ offset: 10, limit: 3 });
+    expect(await validate(consulta)).toHaveLength(0);
+  });
+
+  it.each([
+    { offset: '-1' }, { offset: '1.5' }, { offset: '' }, { offset: ['0', '10'] },
+    { limit: '0' }, { limit: '51' }, { limit: 'abc' }, { autorId: 'inválido' },
+  ])('rechaza una paginación o filtro inválido: %j', async (parametros) => {
+    expect((await validate(plainToInstance(ListarPublicacionesDto, parametros))).length).toBeGreaterThan(0);
+  });
 });

@@ -47,13 +47,27 @@ export class PublicacionesService {
     };
   }
 
-  async listarPublicaciones(usuarioId?: string, orden: 'fecha' | 'likes' = 'fecha') {
+  private filtroListado(autorId?: string) {
+    return { eliminada: { $ne: true }, ...(autorId ? { autorId } : {}) };
+  }
+
+  async contarPublicaciones(autorId?: string) {
+    return this.publicacionModel.countDocuments(this.filtroListado(autorId)).exec();
+  }
+
+  async listarPublicaciones(
+    usuarioId?: string,
+    orden: 'fecha' | 'likes' = 'fecha',
+    opciones: { offset?: number; limit?: number; autorId?: string } = {},
+  ) {
     const ordenamiento: Record<string, 1 | -1> = orden === 'likes'
       ? { cantidadLikes: -1, creadoEn: -1, _id: -1 }
       : { creadoEn: -1, _id: -1 };
     const publicaciones = await this.publicacionModel
-      .find({ eliminada: { $ne: true } })
+      .find(this.filtroListado(opciones.autorId))
       .sort(ordenamiento)
+      .skip(opciones.offset ?? 0)
+      .limit(opciones.limit ?? 10)
       .lean()
       .exec();
 
