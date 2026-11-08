@@ -10,11 +10,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { Body, BadRequestException, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import { multerConfig } from '../config/multer.config.js';
+import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
@@ -40,10 +41,12 @@ let PublicacionesController = class PublicacionesController {
     quitarLike(id, usuario) {
         return this.publicacionesService.cambiarLike(id, usuario.sub, false);
     }
-    crear(dto, usuario) {
-        return this.publicacionesService.crearPublicacion(dto, usuario);
+    crear(dto, usuario, archivo) {
+        return this.publicacionesService.crearPublicacion(dto, usuario, archivo ? `/uploads/${archivo.filename}` : undefined);
     }
     async subirImagen(id, usuario, archivo) {
+        if (!archivo)
+            throw new BadRequestException('Debés adjuntar una imagen.');
         const imagenUrl = `/uploads/${archivo.filename}`;
         return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
     }
@@ -88,15 +91,17 @@ __decorate([
 ], PublicacionesController.prototype, "quitarLike", null);
 __decorate([
     Post(),
+    UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor),
     __param(0, Body()),
     __param(1, Solicitante()),
+    __param(2, UploadedFile()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CrearPublicacionDto, Object]),
+    __metadata("design:paramtypes", [CrearPublicacionDto, Object, Object]),
     __metadata("design:returntype", void 0)
 ], PublicacionesController.prototype, "crear", null);
 __decorate([
     Post(':id/imagen'),
-    UseInterceptors(FileInterceptor('imagen', multerConfig)),
+    UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor),
     __param(0, Param('id')),
     __param(1, Solicitante()),
     __param(2, UploadedFile()),

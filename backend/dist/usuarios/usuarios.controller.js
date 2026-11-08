@@ -10,11 +10,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { Controller, BadRequestException, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import { multerConfig } from '../config/multer.config.js';
+import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { UsuariosService } from './usuarios.service.js';
 let UsuariosController = class UsuariosController {
     usuariosService;
@@ -28,6 +29,8 @@ let UsuariosController = class UsuariosController {
         return this.usuariosService.obtenerPorId(idUsuario);
     }
     async actualizarImagenPerfil(solicitante, archivo) {
+        if (!archivo)
+            throw new BadRequestException('Debés adjuntar una imagen.');
         const imagenPerfil = `/uploads/${archivo.filename}`;
         return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
     }
@@ -51,7 +54,7 @@ __decorate([
 __decorate([
     Post('mi-perfil/imagen'),
     UseGuards(GuardiaSesion),
-    UseInterceptors(FileInterceptor('imagen', multerConfig)),
+    UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor),
     __param(0, Solicitante()),
     __param(1, UploadedFile()),
     __metadata("design:type", Function),

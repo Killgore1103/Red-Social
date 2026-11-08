@@ -1,6 +1,6 @@
 ﻿import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
@@ -34,11 +34,15 @@ export class PublicacionesComponent implements OnInit {
     return Math.max(1, Math.ceil(this.total / this.limite));
   }
   mensajeEliminacion = '';
+  mensajePublicacion = '';
+  guardandoPublicacion = false;
+  imagenSeleccionada: File | null = null;
+  errorImagen = '';
+  @ViewChild('archivoImagen') archivoImagen?: ElementRef<HTMLInputElement>;
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.minLength(3)]],
-    mensaje: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(280)]],
-    imagen: ['']
+    mensaje: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(280)]]
   });
 
   publicaciones: Publicacion[] = [];
@@ -77,7 +81,7 @@ export class PublicacionesComponent implements OnInit {
           autorId: publicacion.autorId ?? '',
           fecha: publicacion.fecha ? new Date(publicacion.fecha).toLocaleString() : 'Ahora mismo',
           mensaje: publicacion.cuerpo ?? publicacion.contenido ?? publicacion.mensaje ?? '',
-          imagen: publicacion.imagen ?? publicacion.imagenUrl ?? undefined,
+          imagen: this.normalizarImagen(publicacion.imagen ?? publicacion.imagenUrl),
           cantidadLikes: Number(publicacion.cantidadLikes ?? 0),
           meGusta: Boolean(publicacion.meGusta)
         }));
@@ -158,27 +162,57 @@ export class PublicacionesComponent implements OnInit {
     });
   }
 
-  crearPublicacion(): void {
-    this.formularioPublicacion.markAllAsTouched();
+  private normalizarImagen(imagen?: string): string | undefined {
+    return imagen?.startsWith('/uploads/') ? `${API_BASE_URL}${imagen}` : imagen;
+  }
 
-    if (this.formularioPublicacion.invalid) {
-      return;
+  seleccionarImagen(evento: Event): void {
+    const archivo = (evento.target as HTMLInputElement).files?.[0] ?? null;
+    this.errorImagen = '';
+    this.imagenSeleccionada = null;
+    if (!archivo) return;
+    if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(archivo.type)) {
+      this.errorImagen = 'Elegí una imagen PNG, JPEG, GIF o WebP.';
+    } else if (archivo.size > 5 * 1024 * 1024) {
+      this.errorImagen = 'La imagen no puede superar los 5 MB.';
+    } else {
+      this.imagenSeleccionada = archivo;
     }
+  }
+
+  crearPublicacion(): void {
+    if (this.guardandoPublicacion) return;
+    this.formularioPublicacion.markAllAsTouched();
+    if (this.formularioPublicacion.invalid || this.errorImagen) return;
 
     const datos = this.formularioPublicacion.getRawValue();
-    this.http.post<any>(`${API_BASE_URL}/publicaciones`, {
-      titulo: datos.titulo.trim(),
-      contenido: datos.mensaje.trim(),
-      imagenUrl: datos.imagen?.trim() || undefined
-    }).subscribe({
+    const cuerpo = new FormData();
+    cuerpo.append('titulo', datos.titulo.trim());
+    cuerpo.append('contenido', datos.mensaje.trim());
+    if (this.imagenSeleccionada) cuerpo.append('imagen', this.imagenSeleccionada);
+
+    this.guardandoPublicacion = true;
+    this.mensajePublicacion = '';
+    this.http.post(`${API_BASE_URL}/publicaciones`, cuerpo).subscribe({
       next: () => {
+        this.guardandoPublicacion = false;
         this.formularioPublicacion.reset();
+        this.imagenSeleccionada = null;
+        if (this.archivoImagen) this.archivoImagen.nativeElement.value = '';
         this.pagina = 1;
         this.cargarPublicaciones();
+        this.cdr.markForCheck();
       },
-      error: () => {
-        this.errorCarga = true;
-        this.formularioPublicacion.reset();
+      error: (error: HttpErrorResponse) => {
+        this.guardandoPublicacion = false;
+        const mensaje = error.error?.message;
+        this.mensajePublicacion = error.status === 413
+          ? 'La imagen no puede superar los 5 MB.'
+          : error.status === 400 && mensaje
+            ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
+            : 'No se pudo publicar. Conservamos el texto y la imagen para que puedas reintentar.';
+        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
+        this.cdr.markForCheck();
       }
     });
   }

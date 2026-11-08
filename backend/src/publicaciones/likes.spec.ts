@@ -39,6 +39,17 @@ describe('Likes persistidos en MongoDB', () => {
     expect((await modelo.findById(id)).likes).toEqual(['ana']);
   });
 
+  it('persiste la ruta de la imagen recibida con una publicación nueva', async () => {
+    const creada = await servicio.crearPublicacion(
+      { titulo: 'Con foto', contenido: 'Contenido con imagen' },
+      { sub: 'ana', email: 'ana@ejemplo.com' }, '/uploads/foto.png',
+    );
+    const guardada = await modelo.findById(creada.id);
+    expect(guardada.imagenUrl).toBe('/uploads/foto.png');
+    expect(guardada.cuerpo).toBe('Contenido con imagen');
+    expect(guardada.autorId).toBe('ana');
+  });
+
   it('impide duplicados incluso con solicitudes simultáneas', async () => {
     const resultados = await Promise.allSettled([
       servicio.cambiarLike(id, 'ana', true), servicio.cambiarLike(id, 'ana', true),

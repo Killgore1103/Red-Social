@@ -66,12 +66,12 @@ let PublicacionesService = class PublicacionesService {
             .exec();
         return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));
     }
-    async crearPublicacion(dto, usuario) {
+    async crearPublicacion(dto, usuario, imagenSubida) {
         const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? '').trim();
         const nuevaPublicacion = await this.publicacionModel.create({
             titulo: dto.titulo.trim(),
             cuerpo,
-            imagenUrl: dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? null,
+            imagenUrl: imagenSubida ?? dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? null,
             autorId: usuario.sub,
             autorNombre: usuario.email.split('@')[0],
             autorEmail: usuario.email,

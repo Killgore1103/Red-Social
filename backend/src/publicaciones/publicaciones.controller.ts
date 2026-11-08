@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -16,6 +17,7 @@ import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import { multerConfig } from '../config/multer.config.js';
+import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
@@ -51,20 +53,23 @@ export class PublicacionesController {
   }
 
   @Post()
+  @UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor)
   crear(
     @Body() dto: CrearPublicacionDto,
     @Solicitante() usuario: SolicitanteAutenticado,
+    @UploadedFile() archivo?: Express.Multer.File,
   ) {
-    return this.publicacionesService.crearPublicacion(dto, usuario);
+    return this.publicacionesService.crearPublicacion(dto, usuario, archivo ? `/uploads/${archivo.filename}` : undefined);
   }
 
   @Post(':id/imagen')
-  @UseInterceptors(FileInterceptor('imagen', multerConfig))
+  @UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor)
   async subirImagen(
     @Param('id') id: string,
     @Solicitante() usuario: SolicitanteAutenticado,
     @UploadedFile() archivo: Express.Multer.File,
   ) {
+    if (!archivo) throw new BadRequestException('Debés adjuntar una imagen.');
     const imagenUrl = `/uploads/${archivo.filename}`;
     return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
   }

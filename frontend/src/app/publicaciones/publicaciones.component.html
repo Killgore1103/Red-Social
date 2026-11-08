@@ -30,6 +30,7 @@
   <ng-container *ngIf="!cargando && !errorCarga">
     <p *ngIf="mensajeEliminacion" role="alert">{{ mensajeEliminacion }}</p>
     <form class="composer-card" [formGroup]="formularioPublicacion" (ngSubmit)="crearPublicacion()" novalidate>
+      <fieldset [disabled]="guardandoPublicacion">
       <h2>Crear una publicación</h2>
 
       <label>
@@ -55,10 +56,14 @@
 
       <label>
         <span>Imagen (opcional)</span>
-        <input type="url" formControlName="imagen" placeholder="https://ejemplo.com/imagen.jpg" />
+        <input #archivoImagen type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="seleccionarImagen($event)" />
+        <small>PNG, JPEG, GIF o WebP. Máximo 5 MB.</small>
       </label>
 
-      <button class="primary-button submit-button" type="submit">Publicar</button>
+      <p *ngIf="errorImagen" class="field-error" role="alert">{{ errorImagen }}</p>
+      <p *ngIf="mensajePublicacion" class="field-error" role="alert">{{ mensajePublicacion }}</p>
+      <button class="primary-button submit-button" type="submit" [disabled]="guardandoPublicacion || !!errorImagen">{{ guardandoPublicacion ? 'Publicando...' : 'Publicar' }}</button>
+      </fieldset>
     </form>
 
     <app-publicacion

@@ -35,7 +35,7 @@ export declare class PublicacionesService {
         creadoEn: any;
         actualizadoEn: any;
     }[]>;
-    crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado): Promise<{
+    crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado, imagenSubida?: string): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;

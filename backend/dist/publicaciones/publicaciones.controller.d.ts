@@ -91,7 +91,7 @@ export declare class PublicacionesController {
         creadoEn: any;
         actualizadoEn: any;
     }>;
-    crear(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado): Promise<{
+    crear(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado, archivo?: Express.Multer.File): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;

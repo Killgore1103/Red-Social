@@ -1,5 +1,6 @@
 import {
   Controller,
+  BadRequestException,
   Get,
   Param,
   Post,
@@ -12,6 +13,7 @@ import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import { multerConfig } from '../config/multer.config.js';
+import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { UsuariosService } from './usuarios.service.js';
 
 @Controller('usuarios')
@@ -32,11 +34,12 @@ export class UsuariosController {
 
   @Post('mi-perfil/imagen')
   @UseGuards(GuardiaSesion)
-  @UseInterceptors(FileInterceptor('imagen', multerConfig))
+  @UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor)
   async actualizarImagenPerfil(
     @Solicitante() solicitante: SolicitanteAutenticado,
     @UploadedFile() archivo: Express.Multer.File,
   ) {
+    if (!archivo) throw new BadRequestException('Debés adjuntar una imagen.');
     const imagenPerfil = `/uploads/${archivo.filename}`;
     return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
   }
