@@ -8,6 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { IsDateString, IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 export class RegistroDto {
     nombre;
     apellido;
@@ -19,11 +20,13 @@ export class RegistroDto {
     imagenPerfil;
 }
 __decorate([
+    Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsString({ message: 'El nombre es obligatorio.' }),
     MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres.' }),
     __metadata("design:type", String)
 ], RegistroDto.prototype, "nombre", void 0);
 __decorate([
+    Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsString({ message: 'El apellido es obligatorio.' }),
     Matches(/\S/, { message: 'El apellido no puede estar vacío.' }),
     __metadata("design:type", String)
@@ -34,12 +37,14 @@ __decorate([
     __metadata("design:type", String)
 ], RegistroDto.prototype, "fechaNacimiento", void 0);
 __decorate([
+    Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsString({ message: 'La descripción es obligatoria.' }),
     Matches(/\S/, { message: 'La descripción no puede estar vacía.' }),
     MaxLength(160, { message: 'La descripción no puede superar los 160 caracteres.' }),
     __metadata("design:type", String)
 ], RegistroDto.prototype, "biografia", void 0);
 __decorate([
+    Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsString({ message: 'El nombre de usuario es obligatorio.' }),
     MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres.' }),
     Matches(/^[a-zA-Z0-9._-]+$/, {
@@ -48,6 +53,7 @@ __decorate([
     __metadata("design:type", String)
 ], RegistroDto.prototype, "nombreUsuario", void 0);
 __decorate([
+    Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsEmail({}, { message: 'Debe ingresar un email válido.' }),
     __metadata("design:type", String)
 ], RegistroDto.prototype, "email", void 0);

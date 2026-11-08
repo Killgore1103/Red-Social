@@ -6,7 +6,6 @@
     </div>
     <div class="feed-stats">
       <span>{{ total }} publicaciones</span>
-      <button class="primary-button" type="button">Nueva publicación</button>
     </div>
   </div>
 
@@ -41,6 +40,7 @@
       <div class="field-error" *ngIf="formularioPublicacion.controls.titulo.touched && formularioPublicacion.controls.titulo.invalid">
         <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['required']">El título es obligatorio.</ng-container>
         <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['minlength']">El título debe tener al menos 3 caracteres.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['maxlength']">El título no puede superar los 80 caracteres.</ng-container>
       </div>
 
       <label>
@@ -51,7 +51,7 @@
       <div class="field-error" *ngIf="formularioPublicacion.controls.mensaje.touched && formularioPublicacion.controls.mensaje.invalid">
         <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['required']">El mensaje es obligatorio.</ng-container>
         <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['minlength']">El mensaje debe tener al menos 10 caracteres.</ng-container>
-        <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['maxlength']">El mensaje no puede superar los 280 caracteres.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['maxlength']">El mensaje no puede superar los 500 caracteres.</ng-container>
       </div>
 
       <label>

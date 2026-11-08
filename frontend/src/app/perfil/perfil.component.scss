@@ -15,8 +15,7 @@
 .profile-cover {
   position: relative;
   min-height: 220px;
-  background-size: cover;
-  background-position: center;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(37, 99, 235, 0.25));
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
@@ -28,22 +27,6 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0.76));
-}
-
-.primary-button,
-.muted-button {
-  position: relative;
-  z-index: 1;
-  border: none;
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.primary-button {
-  background: linear-gradient(135deg, #8b5cf6 0%, #2563eb 100%);
-  color: #fff;
 }
 
 .profile-header {
@@ -88,33 +71,6 @@ h1 {
   margin-top: 0.35rem;
   color: #c4b5fd;
   font-weight: 600;
-}
-
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  padding: 0 2rem 1.5rem;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: rgba(148, 163, 184, 0.08);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 16px;
-  padding: 1rem 0.75rem;
-}
-
-.stat-item strong {
-  font-size: 1.35rem;
-  color: #f8fafc;
-}
-
-.stat-item span {
-  color: #cbd5e1;
-  font-size: 0.82rem;
 }
 
 .profile-grid {
@@ -168,11 +124,6 @@ li + li {
   margin-bottom: 1rem;
 }
 
-.muted-button {
-  background: rgba(148, 163, 184, 0.12);
-  color: #e2e8f0;
-}
-
 .mini-posts {
   display: grid;
   gap: 1rem;
@@ -211,7 +162,6 @@ li + li {
 }
 
 @media (max-width: 720px) {
-  .stats-row,
   .profile-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -223,7 +173,6 @@ li + li {
     align-items: flex-start;
   }
 
-  .stats-row,
   .profile-grid {
     grid-template-columns: 1fr;
     padding-left: 1rem;

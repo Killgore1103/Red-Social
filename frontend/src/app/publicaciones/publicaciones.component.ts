@@ -1,11 +1,12 @@
 ﻿import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 import { PublicacionComponent } from './publicacion/publicacion.component';
 import type { Publicacion } from './publicacion.interface';
+import { validarTexto } from '../validadores/texto';
 
 
 @Component({
@@ -41,8 +42,8 @@ export class PublicacionesComponent implements OnInit {
   @ViewChild('archivoImagen') archivoImagen?: ElementRef<HTMLInputElement>;
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
-    titulo: ['', [Validators.required, Validators.minLength(3)]],
-    mensaje: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(280)]]
+    titulo: ['', validarTexto(3, 80)],
+    mensaje: ['', validarTexto(10, 500)]
   });
 
   publicaciones: Publicacion[] = [];

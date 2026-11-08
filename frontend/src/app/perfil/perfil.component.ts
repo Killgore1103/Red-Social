@@ -47,21 +47,13 @@ export class PerfilComponent implements OnInit {
   imagenPerfilSeleccionada: File | null = null;
 
   usuario = {
-    nombre: 'Cargando...',
-    nombreUsuario: '@usuario',
-    correo: 'cargando@correo.com',
+    nombre: '',
+    nombreUsuario: '',
+    correo: '',
     biografia: 'Sin descripción',
     fechaNacimiento: 'Sin informar',
-    ubicacion: 'Buenos Aires, Argentina',
-    sitioWeb: 'gonzalo.redsocial.dev',
-    imagenPerfil: '',
-    portada: ''
+    imagenPerfil: ''
   };
-
-  estadisticas = [
-    { etiqueta: 'Publicaciones', valor: '128' },
-    { etiqueta: 'Me gusta', valor: '18.6K' }
-  ];
 
   ultimasPublicaciones: PublicacionPerfil[] = [];
 

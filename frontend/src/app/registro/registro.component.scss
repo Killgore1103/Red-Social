@@ -125,3 +125,6 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+button:disabled { opacity: 0.5; cursor: default; }

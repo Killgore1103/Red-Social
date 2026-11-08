@@ -6,15 +6,18 @@
     </div>
 
     <form [formGroup]="formularioRegistro" (ngSubmit)="onSubmit()" novalidate>
+      <fieldset [disabled]="guardando">
       <div class="two-columns">
         <label>
           <span>Nombre</span>
           <input type="text" formControlName="nombre" placeholder="Nombre" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('nombre')">{{ errorCampo('nombre') }}</small>
         </label>
 
         <label>
           <span>Apellido</span>
           <input type="text" formControlName="apellido" placeholder="Apellido" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('apellido')">{{ errorCampo('apellido') }}</small>
         </label>
       </div>
 
@@ -22,11 +25,13 @@
         <label>
           <span>Correo</span>
           <input type="email" formControlName="correo" placeholder="tu@email.com" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('correo')">{{ errorCampo('correo') }}</small>
         </label>
 
         <label>
           <span>Usuario</span>
           <input type="text" formControlName="nombreUsuario" placeholder="usuario123" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('nombreUsuario')">{{ errorCampo('nombreUsuario') }}</small>
         </label>
       </div>
 
@@ -34,28 +39,32 @@
         <label>
           <span>Fecha de nacimiento</span>
           <input type="date" formControlName="fechaNacimiento" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('fechaNacimiento')">{{ errorCampo('fechaNacimiento') }}</small>
         </label>
 
         <label>
           <span>Foto de perfil</span>
-          <input type="file" formControlName="imagenPerfil" accept="image/*" (change)="onImagenSeleccionada($event)" />
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="onImagenSeleccionada($event)" />
         </label>
       </div>
 
       <label>
         <span>Descripción breve</span>
         <textarea rows="3" formControlName="biografia" placeholder="Contanos un poco sobre vos..."></textarea>
+          <small class="field-error" role="alert" *ngIf="errorCampo('biografia')">{{ errorCampo('biografia') }}</small>
       </label>
 
       <div class="two-columns">
         <label>
           <span>Contraseña</span>
           <input type="password" formControlName="contrasena" placeholder="********" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('contrasena')">{{ errorCampo('contrasena') }}</small>
         </label>
 
         <label>
           <span>Repetir contraseña</span>
           <input type="password" formControlName="repetirContrasena" placeholder="********" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('repetirContrasena')">{{ errorCampo('repetirContrasena') }}</small>
         </label>
       </div>
 
@@ -63,17 +72,13 @@
         Las contraseñas no coinciden.
       </div>
 
-      <div class="field-error" *ngIf="formularioRegistro.controls.contrasena.touched && formularioRegistro.controls.contrasena.invalid">
-        <ng-container *ngIf="formularioRegistro.controls.contrasena.errors?.['required']">La contraseña es obligatoria.</ng-container>
-        <ng-container *ngIf="formularioRegistro.controls.contrasena.errors?.['fortalezaContrasena']">
-          Debe tener al menos 8 caracteres, una mayúscula y un número.
-        </ng-container>
-      </div>
-
-      <button type="submit" class="primary-button">Registrarme</button>
+      <p class="field-error" role="alert" *ngIf="errorImagen">{{ errorImagen }}</p>
+      <button type="submit" class="primary-button" [disabled]="guardando || !!errorImagen">{{ guardando ? 'Guardando...' : cuentaCreada ? 'Reintentar foto' : 'Registrarme' }}</button>
+      <a *ngIf="cuentaCreada" routerLink="/mi-perfil">Ir a mi perfil</a>
+      </fieldset>
     </form>
 
-    <p class="status-message" *ngIf="mensajeEstado">
+    <p class="status-message" role="status" *ngIf="mensajeEstado">
       {{ mensajeEstado }}
     </p>
 

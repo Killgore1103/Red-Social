@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
+import { validarTexto } from '../validadores/texto';
 
 function validarFortalezaContrasena(control: { value: string }) {
   const valor = control.value ?? '';
@@ -25,15 +26,18 @@ export class IniciarSesionComponent {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly formularioInicioSesion = this.fb.nonNullable.group({
-    identificador: ['', Validators.required],
+    identificador: ['', validarTexto(1)],
     contrasena: ['', [Validators.required, validarFortalezaContrasena]]
   });
 
   mensajeEstado = '';
+  guardando = false;
 
   onSubmit(): void {
+    if (this.guardando) return;
     this.formularioInicioSesion.markAllAsTouched();
 
     if (this.formularioInicioSesion.invalid) {
@@ -47,13 +51,21 @@ export class IniciarSesionComponent {
       ? { email: identificador, contrasena: datos.contrasena }
       : { nombreUsuario: identificador, contrasena: datos.contrasena };
 
+    this.guardando = true;
+    this.mensajeEstado = '';
     this.http.post<{ mensaje: string }>(`${API_BASE_URL}/autenticacion/iniciar-sesion`, payload).subscribe({
       next: (respuesta) => {
+        this.guardando = false;
         this.mensajeEstado = respuesta.mensaje || 'Inicio de sesión exitoso.';
         this.router.navigateByUrl('/publicaciones');
       },
-      error: () => {
-        this.mensajeEstado = 'Email o contraseña inválidos.';
+      error: (error: HttpErrorResponse) => {
+        this.guardando = false;
+        const mensaje = error.error?.message;
+        this.mensajeEstado = error.status === 401 ? 'Correo, usuario o contraseña inválidos.'
+          : error.status === 400 && mensaje ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
+          : 'No se pudo conectar con el servidor. Intentá nuevamente.';
+        this.cdr.markForCheck();
       }
     });
   }

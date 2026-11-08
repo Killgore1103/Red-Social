@@ -1,10 +1,13 @@
 import { IsDateString, IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class RegistroDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: 'El nombre es obligatorio.' })
   @MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres.' })
   nombre!: string;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: 'El apellido es obligatorio.' })
   @Matches(/\S/, { message: 'El apellido no puede estar vacío.' })
   apellido!: string;
@@ -13,11 +16,13 @@ export class RegistroDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha de nacimiento debe tener formato AAAA-MM-DD.' })
   fechaNacimiento!: string;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: 'La descripción es obligatoria.' })
   @Matches(/\S/, { message: 'La descripción no puede estar vacía.' })
   @MaxLength(160, { message: 'La descripción no puede superar los 160 caracteres.' })
   biografia!: string;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: 'El nombre de usuario es obligatorio.' })
   @MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres.' })
   @Matches(/^[a-zA-Z0-9._-]+$/, {
@@ -25,6 +30,7 @@ export class RegistroDto {
   })
   nombreUsuario!: string;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsEmail({}, { message: 'Debe ingresar un email válido.' })
   email!: string;
 

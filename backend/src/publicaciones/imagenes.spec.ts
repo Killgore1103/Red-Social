@@ -56,6 +56,12 @@ describe('Carga de imágenes en publicaciones', () => {
     expect(crear).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined);
   });
 
+  it('devuelve 400 sin llamar al guardado cuando falta el mensaje', async () => {
+    const respuesta = await request(app.getHttpServer()).post('/publicaciones').send({ titulo: 'Sin mensaje' }).expect(400);
+    expect(respuesta.body.message).toContain('El contenido es obligatorio.');
+    expect(crear).not.toHaveBeenCalled();
+  });
+
   it('rechaza una subida sin archivo con 400', async () => {
     await request(app.getHttpServer()).post('/publicaciones/publicacion-1/imagen').expect(400);
   });

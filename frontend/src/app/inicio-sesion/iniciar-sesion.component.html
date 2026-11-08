@@ -27,7 +27,7 @@
         </ng-container>
       </div>
 
-      <button type="submit" class="primary-button">Entrar</button>
+      <button type="submit" class="primary-button" [disabled]="guardando">{{ guardando ? 'Ingresando...' : 'Entrar' }}</button>
     </form>
 
     <p class="status-message" *ngIf="mensajeEstado">
