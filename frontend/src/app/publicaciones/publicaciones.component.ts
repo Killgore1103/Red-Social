@@ -4,25 +4,14 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
+import { PublicacionComponent } from './publicacion/publicacion.component';
+import type { Publicacion } from './publicacion.interface';
 
-interface Publicacion {
-  id: string | number;
-  titulo: string;
-  autor: string;
-  autorId: string;
-  fecha: string;
-  mensaje: string;
-  imagen?: string;
-  cantidadLikes: number;
-  meGusta: boolean;
-  guardandoLike?: boolean;
-  errorLike?: string;
-}
 
 @Component({
   selector: 'app-publicaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PublicacionComponent],
   templateUrl: './publicaciones.component.html',
   styleUrl: './publicaciones.component.scss'
 })

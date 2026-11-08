@@ -1,0 +1,21 @@
+<article class="post-card">
+  <div class="post-header">
+    <div class="user-badge">{{ publicacion.autor.charAt(0) }}</div>
+    <div>
+      <h2>{{ publicacion.titulo }}</h2>
+      <p>{{ publicacion.autor }} · {{ publicacion.fecha }}</p>
+    </div>
+  </div>
+
+  <p class="post-message">{{ publicacion.mensaje }}</p>
+
+  <img *ngIf="publicacion.imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" class="post-image" />
+
+  <div class="post-actions">
+    <button type="button" (click)="alternarMeGusta.emit(publicacion)" [class.liked]="publicacion.meGusta" [disabled]="publicacion.guardandoLike" [attr.aria-pressed]="publicacion.meGusta">
+      Me gusta · {{ publicacion.cantidadLikes }}
+    </button>
+    <button *ngIf="usuarioId && publicacion.autorId === usuarioId" type="button" class="muted-button" (click)="eliminar.emit(publicacion.id)">Eliminar</button>
+  </div>
+  <p *ngIf="publicacion.errorLike" role="alert">{{ publicacion.errorLike }}</p>
+</article>

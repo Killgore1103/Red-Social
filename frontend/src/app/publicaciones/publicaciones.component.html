@@ -61,27 +61,13 @@
       <button class="primary-button submit-button" type="submit">Publicar</button>
     </form>
 
-    <article class="post-card" *ngFor="let publicacion of publicaciones">
-      <div class="post-header">
-        <div class="user-badge">{{ publicacion.autor.charAt(0) }}</div>
-        <div>
-          <h2>{{ publicacion.titulo }}</h2>
-          <p>{{ publicacion.autor }} · {{ publicacion.fecha }}</p>
-        </div>
-      </div>
-
-      <p class="post-message">{{ publicacion.mensaje }}</p>
-
-      <img *ngIf="publicacion.imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" class="post-image" />
-
-      <div class="post-actions">
-        <button type="button" (click)="alternarLike(publicacion)" [class.liked]="publicacion.meGusta" [disabled]="publicacion.guardandoLike" [attr.aria-pressed]="publicacion.meGusta">
-          Me gusta · {{ publicacion.cantidadLikes }}
-        </button>
-        <button *ngIf="usuarioId && publicacion.autorId === usuarioId" type="button" class="muted-button" (click)="eliminarPublicacion(publicacion.id)">Eliminar</button>
-      </div>
-      <p *ngIf="publicacion.errorLike" role="alert">{{ publicacion.errorLike }}</p>
-    </article>
+    <app-publicacion
+      *ngFor="let publicacion of publicaciones"
+      [publicacion]="publicacion"
+      [usuarioId]="usuarioId"
+      (alternarMeGusta)="alternarLike($event)"
+      (eliminar)="eliminarPublicacion($event)"
+    />
     <p *ngIf="!publicaciones.length">Todavía no hay publicaciones.</p>
     <nav class="paginacion" aria-label="Páginas de publicaciones">
       <button type="button" class="primary-button" [disabled]="pagina === 1 || cargando" (click)="cambiarPagina(pagina - 1)">Anterior</button>
