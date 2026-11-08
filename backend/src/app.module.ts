@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ImagenesModule } from './imagenes/imagenes.module.js';
 import { AppController } from './app.controller.js';
@@ -14,7 +14,16 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
         const uri = process.env.MONGODB_URI;
 
         if (uri) {
-          return { uri, serverSelectionTimeoutMS: 10000, maxPoolSize: 10 };
+          return {
+            uri,
+            serverSelectionTimeoutMS: 10000,
+            connectTimeoutMS: 10000,
+            maxPoolSize: 10,
+            retryAttempts: 1,
+            onConnectionCreate: (conexion) => {
+              conexion.on('connected', () => Logger.log('Conexión a MongoDB establecida.', 'Arranque'));
+            },
+          };
         }
 
         if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
