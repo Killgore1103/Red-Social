@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -17,6 +18,7 @@ import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interf
 import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
+import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
 
 @Controller('publicaciones')
@@ -25,8 +27,8 @@ export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Get()
-  listar(@Solicitante() usuario: SolicitanteAutenticado) {
-    return this.publicacionesService.listarPublicaciones(usuario.sub);
+  listar(@Solicitante() usuario: SolicitanteAutenticado, @Query() consulta: ListarPublicacionesDto) {
+    return this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden);
   }
 
   @Get(':id')

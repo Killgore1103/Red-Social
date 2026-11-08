@@ -73,4 +73,33 @@ describe('Likes persistidos en MongoDB', () => {
     await modelo.collection.updateOne({ _id: (await modelo.findById(id))._id }, { $unset: { likes: '' } });
     expect(await servicio.cambiarLike(id, 'ana', true)).toMatchObject({ cantidadLikes: 1, meGusta: true });
   });
+
+  it('ordena por fecha por defecto y por likes con desempate por fecha', async () => {
+    await modelo.deleteMany({});
+    const base = { cuerpo: 'Contenido de prueba', autorId: 'autor', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com' };
+    await modelo.create([
+      { ...base, titulo: 'Antigua popular', cantidadLikes: 5, creadoEn: new Date('2026-01-01') },
+      { ...base, titulo: 'Reciente popular', cantidadLikes: 5, creadoEn: new Date('2026-02-01') },
+      { ...base, titulo: 'Última sin likes', cantidadLikes: 0, creadoEn: new Date('2026-03-01') },
+      { ...base, titulo: 'Eliminada', cantidadLikes: 100, creadoEn: new Date('2026-04-01'), eliminada: true },
+    ]);
+    const titulos = (publicaciones: Array<{ titulo: string }>) => publicaciones.map((p) => p.titulo);
+    expect(titulos(await servicio.listarPublicaciones('ana'))).toEqual([
+      'Última sin likes', 'Reciente popular', 'Antigua popular',
+    ]);
+    expect(titulos(await servicio.listarPublicaciones('ana', 'likes'))).toEqual([
+      'Reciente popular', 'Antigua popular', 'Última sin likes',
+    ]);
+  });
+
+  it('desempata por ID cuando coinciden fecha y likes', async () => {
+    const original = await modelo.findById(id);
+    const otra = await modelo.create({
+      titulo: 'Misma fecha', cuerpo: 'Contenido', autorId: 'autor', autorNombre: 'Ana',
+      autorEmail: 'ana@ejemplo.com', creadoEn: original.creadoEn,
+    });
+    for (const orden of ['fecha', 'likes'] as const) {
+      expect((await servicio.listarPublicaciones('ana', orden)).map((p) => p.id)).toEqual([otra.id, id]);
+    }
+  });
 });

@@ -10,6 +10,14 @@
     </div>
   </div>
 
+  <label class="orden-publicaciones">
+    <span>Ordenar por</span>
+    <select [value]="orden" (change)="cambiarOrden($event)" [disabled]="cargando">
+      <option value="fecha">Más recientes</option>
+      <option value="likes">Más me gusta</option>
+    </select>
+  </label>
+
   <div *ngIf="cargando" class="state-card loading-state" role="status" aria-live="polite">
     <p>Cargando publicaciones...</p>
   </div>

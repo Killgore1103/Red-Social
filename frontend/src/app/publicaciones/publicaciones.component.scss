@@ -4,6 +4,23 @@
   padding: 2rem 1rem 3rem;
 }
 
+.orden-publicaciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  color: #cbd5e1;
+
+  select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 12px;
+    padding: 0.7rem;
+  }
+}
+
 .feed-header {
   display: flex;
   align-items: center;

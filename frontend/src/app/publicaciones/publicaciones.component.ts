@@ -36,6 +36,7 @@ export class PublicacionesComponent implements OnInit {
   cargando = true;
   errorCarga = false;
   usuarioId = '';
+  orden: 'fecha' | 'likes' = 'fecha';
   mensajeEliminacion = '';
 
   readonly formularioPublicacion = this.fb.nonNullable.group({
@@ -61,7 +62,9 @@ export class PublicacionesComponent implements OnInit {
   }
 
   private cargarPublicaciones(): void {
-    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`).subscribe({
+    this.http.get<any[]>(`${API_BASE_URL}/publicaciones`, {
+      params: { orden: this.orden }
+    }).subscribe({
       next: (publicacionesBackend) => {
         this.publicaciones = publicacionesBackend.map((publicacion) => ({
           id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
@@ -78,13 +81,24 @@ export class PublicacionesComponent implements OnInit {
         localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
         this.cargando = false;
         this.errorCarga = false;
+        this.cdr.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cargando = false;
         this.errorCarga = true;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  cambiarOrden(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    if (valor !== 'fecha' && valor !== 'likes') return;
+    this.orden = valor;
+    this.cargando = true;
+    this.errorCarga = false;
+    this.cargarPublicaciones();
   }
 
   recargarPublicaciones(): void {
@@ -108,6 +122,7 @@ export class PublicacionesComponent implements OnInit {
         publicacion.guardandoLike = false;
         this.cdr.markForCheck();
         localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
+        if (this.orden === 'likes') this.cargarPublicaciones();
       },
       error: (error: HttpErrorResponse) => {
         publicacion.guardandoLike = false;
@@ -146,22 +161,9 @@ export class PublicacionesComponent implements OnInit {
       contenido: datos.mensaje.trim(),
       imagenUrl: datos.imagen?.trim() || undefined
     }).subscribe({
-      next: (publicacionCreada) => {
-        const nuevaPublicacion: Publicacion = {
-          id: publicacionCreada.id ?? publicacionCreada._id ?? Date.now().toString(),
-          titulo: publicacionCreada.titulo,
-          autor: publicacionCreada.autorNombre ?? publicacionCreada.autor ?? 'Usuario',
-          autorId: publicacionCreada.autorId ?? '',
-          fecha: publicacionCreada.fecha ? new Date(publicacionCreada.fecha).toLocaleString() : 'Ahora mismo',
-          mensaje: publicacionCreada.cuerpo ?? publicacionCreada.contenido ?? publicacionCreada.mensaje ?? '',
-          imagen: publicacionCreada.imagen ?? publicacionCreada.imagenUrl ?? undefined,
-          cantidadLikes: Number(publicacionCreada.cantidadLikes ?? 0),
-          meGusta: false
-        };
-
-        this.publicaciones.unshift(nuevaPublicacion);
-        localStorage.setItem(this.cacheKey, JSON.stringify(this.publicaciones));
+      next: () => {
         this.formularioPublicacion.reset();
+        this.cargarPublicaciones();
       },
       error: () => {
         this.errorCarga = true;

@@ -47,10 +47,13 @@ export class PublicacionesService {
     };
   }
 
-  async listarPublicaciones(usuarioId?: string) {
+  async listarPublicaciones(usuarioId?: string, orden: 'fecha' | 'likes' = 'fecha') {
+    const ordenamiento: Record<string, 1 | -1> = orden === 'likes'
+      ? { cantidadLikes: -1, creadoEn: -1, _id: -1 }
+      : { creadoEn: -1, _id: -1 };
     const publicaciones = await this.publicacionModel
       .find({ eliminada: { $ne: true } })
-      .sort({ creadoEn: -1 })
+      .sort(ordenamiento)
       .lean()
       .exec();
 

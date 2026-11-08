@@ -10,21 +10,22 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
 import { multerConfig } from '../config/multer.config.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
+import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
 let PublicacionesController = class PublicacionesController {
     publicacionesService;
     constructor(publicacionesService) {
         this.publicacionesService = publicacionesService;
     }
-    listar(usuario) {
-        return this.publicacionesService.listarPublicaciones(usuario.sub);
+    listar(usuario, consulta) {
+        return this.publicacionesService.listarPublicaciones(usuario.sub, consulta.orden);
     }
     obtenerUna(id, usuario) {
         return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
@@ -52,8 +53,9 @@ let PublicacionesController = class PublicacionesController {
 __decorate([
     Get(),
     __param(0, Solicitante()),
+    __param(1, Query()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, ListarPublicacionesDto]),
     __metadata("design:returntype", void 0)
 ], PublicacionesController.prototype, "listar", null);
 __decorate([

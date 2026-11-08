@@ -1,11 +1,12 @@
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { EditarPublicacionDto } from './dto/editar-publicacion.dto.js';
+import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
 import { PublicacionesService } from './publicaciones.service.js';
 export declare class PublicacionesController {
     private readonly publicacionesService;
     constructor(publicacionesService: PublicacionesService);
-    listar(usuario: SolicitanteAutenticado): Promise<{
+    listar(usuario: SolicitanteAutenticado, consulta: ListarPublicacionesDto): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;

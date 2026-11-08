@@ -9,7 +9,7 @@ export declare class PublicacionesService {
     private readonly usuariosService;
     constructor(publicacionModel: Model<PublicacionDocument>, usuariosService: UsuariosService);
     private serializarPublicacion;
-    listarPublicaciones(usuarioId?: string): Promise<{
+    listarPublicaciones(usuarioId?: string, orden?: 'fecha' | 'likes'): Promise<{
         id: any;
         titulo: any;
         cuerpo: any;
