@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { ImagenesModule } from './imagenes/imagenes.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AutenticacionModule } from './autenticacion/autenticacion.module.js';
@@ -14,14 +14,19 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
         const uri = process.env.MONGODB_URI;
 
         if (uri) {
-          return { uri };
+          return { uri, serverSelectionTimeoutMS: 10000, maxPoolSize: 10 };
         }
 
+        if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+          throw new Error('MONGODB_URI es obligatorio en producción.');
+        }
+        const { MongoMemoryServer } = await import('mongodb-memory-server');
         const mongoMemoryServer = await MongoMemoryServer.create();
         return { uri: mongoMemoryServer.getUri() };
       },
     }),
     AutenticacionModule,
+    ImagenesModule,
     UsuariosModule,
     PublicacionesModule,
   ],

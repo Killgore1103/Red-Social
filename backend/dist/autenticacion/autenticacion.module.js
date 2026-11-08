@@ -11,12 +11,13 @@ import { AutenticacionService } from './autenticacion.service.js';
 import { GuardiaSesion } from './guardia-sesion.js';
 import { SesionesService } from './sesiones.service.js';
 import { Usuario, UsuarioSchema } from './usuario.schema.js';
+import { Sesion, SesionSchema } from './sesion.schema.js';
 let AutenticacionModule = class AutenticacionModule {
 };
 AutenticacionModule = __decorate([
     Module({
         imports: [
-            MongooseModule.forFeature([{ name: Usuario.name, schema: UsuarioSchema }]),
+            MongooseModule.forFeature([{ name: Usuario.name, schema: UsuarioSchema }, { name: Sesion.name, schema: SesionSchema }]),
         ],
         controllers: [AutenticacionController],
         providers: [AutenticacionService, GuardiaSesion, SesionesService],

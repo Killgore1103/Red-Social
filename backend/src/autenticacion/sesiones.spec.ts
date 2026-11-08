@@ -1,4 +1,8 @@
 import { Test } from '@nestjs/testing';
+import { MongooseModule, getModelToken } from '@nestjs/mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import { Sesion, SesionSchema } from './sesion.schema.js';
+import type { Request } from 'express';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AutenticacionController } from './autenticacion.controller.js';
@@ -8,10 +12,15 @@ import { SesionesService } from './sesiones.service.js';
 
 describe('Autenticación con sesión de servidor', () => {
   let app: INestApplication;
+  let mongo: MongoMemoryServer;
+
+  beforeAll(async () => { mongo = await MongoMemoryServer.create({ binary: { version: '8.2.6' } }); }, 30000);
+  afterAll(async () => { await mongo?.stop(); });
   const usuario = { id: 'usuario-1', email: 'usuario@ejemplo.com' };
 
   beforeEach(async () => {
     const modulo = await Test.createTestingModule({
+      imports: [MongooseModule.forRoot(mongo.getUri()), MongooseModule.forFeature([{ name: Sesion.name, schema: SesionSchema }])],
       controllers: [AutenticacionController],
       providers: [
         SesionesService,
@@ -68,4 +77,11 @@ describe('Autenticación con sesión de servidor', () => {
     await request(app.getHttpServer()).get('/autenticacion/mi-perfil')
       .set('Cookie', cookie).expect(401);
   });
+  it('conserva la sesión al crear otra instancia del servicio', async () => {
+    const respuesta = await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion').send({}).expect(201);
+    const cookie = respuesta.headers['set-cookie'][0].split(';')[0];
+    const nuevoServicio = new SesionesService(app.get(getModelToken(Sesion.name)));
+    expect(await nuevoServicio.obtenerUsuario({ headers: { cookie } } as Request)).toEqual({ sub: usuario.id, email: usuario.email });
+  });
+
 });

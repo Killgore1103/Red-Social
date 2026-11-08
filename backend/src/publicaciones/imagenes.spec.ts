@@ -1,8 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { readFile, unlink } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { MongooseModule } from '@nestjs/mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import { ImagenesModule, ImagenesService } from '../imagenes/imagenes.module.js';
+import { basename } from 'node:path';
 import { PublicacionesController } from './publicaciones.controller.js';
 import { PublicacionesService } from './publicaciones.service.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
@@ -11,14 +13,19 @@ describe('Carga de imágenes en publicaciones', () => {
   let app: INestApplication;
   let crear: ReturnType<typeof vi.fn>;
   const archivos: string[] = [];
+  let mongo: MongoMemoryServer;
+  let imagenes: ImagenesService;
+  beforeAll(async () => { mongo = await MongoMemoryServer.create({ binary: { version: '8.2.6' } }); }, 30000);
+  afterAll(async () => { await mongo?.stop(); });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf1sAAAAASUVORK5CYII=', 'base64');
 
   beforeEach(async () => {
     crear = vi.fn(async (_dto, _usuario, imagenUrl) => {
-      if (imagenUrl) archivos.push(join(process.cwd(), 'uploads', basename(imagenUrl)));
+      if (imagenUrl) archivos.push(basename(imagenUrl));
       return { id: 'publicacion-1', imagenUrl: imagenUrl ?? null };
     });
     const modulo = await Test.createTestingModule({
+      imports: [MongooseModule.forRoot(mongo.getUri()), ImagenesModule],
       controllers: [PublicacionesController],
       providers: [{ provide: PublicacionesService, useValue: { crearPublicacion: crear } }],
     }).overrideGuard(GuardiaSesion).useValue({
@@ -30,11 +37,12 @@ describe('Carga de imágenes en publicaciones', () => {
     app = modulo.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
+    imagenes = app.get(ImagenesService);
   });
 
   afterEach(async () => {
     await app.close();
-    for (const archivo of archivos.splice(0)) await unlink(archivo).catch(() => undefined);
+    archivos.splice(0);
   });
 
   const publicar = (app: INestApplication) => request(app.getHttpServer()).post('/publicaciones')
@@ -43,7 +51,8 @@ describe('Carga de imágenes en publicaciones', () => {
   it('guarda el archivo y entrega su ruta junto con el texto al servicio', async () => {
     const respuesta = await publicar(app).attach('imagen', png, { filename: 'foto.png', contentType: 'image/png' }).expect(201);
     expect(respuesta.body.imagenUrl).toMatch(/^\/uploads\/.+\.png$/);
-    expect(await readFile(archivos[0])).toEqual(png);
+    expect(Buffer.from((await imagenes.obtener(archivos[0])).datos).equals(png)).toBe(true);
+    await request(app.getHttpServer()).get(respuesta.body.imagenUrl).expect('Content-Type', 'image/png').expect(200);
     expect(crear).toHaveBeenCalledWith(
       expect.objectContaining({ titulo: 'Una imagen', contenido: 'Contenido de prueba' }),
       { sub: 'autor', email: 'ana@ejemplo.com' }, respuesta.body.imagenUrl,
@@ -71,8 +80,8 @@ describe('Carga de imágenes en publicaciones', () => {
     expect(crear).not.toHaveBeenCalled();
   });
 
-  it('rechaza archivos mayores a 5 MB', async () => {
-    await publicar(app).attach('imagen', Buffer.alloc(5 * 1024 * 1024 + 1), { filename: 'grande.png', contentType: 'image/png' }).expect(413);
+  it('rechaza archivos mayores a 3 MB', async () => {
+    await publicar(app).attach('imagen', Buffer.alloc(3 * 1024 * 1024 + 1), { filename: 'grande.png', contentType: 'image/png' }).expect(413);
     expect(crear).not.toHaveBeenCalled();
   });
 
@@ -83,12 +92,12 @@ describe('Carga de imágenes en publicaciones', () => {
 
   it('elimina el archivo subido si el guardado de la publicación falla', async () => {
     crear.mockImplementationOnce(async (_dto, _usuario, imagenUrl) => {
-      archivos.push(join(process.cwd(), 'uploads', basename(imagenUrl)));
+      archivos.push(basename(imagenUrl));
       throw new Error('Guardado rechazado');
     });
     // Avoid logging the expected exception from this error-path test.
     app.useLogger(false);
     await publicar(app).attach('imagen', png, { filename: 'foto.png', contentType: 'image/png' }).expect(500);
-    await expect(readFile(archivos[0])).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(imagenes.obtener(archivos[0])).rejects.toMatchObject({ status: 404 });
   });
 });

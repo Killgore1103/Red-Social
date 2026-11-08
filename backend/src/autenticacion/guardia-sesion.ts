@@ -5,9 +5,9 @@ import { SesionesService } from './sesiones.service.js';
 export class GuardiaSesion implements CanActivate {
   constructor(private readonly sesionesService: SesionesService) {}
 
-  canActivate(contexto: ExecutionContext): boolean {
+  async canActivate(contexto: ExecutionContext): Promise<boolean> {
     const solicitud = contexto.switchToHttp().getRequest();
-    solicitud.usuario = this.sesionesService.obtenerUsuario(solicitud);
+    solicitud.usuario = await this.sesionesService.obtenerUsuario(solicitud);
     return true;
   }
 }

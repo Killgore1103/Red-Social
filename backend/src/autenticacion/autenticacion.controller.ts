@@ -30,7 +30,7 @@ export class AutenticacionController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     const resultado = await this.autenticacionService.registrar(dto);
-    this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+    await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
     return resultado;
   }
 
@@ -41,7 +41,7 @@ export class AutenticacionController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     const resultado = await this.autenticacionService.iniciarSesion(dto);
-    this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+    await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
     return resultado;
   }
 

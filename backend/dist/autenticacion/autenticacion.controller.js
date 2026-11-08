@@ -26,12 +26,12 @@ let AutenticacionController = class AutenticacionController {
     }
     async registrar(dto, solicitud, respuesta) {
         const resultado = await this.autenticacionService.registrar(dto);
-        this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+        await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
         return resultado;
     }
     async iniciarSesion(dto, solicitud, respuesta) {
         const resultado = await this.autenticacionService.iniciarSesion(dto);
-        this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+        await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
         return resultado;
     }
     async obtenerMiPerfil(solicitante) {

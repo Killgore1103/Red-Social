@@ -57,7 +57,7 @@
       <label>
         <span>Imagen (opcional)</span>
         <input #archivoImagen type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="seleccionarImagen($event)" />
-        <small>PNG, JPEG, GIF o WebP. Máximo 5 MB.</small>
+        <small>PNG, JPEG, GIF o WebP. Máximo 3 MB.</small>
       </label>
 
       <p *ngIf="errorImagen" class="field-error" role="alert">{{ errorImagen }}</p>

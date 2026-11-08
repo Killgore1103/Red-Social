@@ -14,9 +14,9 @@ let GuardiaSesion = class GuardiaSesion {
     constructor(sesionesService) {
         this.sesionesService = sesionesService;
     }
-    canActivate(contexto) {
+    async canActivate(contexto) {
         const solicitud = contexto.switchToHttp().getRequest();
-        solicitud.usuario = this.sesionesService.obtenerUsuario(solicitud);
+        solicitud.usuario = await this.sesionesService.obtenerUsuario(solicitud);
         return true;
     }
 };

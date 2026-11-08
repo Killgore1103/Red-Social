@@ -174,8 +174,8 @@ export class PublicacionesComponent implements OnInit {
     if (!archivo) return;
     if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(archivo.type)) {
       this.errorImagen = 'Elegí una imagen PNG, JPEG, GIF o WebP.';
-    } else if (archivo.size > 5 * 1024 * 1024) {
-      this.errorImagen = 'La imagen no puede superar los 5 MB.';
+    } else if (archivo.size > 3 * 1024 * 1024) {
+      this.errorImagen = 'La imagen no puede superar los 3 MB.';
     } else {
       this.imagenSeleccionada = archivo;
     }
@@ -208,7 +208,7 @@ export class PublicacionesComponent implements OnInit {
         this.guardandoPublicacion = false;
         const mensaje = error.error?.message;
         this.mensajePublicacion = error.status === 413
-          ? 'La imagen no puede superar los 5 MB.'
+          ? 'La imagen no puede superar los 3 MB.'
           : error.status === 400 && mensaje
             ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
             : 'No se pudo publicar. Conservamos el texto y la imagen para que puedas reintentar.';

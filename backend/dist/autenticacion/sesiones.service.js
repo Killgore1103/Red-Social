@@ -4,10 +4,22 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Sesion } from './sesion.schema.js';
 let SesionesService = class SesionesService {
-    sesiones = new Map();
+    sesiones;
+    constructor(sesiones) {
+        this.sesiones = sesiones;
+    }
     duracion = 60 * 60 * 1000;
     nombreCookie = 'sesionRedSocial';
     leerCookie(solicitud) {
@@ -16,40 +28,42 @@ let SesionesService = class SesionesService {
             .find((cookie) => cookie.startsWith(`${this.nombreCookie}=`))
             ?.slice(this.nombreCookie.length + 1);
     }
-    crear(solicitud, respuesta, usuario) {
+    resumir(id) {
+        return createHash('sha256').update(id).digest('hex');
+    }
+    async crear(solicitud, respuesta, usuario) {
         const anterior = this.leerCookie(solicitud);
-        if (anterior)
-            this.sesiones.delete(anterior);
-        for (const [id, sesion] of this.sesiones) {
-            if (sesion.venceEn <= Date.now())
-                this.sesiones.delete(id);
-        }
         const id = randomBytes(32).toString('hex');
-        this.sesiones.set(id, {
-            usuario: { sub: usuario.id, email: usuario.email },
-            venceEn: Date.now() + this.duracion,
+        await this.sesiones.create({
+            identificador: this.resumir(id), usuarioId: usuario.id, email: usuario.email,
+            venceEn: new Date(Date.now() + this.duracion),
         });
+        if (anterior)
+            await this.sesiones.deleteOne({ identificador: this.resumir(anterior) }).exec();
         respuesta.cookie(this.nombreCookie, id, {
             httpOnly: true,
             sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
+            secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
             path: '/',
             maxAge: this.duracion,
         });
     }
-    obtenerUsuario(solicitud) {
+    async obtenerUsuario(solicitud) {
         const id = this.leerCookie(solicitud);
-        const sesion = id ? this.sesiones.get(id) : undefined;
-        if (!sesion || sesion.venceEn <= Date.now()) {
-            if (id)
-                this.sesiones.delete(id);
+        if (!id || !/^[a-f0-9]{64}$/.test(id))
             throw new UnauthorizedException('Debés iniciar sesión.');
-        }
-        return sesion.usuario;
+        const sesion = await this.sesiones.findOne({
+            identificador: this.resumir(id), venceEn: { $gt: new Date(Date.now()) },
+        }).lean().exec();
+        if (!sesion)
+            throw new UnauthorizedException('Debés iniciar sesión.');
+        return { sub: sesion.usuarioId, email: sesion.email };
     }
 };
 SesionesService = __decorate([
-    Injectable()
+    Injectable(),
+    __param(0, InjectModel(Sesion.name)),
+    __metadata("design:paramtypes", [Model])
 ], SesionesService);
 export { SesionesService };
 //# sourceMappingURL=sesiones.service.js.map

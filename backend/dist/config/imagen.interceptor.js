@@ -4,19 +4,26 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { readFile, unlink } from 'node:fs/promises';
+import { ImagenesService } from '../imagenes/imagenes.module.js';
 import { catchError } from 'rxjs';
 let ImagenInterceptor = class ImagenInterceptor {
+    imagenes;
+    constructor(imagenes) {
+        this.imagenes = imagenes;
+    }
     async intercept(contexto, siguiente) {
         const archivo = contexto.switchToHttp().getRequest().file;
         const limpiar = async () => {
-            if (archivo)
-                await unlink(archivo.path).catch(() => undefined);
+            if (archivo?.filename)
+                await this.imagenes.eliminar(archivo.filename);
         };
         if (archivo) {
             try {
-                const bytes = await readFile(archivo.path);
+                const bytes = archivo.buffer;
                 const valido = {
                     'image/png': bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
                     'image/jpeg': bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255,
@@ -25,6 +32,7 @@ let ImagenInterceptor = class ImagenInterceptor {
                 }[archivo.mimetype];
                 if (!valido)
                     throw new BadRequestException('El archivo no corresponde a una imagen válida del tipo indicado.');
+                archivo.filename = await this.imagenes.guardar(archivo);
             }
             catch (error) {
                 await limpiar();
@@ -38,7 +46,8 @@ let ImagenInterceptor = class ImagenInterceptor {
     }
 };
 ImagenInterceptor = __decorate([
-    Injectable()
+    Injectable(),
+    __metadata("design:paramtypes", [ImagenesService])
 ], ImagenInterceptor);
 export { ImagenInterceptor };
 //# sourceMappingURL=imagen.interceptor.js.map

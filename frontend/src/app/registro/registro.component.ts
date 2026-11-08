@@ -59,8 +59,8 @@ export class RegistroComponent {
     const archivo = this.imagenPerfilSeleccionada;
     if (archivo && !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(archivo.type)) {
       this.errorImagen = 'Elegí una imagen PNG, JPEG, GIF o WebP.';
-    } else if (archivo && archivo.size > 5 * 1024 * 1024) {
-      this.errorImagen = 'La imagen no puede superar los 5 MB.';
+    } else if (archivo && archivo.size > 3 * 1024 * 1024) {
+      this.errorImagen = 'La imagen no puede superar los 3 MB.';
     }
   }
 

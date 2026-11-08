@@ -7,6 +7,9 @@ import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  if (process.env.VERCEL && !process.env.FRONTEND_URL) {
+    throw new Error('FRONTEND_URL es obligatorio en Vercel.');
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -20,7 +23,12 @@ async function bootstrap() {
     origin: process.env.FRONTEND_URL ?? 'http://localhost:4200',
     credentials: true,
   });
-  app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
+  app.use((_solicitud: express.Request, respuesta: express.Response, siguiente: express.NextFunction) => {
+    respuesta.setHeader('Cache-Control', 'no-store');
+    siguiente();
+  });
+  // Compatibilidad con imágenes locales antiguas; en Vercel se sirven desde MongoDB.
+  if (!process.env.VERCEL) app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
   await app.listen(process.env.PORT ?? 49152);
 }
 await bootstrap();
