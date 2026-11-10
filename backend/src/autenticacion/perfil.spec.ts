@@ -17,10 +17,10 @@ describe('Perfil de usuario', () => {
     expect(usuario.validateSync()?.errors.perfil).toBeDefined();
   });
 
-  it('rechaza elegir administrador desde el registro público', async () => {
-    const dto = Object.assign(new RegistroDto(), { perfil: 'administrador' });
+  it.each(['usuario', 'administrador', 'otro', null])('valida el perfil de registro %s', async (perfil) => {
+    const dto = Object.assign(new RegistroDto(), { perfil });
     const errores = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
-    expect(errores.some((error) => error.property === 'perfil')).toBe(true);
+    expect(errores.some((error) => error.property === 'perfil')).toBe(!['usuario', 'administrador'].includes(perfil as string));
   });
 
   it.each([undefined, 'usuario', 'administrador'])('devuelve el perfil %s en ambas consultas de usuario', async (perfil) => {

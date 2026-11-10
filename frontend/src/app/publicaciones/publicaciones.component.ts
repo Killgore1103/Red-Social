@@ -26,6 +26,7 @@ export class PublicacionesComponent implements OnInit {
   cargando = true;
   errorCarga = false;
   usuarioId = '';
+  esAdministrador = false;
   orden: 'fecha' | 'likes' = 'fecha';
   pagina = 1;
   readonly limite = 10;
@@ -49,9 +50,10 @@ export class PublicacionesComponent implements OnInit {
   publicaciones: Publicacion[] = [];
 
   ngOnInit(): void {
-    this.http.get<{ id: string }>(`${API_BASE_URL}/autenticacion/mi-perfil`).subscribe({
+    this.http.get<{ id: string; perfil: 'usuario' | 'administrador' }>(`${API_BASE_URL}/autenticacion/mi-perfil`).subscribe({
       next: (usuario) => {
         this.usuarioId = usuario.id;
+        this.esAdministrador = usuario.perfil === 'administrador';
         this.cargarPublicaciones();
       },
       error: (error: HttpErrorResponse) => {

@@ -20,7 +20,8 @@ let SesionesService = class SesionesService {
     constructor(sesiones) {
         this.sesiones = sesiones;
     }
-    duracion = 60 * 60 * 1000;
+    duracionMinutos = 10;
+    duracion = this.duracionMinutos * 60 * 1000;
     nombreCookie = 'sesionRedSocial';
     leerCookie(solicitud) {
         return solicitud.headers.cookie?.split(';')

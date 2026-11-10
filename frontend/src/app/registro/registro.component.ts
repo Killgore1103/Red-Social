@@ -40,6 +40,7 @@ export class RegistroComponent {
       nombreUsuario: ['', [validarTexto(3), Validators.pattern(/^[a-zA-Z0-9._-]+$/)]],
       fechaNacimiento: ['', Validators.required],
       biografia: ['', validarTexto(1, 160)],
+      perfil: ['usuario', [Validators.required, Validators.pattern(/^(usuario|administrador)$/)]],
       contrasena: ['', [Validators.required, validarFortalezaContrasena]],
       repetirContrasena: ['', Validators.required]
     },
@@ -69,6 +70,7 @@ export class RegistroComponent {
     if (!control.touched || !control.errors) return '';
     const requeridos = { nombre: 'El nombre es obligatorio.', apellido: 'El apellido es obligatorio.', correo: 'El correo es obligatorio.', nombreUsuario: 'El usuario es obligatorio.',
       fechaNacimiento: 'La fecha de nacimiento es obligatoria.', biografia: 'La descripción es obligatoria.', contrasena: 'La contraseña es obligatoria.', repetirContrasena: 'Repetí la contraseña.' };
+    if (campo === 'perfil') return 'Elegí usuario o administrador.';
     if (control.errors['required']) return requeridos[campo];
     if (control.errors['email']) return 'Ingresá un correo válido.';
     if (control.errors['minlength']) return `Debe tener al menos ${control.errors['minlength'].requiredLength} caracteres.`;
@@ -128,6 +130,7 @@ export class RegistroComponent {
       biografia: datos.biografia.trim(),
       nombreUsuario: datos.nombreUsuario,
       email: datos.correo,
+      perfil: datos.perfil,
       contrasena: datos.contrasena
     }).subscribe({
       next: (respuesta) => {

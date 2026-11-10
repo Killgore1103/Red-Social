@@ -20,11 +20,21 @@ describe('Mensajes y reintentos del registro', () => {
     componente.formularioRegistro.setValue({
       nombre: 'Ana', apellido: 'Pérez', correo: 'ana@ejemplo.com', nombreUsuario: 'ana',
       fechaNacimiento: '2004-03-11', biografia: 'Me gusta programar.',
+      perfil: 'usuario',
       contrasena: 'Clave1234', repetirContrasena: 'Clave1234',
     });
   });
 
   afterEach(() => http.verify());
+
+  it('envía el perfil administrador seleccionado al registrar', () => {
+    expect(componente.formularioRegistro.controls.perfil.value).toBe('usuario');
+    componente.formularioRegistro.controls.perfil.setValue('administrador');
+    componente.onSubmit();
+    const peticion = http.expectOne(`${API_BASE_URL}/autenticacion/registro`);
+    expect(peticion.request.body.perfil).toBe('administrador');
+    peticion.flush({ mensaje: 'Cuenta creada.' });
+  });
 
   it('muestra el conflicto del backend conservando lo ingresado', () => {
     componente.onSubmit();

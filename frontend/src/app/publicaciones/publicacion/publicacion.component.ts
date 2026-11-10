@@ -12,6 +12,7 @@ import type { Publicacion } from '../publicacion.interface';
 export class PublicacionComponent {
   @Input({ required: true }) publicacion!: Publicacion;
   @Input({ required: true }) usuarioId!: string;
+  @Input() esAdministrador = false;
 
   @Output() readonly alternarMeGusta = new EventEmitter<Publicacion>();
   @Output() readonly eliminar = new EventEmitter<string | number>();

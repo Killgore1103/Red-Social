@@ -1,4 +1,5 @@
 export declare class RegistroDto {
+    perfil: 'usuario' | 'administrador';
     nombre: string;
     apellido: string;
     fechaNacimiento: string;

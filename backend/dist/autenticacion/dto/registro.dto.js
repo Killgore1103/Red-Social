@@ -7,9 +7,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsDateString, IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 export class RegistroDto {
+    perfil = 'usuario';
     nombre;
     apellido;
     fechaNacimiento;
@@ -19,6 +20,10 @@ export class RegistroDto {
     contrasena;
     imagenPerfil;
 }
+__decorate([
+    IsIn(['usuario', 'administrador'], { message: 'El perfil debe ser usuario o administrador.' }),
+    __metadata("design:type", String)
+], RegistroDto.prototype, "perfil", void 0);
 __decorate([
     Transform(({ value }) => typeof value === 'string' ? value.trim() : value),
     IsString({ message: 'El nombre es obligatorio.' }),

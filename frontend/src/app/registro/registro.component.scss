@@ -39,6 +39,16 @@ form {
   gap: 1rem;
 }
 
+.selector-perfil {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 1rem;
+  color: #cbd5e1;
+
+  label { flex-direction: row; align-items: center; margin-top: 0.6rem; }
+  input[type='radio'] { width: auto; padding: 0; accent-color: #8b5cf6; }
+}
+
 .two-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

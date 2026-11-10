@@ -31,5 +31,8 @@ async function bootstrap() {
     await app.listen(process.env.PORT ?? 49152);
     Logger.log('Backend listo para recibir peticiones.', 'Arranque');
 }
-await bootstrap();
+void bootstrap().catch((error) => {
+    Logger.error(error instanceof Error ? error.stack : 'No se pudo iniciar el backend.', undefined, 'Arranque');
+    process.exitCode = 1;
+});
 //# sourceMappingURL=main.js.map

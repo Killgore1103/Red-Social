@@ -70,6 +70,7 @@
       *ngFor="let publicacion of publicaciones"
       [publicacion]="publicacion"
       [usuarioId]="usuarioId"
+      [esAdministrador]="esAdministrador"
       (alternarMeGusta)="alternarLike($event)"
       (eliminar)="eliminarPublicacion($event)"
     />

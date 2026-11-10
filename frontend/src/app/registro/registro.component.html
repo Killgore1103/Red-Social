@@ -72,6 +72,13 @@
         Las contraseñas no coinciden.
       </div>
 
+      <fieldset class="selector-perfil">
+        <legend>Tipo de cuenta</legend>
+        <label><input type="radio" formControlName="perfil" value="usuario" /> Usuario</label>
+        <label><input type="radio" formControlName="perfil" value="administrador" /> Administrador</label>
+        <small class="field-error" role="alert" *ngIf="errorCampo('perfil')">{{ errorCampo('perfil') }}</small>
+      </fieldset>
+
       <p class="field-error" role="alert" *ngIf="errorImagen">{{ errorImagen }}</p>
       <button type="submit" class="primary-button" [disabled]="guardando || !!errorImagen">{{ guardando ? 'Guardando...' : cuentaCreada ? 'Reintentar foto' : 'Registrarme' }}</button>
       <a *ngIf="cuentaCreada" routerLink="/mi-perfil">Ir a mi perfil</a>

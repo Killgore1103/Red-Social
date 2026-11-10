@@ -25,7 +25,7 @@ describe('Datos personales del registro', () => {
     expect((await validate(dto)).length).toBeGreaterThan(0);
   });
 
-  it('conserva los datos en registro, login y perfil sin devolver la contraseña', async () => {
+  it.each(['usuario', 'administrador'] as const)('conserva los datos y el perfil %s en registro, login y perfil sin devolver la contraseña', async (perfilElegido) => {
     let guardado: Record<string, any> | undefined;
     const modelo = {
       findOne: () => ({ exec: async () => guardado ?? null }),
@@ -37,7 +37,7 @@ describe('Datos personales del registro', () => {
       findById: () => ({ exec: async () => guardado }),
     };
     const servicio = new AutenticacionService(modelo as any);
-    const dto = Object.assign(new RegistroDto(), datos);
+    const dto = Object.assign(new RegistroDto(), datos, { perfil: perfilElegido });
     expect(await validate(dto)).toHaveLength(0);
 
     const registro = await servicio.registrar(dto);
@@ -49,7 +49,7 @@ describe('Datos personales del registro', () => {
         apellido: datos.apellido,
         fechaNacimiento: datos.fechaNacimiento,
         biografia: datos.biografia,
-        perfil: 'usuario',
+        perfil: perfilElegido,
       });
       expect(usuario).not.toHaveProperty('contrasena');
     }

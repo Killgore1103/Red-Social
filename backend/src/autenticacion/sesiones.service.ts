@@ -9,7 +9,8 @@ import type { SolicitanteAutenticado } from './solicitante.interface.js';
 @Injectable()
 export class SesionesService {
   constructor(@InjectModel(Sesion.name) private readonly sesiones: Model<SesionDocument>) {}
-  private readonly duracion = 60 * 60 * 1000;
+  private readonly duracionMinutos = 10;
+  private readonly duracion = this.duracionMinutos * 60 * 1000;
   private readonly nombreCookie = 'sesionRedSocial';
 
   private leerCookie(solicitud: Request): string | undefined {

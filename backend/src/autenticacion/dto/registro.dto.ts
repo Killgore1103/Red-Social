@@ -1,7 +1,10 @@
-import { IsDateString, IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class RegistroDto {
+  @IsIn(['usuario', 'administrador'], { message: 'El perfil debe ser usuario o administrador.' })
+  perfil: 'usuario' | 'administrador' = 'usuario';
+
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: 'El nombre es obligatorio.' })
   @MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres.' })

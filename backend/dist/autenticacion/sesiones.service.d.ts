@@ -5,6 +5,7 @@ import type { SolicitanteAutenticado } from './solicitante.interface.js';
 export declare class SesionesService {
     private readonly sesiones;
     constructor(sesiones: Model<SesionDocument>);
+    private readonly duracionMinutos;
     private readonly duracion;
     private readonly nombreCookie;
     private leerCookie;

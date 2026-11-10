@@ -15,7 +15,7 @@
     <button type="button" (click)="alternarMeGusta.emit(publicacion)" [class.liked]="publicacion.meGusta" [disabled]="publicacion.guardandoLike" [attr.aria-pressed]="publicacion.meGusta">
       Me gusta · {{ publicacion.cantidadLikes }}
     </button>
-    <button *ngIf="usuarioId && publicacion.autorId === usuarioId" type="button" class="muted-button" (click)="eliminar.emit(publicacion.id)">Eliminar</button>
+    <button *ngIf="usuarioId && (esAdministrador || publicacion.autorId === usuarioId)" type="button" class="muted-button" (click)="eliminar.emit(publicacion.id)">Eliminar</button>
   </div>
   <p *ngIf="publicacion.errorLike" role="alert">{{ publicacion.errorLike }}</p>
 </article>
