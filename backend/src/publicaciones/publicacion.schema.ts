@@ -20,9 +20,6 @@ export class Publicacion {
   @Prop({ required: true })
   autorId!: string;
 
-  @Prop({ required: true })
-  autorNombre!: string;
-
   @Prop({ required: true, lowercase: true })
   autorEmail!: string;
 

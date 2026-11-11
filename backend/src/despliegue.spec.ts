@@ -56,6 +56,8 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
       .set('Cookie', cookie).expect(200);
     expect(listado.body.total).toBe(1);
     expect(listado.body.publicaciones[0].id).toBe(publicacion.body.id);
+    expect(listado.body.publicaciones[0].autor).toBe('ana');
+    expect(listado.body.publicaciones[0]).not.toHaveProperty('autorNombre');
   }, 20000);
 
 });

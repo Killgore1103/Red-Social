@@ -20,10 +20,11 @@ export class PublicacionesService {
     private readonly usuariosService: UsuariosService,
   ) {}
 
-  private serializarPublicacion(publicacion: PublicacionDocument | Record<string, any>, usuarioId?: string) {
+  private async serializarPublicacion(publicacion: PublicacionDocument | Record<string, any>, usuarioId?: string, nombres?: Map<string, string>) {
     const doc = publicacion as Record<string, any>;
     const cuerpo = doc.cuerpo ?? doc.contenido ?? doc.mensaje ?? '';
-    const autor = doc.autorNombre ?? doc.autor ?? 'Usuario';
+    const autores = nombres ?? await this.usuariosService.obtenerNombresUsuario([doc.autorId]);
+    const autor = autores.get(doc.autorId) ?? 'Usuario';
 
     return {
       id: doc._id ? doc._id.toString() : doc.id,
@@ -35,7 +36,6 @@ export class PublicacionesService {
       imagenUrl: doc.imagenUrl ?? doc.imagen,
       autor: autor,
       autorId: doc.autorId,
-      autorNombre: autor,
       autorEmail: doc.autorEmail,
       fecha: doc.creadoEn,
       datetime: doc.creadoEn,
@@ -71,7 +71,8 @@ export class PublicacionesService {
       .lean()
       .exec();
 
-    return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));
+    const nombres = await this.usuariosService.obtenerNombresUsuario(publicaciones.map((publicacion) => publicacion.autorId));
+    return Promise.all(publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId, nombres)));
   }
 
   async crearPublicacion(dto: CrearPublicacionDto, usuario: SolicitanteAutenticado, imagenSubida?: string) {
@@ -82,7 +83,6 @@ export class PublicacionesService {
       cuerpo,
       imagenUrl: imagenSubida ?? dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? null,
       autorId: usuario.sub,
-      autorNombre: usuario.email.split('@')[0],
       autorEmail: usuario.email,
       cantidadLikes: 0,
       comentarios: [],

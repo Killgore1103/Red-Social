@@ -80,7 +80,7 @@ export class PublicacionesComponent implements OnInit {
         this.publicaciones = publicacionesBackend.map((publicacion) => ({
           id: publicacion.id ?? publicacion._id ?? Date.now().toString(),
           titulo: publicacion.titulo ?? 'Sin título',
-          autor: publicacion.autorNombre ?? publicacion.autor ?? 'Usuario',
+          autor: publicacion.autor ?? 'Usuario',
           autorId: publicacion.autorId ?? '',
           fecha: publicacion.fecha ? new Date(publicacion.fecha).toLocaleString() : 'Ahora mismo',
           mensaje: publicacion.cuerpo ?? publicacion.contenido ?? publicacion.mensaje ?? '',

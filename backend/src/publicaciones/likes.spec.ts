@@ -14,7 +14,7 @@ describe('Likes persistidos en MongoDB', () => {
     mongo = await MongoMemoryServer.create({ binary: { version: '8.2.6' } });
     conexion = await createConnection(mongo.getUri()).asPromise();
     modelo = conexion.model('PublicacionLikePrueba', PublicacionSchema);
-    servicio = new PublicacionesService(modelo as any, {} as any);
+    servicio = new PublicacionesService(modelo as any, { obtenerNombresUsuario: async () => new Map([['autor', 'ana.usuario'], ['ana', 'ana.usuario']]) } as any);
   }, 30000);
 
   afterAll(async () => {
@@ -26,7 +26,7 @@ describe('Likes persistidos en MongoDB', () => {
     await modelo.deleteMany({});
     const documento = await modelo.create({
       titulo: 'Publicación', cuerpo: 'Contenido de prueba',
-      autorId: 'autor', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com',
+      autorId: 'autor', autorEmail: 'ana@ejemplo.com',
     });
     id = documento.id;
   });
@@ -37,6 +37,16 @@ describe('Likes persistidos en MongoDB', () => {
     expect(await servicio.obtenerPublicacion(id, 'otro')).toMatchObject({ cantidadLikes: 1, meGusta: false });
     expect((await servicio.listarPublicaciones('ana'))[0].meGusta).toBe(true);
     expect((await modelo.findById(id)).likes).toEqual(['ana']);
+  });
+
+  it('devuelve el nombre de usuario del autor y no guarda autorNombre al crear', async () => {
+    const creada = await servicio.crearPublicacion(
+      { titulo: 'Nueva publicación', contenido: 'Contenido de prueba' },
+      { sub: 'ana', email: 'correo.distinto@ejemplo.com' },
+    );
+    expect(creada.autor).toBe('ana.usuario');
+    expect(creada).not.toHaveProperty('autorNombre');
+    expect(await modelo.findById(creada.id).lean()).not.toHaveProperty('autorNombre');
   });
 
   it('persiste la ruta de la imagen recibida con una publicación nueva', async () => {
@@ -87,7 +97,7 @@ describe('Likes persistidos en MongoDB', () => {
 
   it('ordena por fecha por defecto y por likes con desempate por fecha', async () => {
     await modelo.deleteMany({});
-    const base = { cuerpo: 'Contenido de prueba', autorId: 'autor', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com' };
+    const base = { cuerpo: 'Contenido de prueba', autorId: 'autor', autorEmail: 'ana@ejemplo.com' };
     await modelo.create([
       { ...base, titulo: 'Antigua popular', cantidadLikes: 5, creadoEn: new Date('2026-01-01') },
       { ...base, titulo: 'Reciente popular', cantidadLikes: 5, creadoEn: new Date('2026-02-01') },
@@ -106,7 +116,7 @@ describe('Likes persistidos en MongoDB', () => {
   it('desempata por ID cuando coinciden fecha y likes', async () => {
     const original = await modelo.findById(id);
     const otra = await modelo.create({
-      titulo: 'Misma fecha', cuerpo: 'Contenido', autorId: 'autor', autorNombre: 'Ana',
+      titulo: 'Misma fecha', cuerpo: 'Contenido', autorId: 'autor',
       autorEmail: 'ana@ejemplo.com', creadoEn: original.creadoEn,
     });
     for (const orden of ['fecha', 'likes'] as const) {
@@ -118,7 +128,7 @@ describe('Likes persistidos en MongoDB', () => {
     await modelo.deleteMany({});
     await modelo.create(Array.from({ length: 23 }, (_, indice) => ({
       titulo: `Publicación ${indice}`, cuerpo: 'Contenido de prueba',
-      autorId: 'autor', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com',
+      autorId: 'autor', autorEmail: 'ana@ejemplo.com',
       cantidadLikes: indice, creadoEn: new Date(2026, 0, indice + 1),
     })));
     expect(await servicio.contarPublicaciones()).toBe(23);
@@ -138,7 +148,7 @@ describe('Likes persistidos en MongoDB', () => {
     await modelo.deleteMany({});
     await modelo.create(Array.from({ length: 12 }, (_, indice) => ({
       titulo: `Publicación ${indice}`, cuerpo: 'Contenido',
-      autorId: indice % 2 === 0 ? 'propio' : 'ajeno', autorNombre: 'Ana', autorEmail: 'ana@ejemplo.com',
+      autorId: indice % 2 === 0 ? 'propio' : 'ajeno', autorEmail: 'ana@ejemplo.com',
       creadoEn: new Date(2026, 0, indice + 1), eliminada: indice === 10,
     })));
     expect(await servicio.contarPublicaciones('propio')).toBe(5);

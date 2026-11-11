@@ -14,7 +14,6 @@ let Publicacion = class Publicacion {
     cuerpo;
     imagenUrl;
     autorId;
-    autorNombre;
     autorEmail;
     cantidadLikes;
     likes;
@@ -42,10 +41,6 @@ __decorate([
     Prop({ required: true }),
     __metadata("design:type", String)
 ], Publicacion.prototype, "autorId", void 0);
-__decorate([
-    Prop({ required: true }),
-    __metadata("design:type", String)
-], Publicacion.prototype, "autorNombre", void 0);
 __decorate([
     Prop({ required: true, lowercase: true }),
     __metadata("design:type", String)

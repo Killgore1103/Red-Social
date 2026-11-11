@@ -29,7 +29,7 @@ describe('Baja lógica de publicaciones', () => {
       }) }) }) }) })),
     };
     obtenerPorId = vi.fn().mockResolvedValue({ perfil: 'usuario' });
-    servicio = new PublicacionesService(modelo, { obtenerPorId } as unknown as UsuariosService);
+    servicio = new PublicacionesService(modelo, { obtenerPorId, obtenerNombresUsuario: async () => new Map([['autor-1', 'ana.usuario']]) } as unknown as UsuariosService);
   });
 
   it('el autor da de baja una publicación antigua sin borrar su contenido ni comentarios', async () => {

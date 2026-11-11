@@ -22,10 +22,11 @@ let PublicacionesService = class PublicacionesService {
         this.publicacionModel = publicacionModel;
         this.usuariosService = usuariosService;
     }
-    serializarPublicacion(publicacion, usuarioId) {
+    async serializarPublicacion(publicacion, usuarioId, nombres) {
         const doc = publicacion;
         const cuerpo = doc.cuerpo ?? doc.contenido ?? doc.mensaje ?? '';
-        const autor = doc.autorNombre ?? doc.autor ?? 'Usuario';
+        const autores = nombres ?? await this.usuariosService.obtenerNombresUsuario([doc.autorId]);
+        const autor = autores.get(doc.autorId) ?? 'Usuario';
         return {
             id: doc._id ? doc._id.toString() : doc.id,
             titulo: doc.titulo,
@@ -36,7 +37,6 @@ let PublicacionesService = class PublicacionesService {
             imagenUrl: doc.imagenUrl ?? doc.imagen,
             autor: autor,
             autorId: doc.autorId,
-            autorNombre: autor,
             autorEmail: doc.autorEmail,
             fecha: doc.creadoEn,
             datetime: doc.creadoEn,
@@ -64,7 +64,8 @@ let PublicacionesService = class PublicacionesService {
             .limit(opciones.limit ?? 10)
             .lean()
             .exec();
-        return publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId));
+        const nombres = await this.usuariosService.obtenerNombresUsuario(publicaciones.map((publicacion) => publicacion.autorId));
+        return Promise.all(publicaciones.map((publicacion) => this.serializarPublicacion(publicacion, usuarioId, nombres)));
     }
     async crearPublicacion(dto, usuario, imagenSubida) {
         const cuerpo = (dto.cuerpo ?? dto.contenido ?? dto.mensaje ?? '').trim();
@@ -73,7 +74,6 @@ let PublicacionesService = class PublicacionesService {
             cuerpo,
             imagenUrl: imagenSubida ?? dto.imagenUrl?.trim() ?? dto.imagen?.trim() ?? null,
             autorId: usuario.sub,
-            autorNombre: usuario.email.split('@')[0],
             autorEmail: usuario.email,
             cantidadLikes: 0,
             comentarios: [],

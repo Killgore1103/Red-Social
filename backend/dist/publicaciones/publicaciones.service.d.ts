@@ -23,9 +23,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;
@@ -43,9 +42,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;
@@ -63,9 +61,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;
@@ -83,9 +80,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;
@@ -103,9 +99,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;
@@ -127,9 +122,8 @@ export declare class PublicacionesService {
         mensaje: any;
         imagen: any;
         imagenUrl: any;
-        autor: any;
+        autor: string;
         autorId: any;
-        autorNombre: any;
         autorEmail: any;
         fecha: any;
         datetime: any;

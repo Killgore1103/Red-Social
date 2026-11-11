@@ -49,4 +49,12 @@ export class UsuariosService {
 
     return this.serializarUsuario(usuario.toObject());
   }
+
+  async obtenerNombresUsuario(ids: string[]): Promise<Map<string, string>> {
+    const unicos = [...new Set(ids)];
+    if (!unicos.length) return new Map();
+    const usuarios = await this.usuarioModel.find({ _id: { $in: unicos } })
+      .select('nombreUsuario').lean().exec();
+    return new Map(usuarios.map((usuario) => [usuario._id.toString(), usuario.nombreUsuario]));
+  }
 }

@@ -28,4 +28,5 @@ export declare class UsuariosService {
         imagenPerfil: any;
         creadoEn: any;
     }>;
+    obtenerNombresUsuario(ids: string[]): Promise<Map<string, string>>;
 }

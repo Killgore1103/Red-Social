@@ -6,7 +6,6 @@ export declare class Publicacion {
     cuerpo: string;
     imagenUrl?: string | null;
     autorId: string;
-    autorNombre: string;
     autorEmail: string;
     cantidadLikes: number;
     likes: string[];
@@ -68,15 +67,6 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
         id: string;
     }>> | undefined;
     autorId?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
-        id: string;
-    }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
-        id: string;
-    }>> | undefined;
-    autorNombre?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
         _id: import("mongoose").Types.ObjectId;
