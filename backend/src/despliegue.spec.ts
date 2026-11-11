@@ -3,11 +3,6 @@ import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { AppModule } from './app.module.js';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { mkdtemp, mkdir, writeFile, unlink, rmdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
 
 describe('Aplicación completa con almacenamiento persistente para Vercel', () => {
   let mongo: MongoMemoryServer;
@@ -63,25 +58,4 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
     expect(listado.body.publicaciones[0].id).toBe(publicacion.body.id);
   }, 20000);
 
-  it('importa fotos antiguas sin cambiar sus rutas y permite repetir la importación', async () => {
-    const carpeta = await mkdtemp(join(tmpdir(), 'tp2-migracion-'));
-    const uploads = join(carpeta, 'uploads');
-    const archivo = join(uploads, 'migracion-prueba.png');
-    await mkdir(uploads);
-    await writeFile(archivo, png);
-    try {
-      const script = resolve('scripts/importar-imagenes.mjs');
-      for (let intento = 0; intento < 2; intento++) {
-        await promisify(execFile)(process.execPath, [script], {
-          cwd: carpeta, env: { ...process.env, MONGODB_URI: mongo.getUri() },
-        });
-      }
-      const imagen = await request(app.getHttpServer()).get('/uploads/migracion-prueba.png').expect(200);
-      expect(Buffer.from(imagen.body).equals(png)).toBe(true);
-    } finally {
-      await unlink(archivo);
-      await rmdir(uploads);
-      await rmdir(carpeta);
-    }
-  }, 20000);
 });
