@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Post, Req, Res, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Res, UseGuards, } from '@nestjs/common';
 import { SesionesService } from './sesiones.service.js';
 import { InicioSesionDto } from './dto/inicio-sesion.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
@@ -24,36 +24,41 @@ let AutenticacionController = class AutenticacionController {
         this.autenticacionService = autenticacionService;
         this.sesionesService = sesionesService;
     }
-    async registrar(dto, solicitud, respuesta) {
+    async registrar(dto, respuesta) {
         const resultado = await this.autenticacionService.registrar(dto);
-        await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+        await this.sesionesService.crear(respuesta, resultado.usuario);
         return resultado;
     }
-    async iniciarSesion(dto, solicitud, respuesta) {
+    async iniciarSesion(dto, respuesta) {
         const resultado = await this.autenticacionService.iniciarSesion(dto);
-        await this.sesionesService.crear(solicitud, respuesta, resultado.usuario);
+        await this.sesionesService.crear(respuesta, resultado.usuario);
         return resultado;
     }
     async obtenerMiPerfil(solicitante) {
         return this.autenticacionService.obtenerPerfil(solicitante.sub);
     }
+    autorizar(usuario) {
+        return this.autenticacionService.obtenerPerfil(usuario.sub);
+    }
+    async refrescar(usuario, respuesta) {
+        await this.sesionesService.refrescar(respuesta, usuario);
+        return { mensaje: 'Sesión extendida por 15 minutos.' };
+    }
 };
 __decorate([
     Post('registro'),
     __param(0, Body()),
-    __param(1, Req()),
-    __param(2, Res({ passthrough: true })),
+    __param(1, Res({ passthrough: true })),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [RegistroDto, Object, Object]),
+    __metadata("design:paramtypes", [RegistroDto, Object]),
     __metadata("design:returntype", Promise)
 ], AutenticacionController.prototype, "registrar", null);
 __decorate([
     Post('iniciar-sesion'),
     __param(0, Body()),
-    __param(1, Req()),
-    __param(2, Res({ passthrough: true })),
+    __param(1, Res({ passthrough: true })),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [InicioSesionDto, Object, Object]),
+    __metadata("design:paramtypes", [InicioSesionDto, Object]),
     __metadata("design:returntype", Promise)
 ], AutenticacionController.prototype, "iniciarSesion", null);
 __decorate([
@@ -64,6 +69,25 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AutenticacionController.prototype, "obtenerMiPerfil", null);
+__decorate([
+    Post('autorizar'),
+    HttpCode(200),
+    UseGuards(GuardiaSesion),
+    __param(0, Solicitante()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AutenticacionController.prototype, "autorizar", null);
+__decorate([
+    Post('refrescar'),
+    HttpCode(200),
+    UseGuards(GuardiaSesion),
+    __param(0, Solicitante()),
+    __param(1, Res({ passthrough: true })),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], AutenticacionController.prototype, "refrescar", null);
 AutenticacionController = __decorate([
     Controller('autenticacion'),
     __metadata("design:paramtypes", [AutenticacionService,

@@ -1,7 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { MongooseModule, getModelToken } from '@nestjs/mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import { Sesion, SesionSchema } from './sesion.schema.js';
+import { JwtModule, JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -10,32 +8,27 @@ import { AutenticacionService } from './autenticacion.service.js';
 import { GuardiaSesion } from './guardia-sesion.js';
 import { SesionesService } from './sesiones.service.js';
 
-describe('Autenticación con sesión de servidor', () => {
+describe('Autenticaci?n JWT del sprint 3', () => {
   let app: INestApplication;
-  let mongo: MongoMemoryServer;
-
-  beforeAll(async () => { mongo = await MongoMemoryServer.create({ binary: { version: '8.2.6' } }); }, 30000);
-  afterAll(async () => { await mongo?.stop(); });
-  const usuario = { id: 'usuario-1', email: 'usuario@ejemplo.com' };
+  let jwt: JwtService;
+  const usuario = { id: 'usuario-1', email: 'usuario@ejemplo.com', perfil: 'administrador' };
+  const identidad = { sub: usuario.id, email: usuario.email, perfil: usuario.perfil };
 
   beforeEach(async () => {
     const modulo = await Test.createTestingModule({
-      imports: [MongooseModule.forRoot(mongo.getUri()), MongooseModule.forFeature([{ name: Sesion.name, schema: SesionSchema }])],
+      imports: [JwtModule.register({ secret: 'secreto-solo-para-pruebas', signOptions: { expiresIn: '15m', algorithm: 'HS256' }, verifyOptions: { algorithms: ['HS256'] } })],
       controllers: [AutenticacionController],
-      providers: [
-        SesionesService,
-        GuardiaSesion,
-        {
-          provide: AutenticacionService,
-          useValue: {
-            registrar: async () => ({ mensaje: 'Registro correcto.', usuario }),
-            iniciarSesion: async () => ({ mensaje: 'Login correcto.', usuario }),
-            obtenerPerfil: async (id: string) => ({ ...usuario, id }),
-          },
+      providers: [SesionesService, GuardiaSesion, {
+        provide: AutenticacionService,
+        useValue: {
+          registrar: async () => ({ mensaje: 'Registro correcto.', usuario }),
+          iniciarSesion: async () => ({ mensaje: 'Login correcto.', usuario }),
+          obtenerPerfil: async () => usuario,
         },
-      ],
+      }],
     }).compile();
     app = modulo.createNestApplication();
+    jwt = modulo.get(JwtService);
     await app.init();
   });
 
@@ -44,44 +37,54 @@ describe('Autenticación con sesión de servidor', () => {
     await app.close();
   });
 
-  it.each(['registro', 'iniciar-sesion'])('%s permite acceder con cookie sin devolver credenciales en el cuerpo', async (ruta) => {
+  function cookie(token: string) { return `sesionRedSocial=${token}`; }
+
+  it.each(['registro', 'iniciar-sesion'])('%s env?a un JWT de 15 minutos con identidad y rol en cookie HttpOnly', async (ruta) => {
     const agente = request.agent(app.getHttpServer());
     const respuesta = await agente.post(`/autenticacion/${ruta}`).send({}).expect(201);
     expect(Object.keys(respuesta.body).sort()).toEqual(['mensaje', 'usuario']);
-    expect(respuesta.headers['set-cookie'][0]).toContain('HttpOnly');
-    expect(respuesta.headers['set-cookie'][0]).toContain('SameSite=Lax');
+    const encabezado = respuesta.headers['set-cookie'][0];
+    expect(encabezado).toContain('HttpOnly');
+    expect(encabezado).toContain('SameSite=Lax');
+    expect(encabezado).toContain('Max-Age=900');
+    const token = encabezado.split(';')[0].split('=')[1];
+    const payload = jwt.verify(token);
+    expect(payload).toMatchObject(identidad);
+    expect(payload.exp - payload.iat).toBe(900);
+    expect(payload).not.toHaveProperty('contrasena');
+    await agente.post('/autenticacion/autorizar').expect(200).expect(usuario);
     await agente.get('/autenticacion/mi-perfil').expect(200).expect(usuario);
   });
 
-  it('rechaza peticiones sin sesión o con una cookie inventada', async () => {
-    await request(app.getHttpServer()).get('/autenticacion/mi-perfil').expect(401);
-    await request(app.getHttpServer()).get('/autenticacion/mi-perfil')
-      .set('Cookie', 'sesionRedSocial=inventada').expect(401);
+  it.each(['autorizar', 'refrescar'])('%s rechaza cookies ausentes, inventadas, vencidas y de otra firma', async (ruta) => {
+    await request(app.getHttpServer()).post(`/autenticacion/${ruta}`).expect(401);
+    const tokens = [
+      'inventado',
+      jwt.sign(identidad, { expiresIn: -1 }),
+      new JwtService({ secret: 'otro-secreto' }).sign(identidad),
+    ];
+    for (const token of tokens) {
+      await request(app.getHttpServer()).post(`/autenticacion/${ruta}`).set('Cookie', cookie(token)).expect(401);
+    }
   });
 
-  it('invalida la sesión anterior al volver a ingresar', async () => {
-    const agente = request.agent(app.getHttpServer());
-    const primera = await agente.post('/autenticacion/iniciar-sesion').send({}).expect(201);
-    const anterior = primera.headers['set-cookie'][0].split(';')[0];
-    await agente.post('/autenticacion/iniciar-sesion').send({}).expect(201);
-    await request(app.getHttpServer()).get('/autenticacion/mi-perfil')
-      .set('Cookie', anterior).expect(401);
-    await agente.get('/autenticacion/mi-perfil').expect(200);
+  it('refresca un JWT vigente con la misma identidad y 15 minutos nuevos', async () => {
+    const token = jwt.sign(identidad);
+    const original = jwt.verify(token);
+    vi.spyOn(Date, 'now').mockReturnValue((original.iat + 600) * 1000);
+    const respuesta = await request(app.getHttpServer()).post('/autenticacion/refrescar')
+      .set('Cookie', cookie(token)).expect(200);
+    const nuevo = respuesta.headers['set-cookie'][0].split(';')[0].split('=')[1];
+    const payload = jwt.verify(nuevo);
+    expect(payload).toMatchObject(identidad);
+    expect(payload.exp - payload.iat).toBe(900);
+    expect(payload.exp - original.exp).toBe(600);
+    await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookie(nuevo)).expect(200);
   });
 
-  it('rechaza una sesión vencida aunque el cliente siga enviando la cookie', async () => {
-    const respuesta = await request(app.getHttpServer())
-      .post('/autenticacion/iniciar-sesion').send({}).expect(201);
-    const cookie = respuesta.headers['set-cookie'][0].split(';')[0];
-    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60 * 60 * 1000 + 1);
-    await request(app.getHttpServer()).get('/autenticacion/mi-perfil')
-      .set('Cookie', cookie).expect(401);
+  it('otra instancia puede validar el token con la misma clave sin consultar sesiones en MongoDB', async () => {
+    const servicio = new SesionesService(jwt);
+    expect(await servicio.obtenerUsuario({ headers: { cookie: cookie(jwt.sign(identidad)) } } as Request))
+      .toEqual(identidad);
   });
-  it('conserva la sesión al crear otra instancia del servicio', async () => {
-    const respuesta = await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion').send({}).expect(201);
-    const cookie = respuesta.headers['set-cookie'][0].split(';')[0];
-    const nuevoServicio = new SesionesService(app.get(getModelToken(Sesion.name)));
-    expect(await nuevoServicio.obtenerUsuario({ headers: { cookie } } as Request)).toEqual({ sub: usuario.id, email: usuario.email });
-  });
-
 });

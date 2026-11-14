@@ -22,6 +22,7 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('VERCEL', '1');
     vi.stubEnv('FRONTEND_URL', 'https://frontend.example.com');
+    vi.stubEnv('JWT_SECRET', 'secreto-solo-para-pruebas-de-despliegue');
     await iniciar();
   }, 30000);
 
@@ -31,7 +32,7 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
     vi.unstubAllEnvs();
   });
 
-  it('mantiene sesión, foto y publicación al reiniciar el backend, sin JWT', async () => {
+  it('mantiene el JWT válido, foto y publicación al reiniciar el backend', async () => {
     const registro = await request(app.getHttpServer()).post('/autenticacion/registro').send({
       nombre: 'Ana', apellido: 'Pérez', email: 'ana@ejemplo.com', nombreUsuario: 'ana',
       fechaNacimiento: '2004-03-11', biografia: 'Me gusta programar', contrasena: 'Clave1234',

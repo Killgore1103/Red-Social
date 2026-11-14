@@ -1,15 +1,12 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { createHash, randomBytes } from 'node:crypto';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Sesion, type SesionDocument } from './sesion.schema.js';
+import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import type { SolicitanteAutenticado } from './solicitante.interface.js';
 
 @Injectable()
 export class SesionesService {
-  constructor(@InjectModel(Sesion.name) private readonly sesiones: Model<SesionDocument>) {}
-  private readonly duracionMinutos = 10;
+  constructor(private readonly jwt: JwtService) {}
+  private readonly duracionMinutos = 15;
   private readonly duracion = this.duracionMinutos * 60 * 1000;
   private readonly nombreCookie = 'sesionRedSocial';
 
@@ -20,19 +17,13 @@ export class SesionesService {
       ?.slice(this.nombreCookie.length + 1);
   }
 
-  private resumir(id: string): string {
-    return createHash('sha256').update(id).digest('hex');
+  async crear(respuesta: Response, usuario: { id: string; email: string; perfil: string }): Promise<void> {
+    await this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
   }
 
-  async crear(solicitud: Request, respuesta: Response, usuario: { id: string; email: string }): Promise<void> {
-    const anterior = this.leerCookie(solicitud);
-    const id = randomBytes(32).toString('hex');
-    await this.sesiones.create({
-      identificador: this.resumir(id), usuarioId: usuario.id, email: usuario.email,
-      venceEn: new Date(Date.now() + this.duracion),
-    });
-    if (anterior) await this.sesiones.deleteOne({ identificador: this.resumir(anterior) }).exec();
-    respuesta.cookie(this.nombreCookie, id, {
+  async refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<void> {
+    const token = await this.jwt.signAsync({ sub: usuario.sub, email: usuario.email, perfil: usuario.perfil });
+    respuesta.cookie(this.nombreCookie, token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
@@ -42,12 +33,16 @@ export class SesionesService {
   }
 
   async obtenerUsuario(solicitud: Request): Promise<SolicitanteAutenticado> {
-    const id = this.leerCookie(solicitud);
-    if (!id || !/^[a-f0-9]{64}$/.test(id)) throw new UnauthorizedException('Debés iniciar sesión.');
-    const sesion = await this.sesiones.findOne({
-      identificador: this.resumir(id), venceEn: { $gt: new Date(Date.now()) },
-    }).lean().exec();
-    if (!sesion) throw new UnauthorizedException('Debés iniciar sesión.');
-    return { sub: sesion.usuarioId, email: sesion.email };
+    const token = this.leerCookie(solicitud);
+    if (!token) throw new UnauthorizedException('Debés iniciar sesión.');
+    try {
+      const usuario = await this.jwt.verifyAsync<SolicitanteAutenticado>(token);
+      if (!usuario.sub || !usuario.email || !['usuario', 'administrador'].includes(usuario.perfil ?? '')) {
+        throw new Error('Datos del token inválidos.');
+      }
+      return { sub: usuario.sub, email: usuario.email, perfil: usuario.perfil };
+    } catch {
+      throw new UnauthorizedException('La sesión es inválida o venció. Iniciá sesión nuevamente.');
+    }
   }
 }
