@@ -1,0 +1,154 @@
+.feed-shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: #cbd5e1;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.orden-publicaciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  color: #cbd5e1;
+
+  select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 12px;
+    padding: 0.7rem;
+  }
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14rem;
+  color: #8b5cf6;
+}
+
+h1 {
+  margin: 0.35rem 0 0;
+  color: #f8fafc;
+  font-size: 2rem;
+}
+
+.feed-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.primary-button {
+  border: none;
+  border-radius: 12px;
+  padding: 0.72rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #8b5cf6 0%, #2563eb 100%);
+  color: #fff;
+}
+
+.composer-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 22px;
+  padding: 1.25rem;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.24);
+}
+
+.composer-card {
+  margin-bottom: 1.5rem;
+}
+
+.composer-card h2 {
+  margin: 0 0 1rem;
+  color: #f8fafc;
+  font-size: 1.3rem;
+}
+
+.composer-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.composer-card span {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.composer-card input,
+.composer-card textarea {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  color: #f8fafc;
+  resize: vertical;
+}
+
+.composer-card input::placeholder,
+.composer-card textarea::placeholder {
+  color: #94a3b8;
+}
+
+.field-error {
+  margin: -0.2rem 0 0.8rem;
+  color: #fca5a5;
+  font-size: 0.8rem;
+}
+
+.submit-button {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .feed-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .feed-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.composer-card fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}

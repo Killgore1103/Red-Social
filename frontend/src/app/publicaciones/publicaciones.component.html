@@ -1,0 +1,84 @@
+﻿<section class="feed-shell">
+  <div class="feed-header">
+    <div>
+      <span class="eyebrow">Inicio</span>
+      <h1>Publicaciones</h1>
+    </div>
+    <div class="feed-stats">
+      <span>{{ total }} publicaciones</span>
+    </div>
+  </div>
+
+  <label class="orden-publicaciones">
+    <span>Ordenar por</span>
+    <select [value]="orden" (change)="cambiarOrden($event)" [disabled]="cargando">
+      <option value="fecha">Más recientes</option>
+      <option value="likes">Más me gusta</option>
+    </select>
+  </label>
+
+  <div *ngIf="cargando" class="state-card loading-state" role="status" aria-live="polite">
+    <p>Cargando publicaciones...</p>
+  </div>
+
+  <div *ngIf="!cargando && errorCarga" class="state-card error-state">
+    <p>No pudimos cargar las publicaciones.</p>
+    <button type="button" class="primary-button" (click)="recargarPublicaciones()">Reintentar</button>
+  </div>
+
+  <ng-container *ngIf="!cargando && !errorCarga">
+    <p *ngIf="mensajeEliminacion" role="alert">{{ mensajeEliminacion }}</p>
+    <form class="composer-card" [formGroup]="formularioPublicacion" (ngSubmit)="crearPublicacion()" novalidate>
+      <fieldset [disabled]="guardandoPublicacion">
+      <h2>Crear una publicación</h2>
+
+      <label>
+        <span>Título</span>
+        <input type="text" formControlName="titulo" placeholder="¿Qué querés compartir?" />
+      </label>
+
+      <div class="field-error" *ngIf="formularioPublicacion.controls.titulo.touched && formularioPublicacion.controls.titulo.invalid">
+        <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['required']">El título es obligatorio.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['minlength']">El título debe tener al menos 3 caracteres.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.titulo.errors?.['maxlength']">El título no puede superar los 80 caracteres.</ng-container>
+      </div>
+
+      <label>
+        <span>Mensaje</span>
+        <textarea rows="4" formControlName="mensaje" placeholder="Escribí tu publicación..."></textarea>
+      </label>
+
+      <div class="field-error" *ngIf="formularioPublicacion.controls.mensaje.touched && formularioPublicacion.controls.mensaje.invalid">
+        <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['required']">El mensaje es obligatorio.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['minlength']">El mensaje debe tener al menos 10 caracteres.</ng-container>
+        <ng-container *ngIf="formularioPublicacion.controls.mensaje.errors?.['maxlength']">El mensaje no puede superar los 500 caracteres.</ng-container>
+      </div>
+
+      <label>
+        <span>Imagen (opcional)</span>
+        <input #archivoImagen type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="seleccionarImagen($event)" />
+        <small>PNG, JPEG, GIF o WebP. Máximo 3 MB.</small>
+      </label>
+
+      <p *ngIf="errorImagen" class="field-error" role="alert">{{ errorImagen }}</p>
+      <p *ngIf="mensajePublicacion" class="field-error" role="alert">{{ mensajePublicacion }}</p>
+      <button class="primary-button submit-button" type="submit" [disabled]="guardandoPublicacion || !!errorImagen">{{ guardandoPublicacion ? 'Publicando...' : 'Publicar' }}</button>
+      </fieldset>
+    </form>
+
+    <app-publicacion
+      *ngFor="let publicacion of publicaciones"
+      [publicacion]="publicacion"
+      [usuarioId]="usuarioId"
+      [esAdministrador]="esAdministrador"
+      (alternarMeGusta)="alternarLike($event)"
+      (eliminar)="eliminarPublicacion($event)"
+    />
+    <p *ngIf="!publicaciones.length">Todavía no hay publicaciones.</p>
+    <nav class="paginacion" aria-label="Páginas de publicaciones">
+      <button type="button" class="primary-button" [disabled]="pagina === 1 || cargando" (click)="cambiarPagina(pagina - 1)">Anterior</button>
+      <span aria-live="polite">Página {{ pagina }} de {{ totalPaginas }}</span>
+      <button type="button" class="primary-button" [disabled]="pagina >= totalPaginas || cargando" (click)="cambiarPagina(pagina + 1)">Siguiente</button>
+    </nav>
+  </ng-container>
+</section>

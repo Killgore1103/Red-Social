@@ -1,0 +1,32 @@
+import { Model } from 'mongoose';
+import { UsuarioDocument } from '../autenticacion/usuario.schema.js';
+export declare class UsuariosService {
+    private readonly usuarioModel;
+    constructor(usuarioModel: Model<UsuarioDocument>);
+    private serializarUsuario;
+    actualizarImagenPerfil(idUsuario: string, imagenPerfil: string): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
+    obtenerPorId(idUsuario: string): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
+    obtenerNombresUsuario(ids: string[]): Promise<Map<string, string>>;
+}

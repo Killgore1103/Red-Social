@@ -34,12 +34,27 @@ Las cookies antiguas con identificadores de sesión no son JWT y dejarán de fun
 
 `npm.cmd run build` y `npm.cmd test -- --reporter=dot`: compilación correcta y 80 pruebas aprobadas. Se comprobó la persistencia de acceso con JWT al reiniciar el backend junto con las fotos y publicaciones. No se publicó este cambio en Vercel.
 
+## Paso 2: pantalla inicial de carga (14/11/2026)
+
+Se recuperaron los fuentes y las configuraciones faltantes desde `origin/sprint-1-y-2` (commit `e92138ce`, que incluye el paso JWT). La rama actual `sprint-3` partía de `main` y solo conservaba archivos generados y dependencias. Se agregaron los archivos ausentes sin sobrescribir archivos existentes, cambiar de rama ni reescribir commits.
+
+La ruta raíz ahora redirige a `/cargando`. `CargandoComponent` muestra un spinner y envía `POST /autenticacion/autorizar`; el interceptor HTTP existente permite enviar la cookie HttpOnly.
+
+- Respuesta correcta: navega a `/publicaciones`.
+- Respuesta 401: navega a `/iniciar-sesion`.
+- Fallo de conexión o del servidor: muestra un mensaje y Reintentar, sin confundirlo con credenciales inválidas.
+
+Se usa `replaceUrl` para que Atrás no vuelva a la pantalla de comprobación. No hay esperas artificiales: el spinner permanece mientras la petición está pendiente. Las rutas existentes de login, registro, perfil y publicaciones se conservan. La comprobación inicial se ejecuta al entrar por `/` o `/cargando`; no se agregaron guards de navegación para todas las rutas.
+
+Archivos nuevos en `frontend/src/app/cargando/`: componente, plantilla, estilos y pruebas. Se modificó `frontend/src/app/app.routes.ts`. El frontend compila y pasan sus 12 pruebas.
+
+También se reinstalaron las dependencias faltantes del backend desde su lockfile: el backend compila y pasan sus 80 pruebas. Las pruebas se ejecutaron en secuencia después de completar la descarga del MongoDB temporal. No se publicó el cambio ni se modificaron datos de la base real.
+
 ## Próximos pasos
 
-1. Pantalla inicial con spinner que consulte autorizar; envío al listado o al login según el resultado.
-2. Manejo común de 401 y contador: aviso a los 10 minutos, modal para extender cuando quedan 5 minutos y llamada a refrescar si se acepta.
-3. Endpoints para agregar, listar por páginas y editar comentarios propios, con fecha y marca modificado.
-4. Pantalla de una publicación, comentarios con Cargar más y edición del propio comentario.
+1. Manejo común de 401 y contador: aviso a los 10 minutos, modal para extender cuando quedan 5 minutos y llamada a refrescar si se acepta.
+2. Endpoints para agregar, listar por páginas y editar comentarios propios, con fecha y marca modificado.
+3. Pantalla de una publicación, comentarios con Cargar más y edición del propio comentario.
 
 No se implementan requisitos del sprint 4 ni posteriores.
 

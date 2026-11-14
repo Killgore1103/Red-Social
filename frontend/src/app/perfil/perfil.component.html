@@ -1,0 +1,77 @@
+<section class="profile-shell" *ngIf="!cargando; else cargandoPerfil">
+  <div class="profile-card">
+    <div class="profile-cover" aria-hidden="true"></div>
+
+    <div class="profile-header">
+      <img [src]="usuario.imagenPerfil || '/fantasma.ico'" [alt]="usuario.nombre" class="avatar" />
+
+      <div class="profile-identity">
+        <span class="eyebrow">Perfil</span>
+        <h1>{{ usuario.nombre }}</h1>
+        <p class="username">{{ usuario.nombreUsuario }}</p>
+      </div>
+
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel">
+        <h2>Sobre mí</h2>
+        <p>{{ usuario.biografia }}</p>
+      </div>
+
+      <div class="panel">
+        <h2>Datos</h2>
+        <ul>
+          <li><strong>Correo:</strong> {{ usuario.correo }}</li>
+          <li><strong>Fecha de nacimiento:</strong> {{ usuario.fechaNacimiento }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="posts-block">
+      <div class="posts-title-row">
+        <h2>Últimas publicaciones</h2>
+      </div>
+
+      <div class="mini-posts" *ngIf="ultimasPublicaciones.length; else sinPublicaciones">
+        <article class="mini-post" *ngFor="let publicacion of ultimasPublicaciones">
+          <div>
+            <span class="mini-title">{{ publicacion.titulo }}</span>
+            <small>{{ publicacion.fecha }}</small>
+          </div>
+
+          <p>{{ publicacion.mensaje }}</p>
+
+          <div class="mini-metrics">
+            <span>{{ publicacion.likes }} likes</span>
+          </div>
+
+          <div class="comentarios-block" *ngIf="publicacion.comentarios.length">
+            <strong>Comentarios</strong>
+            <ul>
+              <li *ngFor="let comentario of publicacion.comentarios">
+                <span>{{ comentario.autor }}:</span> {{ comentario.texto }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="comentarios-block" *ngIf="!publicacion.comentarios.length">
+            <small>Sin comentarios</small>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #sinPublicaciones>
+        <p>No hay publicaciones recientes.</p>
+      </ng-template>
+    </div>
+  </div>
+</section>
+
+<ng-template #cargandoPerfil>
+  <section class="profile-shell">
+    <div class="profile-card">
+      <p>Cargando perfil...</p>
+    </div>
+  </section>
+</ng-template>

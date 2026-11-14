@@ -1,0 +1,11 @@
+<section class="estado-sesion">
+  <div *ngIf="!error" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <h1>Comprobando tu sesión...</h1>
+  </div>
+  <div *ngIf="error" role="alert">
+    <h1>No pudimos comprobar tu sesión</h1>
+    <p>Revisá la conexión e intentá nuevamente.</p>
+    <button type="button" (click)="verificarSesion()">Reintentar</button>
+  </div>
+</section>

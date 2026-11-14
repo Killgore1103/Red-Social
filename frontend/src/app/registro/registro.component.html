@@ -1,0 +1,97 @@
+<section class="auth-shell">
+  <div class="auth-card wide-card">
+    <div class="auth-header">
+      <span class="eyebrow">Unite a la comunidad</span>
+      <h1>Crear cuenta</h1>
+    </div>
+
+    <form [formGroup]="formularioRegistro" (ngSubmit)="onSubmit()" novalidate>
+      <fieldset [disabled]="guardando">
+      <div class="two-columns">
+        <label>
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" placeholder="Nombre" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('nombre')">{{ errorCampo('nombre') }}</small>
+        </label>
+
+        <label>
+          <span>Apellido</span>
+          <input type="text" formControlName="apellido" placeholder="Apellido" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('apellido')">{{ errorCampo('apellido') }}</small>
+        </label>
+      </div>
+
+      <div class="two-columns">
+        <label>
+          <span>Correo</span>
+          <input type="email" formControlName="correo" placeholder="tu@email.com" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('correo')">{{ errorCampo('correo') }}</small>
+        </label>
+
+        <label>
+          <span>Usuario</span>
+          <input type="text" formControlName="nombreUsuario" placeholder="usuario123" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('nombreUsuario')">{{ errorCampo('nombreUsuario') }}</small>
+        </label>
+      </div>
+
+      <div class="two-columns">
+        <label>
+          <span>Fecha de nacimiento</span>
+          <input type="date" formControlName="fechaNacimiento" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('fechaNacimiento')">{{ errorCampo('fechaNacimiento') }}</small>
+        </label>
+
+        <label>
+          <span>Foto de perfil</span>
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="onImagenSeleccionada($event)" />
+        </label>
+      </div>
+
+      <label>
+        <span>Descripción breve</span>
+        <textarea rows="3" formControlName="biografia" placeholder="Contanos un poco sobre vos..."></textarea>
+          <small class="field-error" role="alert" *ngIf="errorCampo('biografia')">{{ errorCampo('biografia') }}</small>
+      </label>
+
+      <div class="two-columns">
+        <label>
+          <span>Contraseña</span>
+          <input type="password" formControlName="contrasena" placeholder="********" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('contrasena')">{{ errorCampo('contrasena') }}</small>
+        </label>
+
+        <label>
+          <span>Repetir contraseña</span>
+          <input type="password" formControlName="repetirContrasena" placeholder="********" />
+          <small class="field-error" role="alert" *ngIf="errorCampo('repetirContrasena')">{{ errorCampo('repetirContrasena') }}</small>
+        </label>
+      </div>
+
+      <div class="field-error" *ngIf="formularioRegistro.touched && formularioRegistro.errors?.['contrasenasNoCoinciden']">
+        Las contraseñas no coinciden.
+      </div>
+
+      <fieldset class="selector-perfil">
+        <legend>Tipo de cuenta</legend>
+        <label><input type="radio" formControlName="perfil" value="usuario" /> Usuario</label>
+        <label><input type="radio" formControlName="perfil" value="administrador" /> Administrador</label>
+        <small class="field-error" role="alert" *ngIf="errorCampo('perfil')">{{ errorCampo('perfil') }}</small>
+      </fieldset>
+
+      <p class="field-error" role="alert" *ngIf="errorImagen">{{ errorImagen }}</p>
+      <button type="submit" class="primary-button" [disabled]="guardando || !!errorImagen">{{ guardando ? 'Guardando...' : cuentaCreada ? 'Reintentar foto' : 'Registrarme' }}</button>
+      <a *ngIf="cuentaCreada" routerLink="/mi-perfil">Ir a mi perfil</a>
+      </fieldset>
+    </form>
+
+    <p class="status-message" role="status" *ngIf="mensajeEstado">
+      {{ mensajeEstado }}
+    </p>
+
+    <div class="auth-footer">
+      <span>¿Ya tenés una cuenta?</span>
+      <a routerLink="/iniciar-sesion">Iniciá sesión</a>
+    </div>
+  </div>
+</section>

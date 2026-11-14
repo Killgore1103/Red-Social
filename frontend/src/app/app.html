@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="brand-wrap">
+    <img src="/fantasma.ico" alt="Fantasmigos" class="brand-mark" />
+    <span class="brand-name">Fantasmigos</span>
+  </div>
+
+  <nav class="main-nav" aria-label="Navegaci�n principal">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      {{ item.label }}
+    </a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <router-outlet />
+</main>
