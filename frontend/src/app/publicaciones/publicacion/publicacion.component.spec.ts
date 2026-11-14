@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PublicacionComponent } from './publicacion.component';
+import { provideRouter } from '@angular/router';
 
 describe('Permisos del botón Eliminar', () => {
   it.each([
@@ -7,7 +8,7 @@ describe('Permisos del botón Eliminar', () => {
     { usuarioId: 'otro', administrador: false, visible: false },
     { usuarioId: 'admin', administrador: true, visible: true },
   ])('muestra el botón según autor o administrador: %j', ({ usuarioId, administrador, visible }) => {
-    TestBed.configureTestingModule({ imports: [PublicacionComponent] });
+    TestBed.configureTestingModule({ imports: [PublicacionComponent], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(PublicacionComponent);
     fixture.componentRef.setInput('publicacion', {
       id: 'post-1', titulo: 'Publicación', autor: 'Ana', autorId: 'autor',

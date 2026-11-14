@@ -9,6 +9,7 @@ export declare class AutenticacionController {
     private readonly sesionesService;
     constructor(autenticacionService: AutenticacionService, sesionesService: SesionesService);
     registrar(dto: RegistroDto, respuesta: Response): Promise<{
+        venceEn: number;
         mensaje: string;
         usuario: {
             id: any;
@@ -24,6 +25,7 @@ export declare class AutenticacionController {
         };
     }>;
     iniciarSesion(dto: InicioSesionDto, respuesta: Response): Promise<{
+        venceEn: number;
         mensaje: string;
         usuario: {
             id: any;
@@ -39,6 +41,7 @@ export declare class AutenticacionController {
         };
     }>;
     obtenerMiPerfil(solicitante: SolicitanteAutenticado): Promise<{
+        venceEn: number;
         id: any;
         nombre: any;
         apellido: any;
@@ -51,6 +54,7 @@ export declare class AutenticacionController {
         creadoEn: any;
     }>;
     autorizar(usuario: SolicitanteAutenticado): Promise<{
+        venceEn: number;
         id: any;
         nombre: any;
         apellido: any;
@@ -64,5 +68,6 @@ export declare class AutenticacionController {
     }>;
     refrescar(usuario: SolicitanteAutenticado, respuesta: Response): Promise<{
         mensaje: string;
+        venceEn: number;
     }>;
 }

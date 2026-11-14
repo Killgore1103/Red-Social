@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 
 export type PublicacionDocument = HydratedDocument<Publicacion>;
 
@@ -33,13 +33,15 @@ export class Publicacion {
     type: [
       {
         autor: { type: String, required: true },
+        autorId: { type: String },
         texto: { type: String, required: true },
         creadoEn: { type: Date, default: () => new Date() },
+        modificado: { type: Boolean, default: false },
       },
     ],
     default: [],
   })
-  comentarios!: Array<{ autor: string; texto: string; creadoEn: Date }>;
+  comentarios!: Array<{ _id?: Types.ObjectId; autorId?: string; autor: string; texto: string; creadoEn: Date; modificado?: boolean }>;
 
   @Prop({ required: true, default: () => new Date() })
   creadoEn!: Date;

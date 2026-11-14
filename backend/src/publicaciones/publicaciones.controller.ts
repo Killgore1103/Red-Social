@@ -38,8 +38,9 @@ export class PublicacionesController {
   }
 
   @Get(':id')
-  obtenerUna(@Param('id') id: string, @Solicitante() usuario: SolicitanteAutenticado) {
-    return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+  async obtenerUna(@Param('id') id: string, @Solicitante() usuario: SolicitanteAutenticado) {
+    const { comentarios, ...publicacion } = await this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+    return publicacion;
   }
 
   @Post(':id/likes')

@@ -2,7 +2,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 import { PublicacionComponent } from './publicacion/publicacion.component';
 import type { Publicacion } from './publicacion.interface';
@@ -19,7 +18,6 @@ import { validarTexto } from '../validadores/texto';
 export class PublicacionesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly cacheKey = 'redSocialPublicacionesCache';
 
@@ -57,7 +55,6 @@ export class PublicacionesComponent implements OnInit {
         this.cargarPublicaciones();
       },
       error: (error: HttpErrorResponse) => {
-        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cargando = false;
         this.errorCarga = true;
       }
@@ -95,7 +92,6 @@ export class PublicacionesComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
-        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cargando = false;
         this.errorCarga = true;
         this.cdr.markForCheck();
@@ -146,7 +142,6 @@ export class PublicacionesComponent implements OnInit {
         publicacion.guardandoLike = false;
         this.cdr.markForCheck();
         publicacion.errorLike = 'No se pudo actualizar el me gusta. Intentá nuevamente.';
-        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         if (error.status === 409) this.cargarPublicaciones();
       }
     });
@@ -159,7 +154,6 @@ export class PublicacionesComponent implements OnInit {
         this.cargarPublicaciones();
       },
       error: (error: HttpErrorResponse) => {
-        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.mensajeEliminacion = 'No se pudo eliminar la publicación. Intentá nuevamente.';
       }
     });
@@ -214,7 +208,6 @@ export class PublicacionesComponent implements OnInit {
           : error.status === 400 && mensaje
             ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
             : 'No se pudo publicar. Conservamos el texto y la imagen para que puedas reintentar.';
-        if (error.status === 401) this.router.navigateByUrl('/iniciar-sesion');
         this.cdr.markForCheck();
       }
     });

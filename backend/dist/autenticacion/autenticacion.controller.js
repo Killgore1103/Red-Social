@@ -26,23 +26,25 @@ let AutenticacionController = class AutenticacionController {
     }
     async registrar(dto, respuesta) {
         const resultado = await this.autenticacionService.registrar(dto);
-        await this.sesionesService.crear(respuesta, resultado.usuario);
-        return resultado;
+        const venceEn = await this.sesionesService.crear(respuesta, resultado.usuario);
+        return { ...resultado, venceEn };
     }
     async iniciarSesion(dto, respuesta) {
         const resultado = await this.autenticacionService.iniciarSesion(dto);
-        await this.sesionesService.crear(respuesta, resultado.usuario);
-        return resultado;
+        const venceEn = await this.sesionesService.crear(respuesta, resultado.usuario);
+        return { ...resultado, venceEn };
     }
     async obtenerMiPerfil(solicitante) {
-        return this.autenticacionService.obtenerPerfil(solicitante.sub);
+        const perfil = await this.autenticacionService.obtenerPerfil(solicitante.sub);
+        return { ...perfil, venceEn: solicitante.exp * 1000 };
     }
-    autorizar(usuario) {
-        return this.autenticacionService.obtenerPerfil(usuario.sub);
+    async autorizar(usuario) {
+        const perfil = await this.autenticacionService.obtenerPerfil(usuario.sub);
+        return { ...perfil, venceEn: usuario.exp * 1000 };
     }
     async refrescar(usuario, respuesta) {
-        await this.sesionesService.refrescar(respuesta, usuario);
-        return { mensaje: 'Sesión extendida por 15 minutos.' };
+        const venceEn = await this.sesionesService.refrescar(respuesta, usuario);
+        return { mensaje: 'Sesión extendida por 15 minutos.', venceEn };
     }
 };
 __decorate([
@@ -76,7 +78,7 @@ __decorate([
     __param(0, Solicitante()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], AutenticacionController.prototype, "autorizar", null);
 __decorate([
     Post('refrescar'),

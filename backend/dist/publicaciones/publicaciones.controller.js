@@ -32,8 +32,9 @@ let PublicacionesController = class PublicacionesController {
         ]);
         return { publicaciones, total, offset: consulta.offset, limit: consulta.limit };
     }
-    obtenerUna(id, usuario) {
-        return this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+    async obtenerUna(id, usuario) {
+        const { comentarios, ...publicacion } = await this.publicacionesService.obtenerPublicacion(id, usuario.sub);
+        return publicacion;
     }
     darLike(id, usuario) {
         return this.publicacionesService.cambiarLike(id, usuario.sub, true);
@@ -71,7 +72,7 @@ __decorate([
     __param(1, Solicitante()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], PublicacionesController.prototype, "obtenerUna", null);
 __decorate([
     Post(':id/likes'),

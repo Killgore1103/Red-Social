@@ -1,0 +1,5 @@
+.estado { min-height: 60vh; display: grid; place-items: center; text-align: center; color: #e2e8f0; }
+.spinner { display: inline-block; width: 42px; height: 42px; border: 4px solid #334155; border-top-color: #8b5cf6; border-radius: 50%; animation: girar 0.8s linear infinite; }
+button { background: #7c3aed; color: white; border: 0; border-radius: 12px; padding: 0.75rem 1.2rem; cursor: pointer; font: inherit; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

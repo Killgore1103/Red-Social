@@ -17,11 +17,11 @@ export class SesionesService {
       ?.slice(this.nombreCookie.length + 1);
   }
 
-  async crear(respuesta: Response, usuario: { id: string; email: string; perfil: string }): Promise<void> {
-    await this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
+  async crear(respuesta: Response, usuario: { id: string; email: string; perfil: string }): Promise<number> {
+    return this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
   }
 
-  async refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<void> {
+  async refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<number> {
     const token = await this.jwt.signAsync({ sub: usuario.sub, email: usuario.email, perfil: usuario.perfil });
     respuesta.cookie(this.nombreCookie, token, {
       httpOnly: true,
@@ -30,6 +30,7 @@ export class SesionesService {
       path: '/',
       maxAge: this.duracion,
     });
+    return this.jwt.decode<{ exp: number }>(token).exp * 1000;
   }
 
   async obtenerUsuario(solicitud: Request): Promise<SolicitanteAutenticado> {
@@ -37,10 +38,10 @@ export class SesionesService {
     if (!token) throw new UnauthorizedException('Debés iniciar sesión.');
     try {
       const usuario = await this.jwt.verifyAsync<SolicitanteAutenticado>(token);
-      if (!usuario.sub || !usuario.email || !['usuario', 'administrador'].includes(usuario.perfil ?? '')) {
+      if (!usuario.sub || !usuario.email || typeof usuario.exp !== 'number' || !['usuario', 'administrador'].includes(usuario.perfil ?? '')) {
         throw new Error('Datos del token inválidos.');
       }
-      return { sub: usuario.sub, email: usuario.email, perfil: usuario.perfil };
+      return { sub: usuario.sub, email: usuario.email, perfil: usuario.perfil, exp: usuario.exp };
     } catch {
       throw new UnauthorizedException('La sesión es inválida o venció. Iniciá sesión nuevamente.');
     }

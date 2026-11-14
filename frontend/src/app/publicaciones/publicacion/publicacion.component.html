@@ -12,6 +12,7 @@
   <img *ngIf="publicacion.imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" class="post-image" />
 
   <div class="post-actions">
+    <a [routerLink]="['/publicaciones', publicacion.id]">Ver publicación y comentarios</a>
     <button type="button" (click)="alternarMeGusta.emit(publicacion)" [class.liked]="publicacion.meGusta" [disabled]="publicacion.guardandoLike" [attr.aria-pressed]="publicacion.meGusta">
       Me gusta · {{ publicacion.cantidadLikes }}
     </button>

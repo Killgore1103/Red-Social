@@ -13,6 +13,8 @@ import { multerConfig } from '../config/multer.config.js';
 import { Publicacion, PublicacionSchema } from './publicacion.schema.js';
 import { PublicacionesController } from './publicaciones.controller.js';
 import { PublicacionesService } from './publicaciones.service.js';
+import { ComentariosController } from './comentarios.controller.js';
+import { ComentariosService } from './comentarios.service.js';
 let PublicacionesModule = class PublicacionesModule {
 };
 PublicacionesModule = __decorate([
@@ -23,8 +25,8 @@ PublicacionesModule = __decorate([
             MulterModule.register(multerConfig),
             MongooseModule.forFeature([{ name: Publicacion.name, schema: PublicacionSchema }]),
         ],
-        controllers: [PublicacionesController],
-        providers: [PublicacionesService],
+        controllers: [PublicacionesController, ComentariosController],
+        providers: [PublicacionesService, ComentariosService],
     })
 ], PublicacionesModule);
 export { PublicacionesModule };

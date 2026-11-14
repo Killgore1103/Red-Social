@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 export type PublicacionDocument = HydratedDocument<Publicacion>;
 export declare class Publicacion {
     eliminada: boolean;
@@ -10,21 +10,24 @@ export declare class Publicacion {
     cantidadLikes: number;
     likes: string[];
     comentarios: Array<{
+        _id?: Types.ObjectId;
+        autorId?: string;
         autor: string;
         texto: string;
         creadoEn: Date;
+        modificado?: boolean;
     }>;
     creadoEn: Date;
     actualizadoEn: Date;
 }
 export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, import("mongoose").Model<Publicacion, any, any, any, any, any, Publicacion & {
-    _id: import("mongoose").Types.ObjectId;
+    _id: Types.ObjectId;
 } & {
     __v: number;
 }>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
     id: string;
 }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-    _id: import("mongoose").Types.ObjectId;
+    _id: Types.ObjectId;
 } & {
     __v: number;
 }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -33,7 +36,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     eliminada?: import("mongoose").SchemaDefinitionProperty<boolean, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -42,7 +45,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     titulo?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -51,7 +54,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     cuerpo?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -60,7 +63,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     imagenUrl?: import("mongoose").SchemaDefinitionProperty<string | null | undefined, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -69,7 +72,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     autorId?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -78,7 +81,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     autorEmail?: import("mongoose").SchemaDefinitionProperty<string, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -87,7 +90,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     cantidadLikes?: import("mongoose").SchemaDefinitionProperty<number, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -96,20 +99,23 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     likes?: import("mongoose").SchemaDefinitionProperty<string[], Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>> | undefined;
     comentarios?: import("mongoose").SchemaDefinitionProperty<{
+        _id?: Types.ObjectId;
+        autorId?: string;
         autor: string;
         texto: string;
         creadoEn: Date;
+        modificado?: boolean;
     }[], Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -118,7 +124,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     creadoEn?: import("mongoose").SchemaDefinitionProperty<Date, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -127,7 +133,7 @@ export declare const PublicacionSchema: import("mongoose").Schema<Publicacion, i
     actualizadoEn?: import("mongoose").SchemaDefinitionProperty<Date, Publicacion, import("mongoose").Document<unknown, {}, Publicacion, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Publicacion & {
-        _id: import("mongoose").Types.ObjectId;
+        _id: Types.ObjectId;
     } & {
         __v: number;
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{

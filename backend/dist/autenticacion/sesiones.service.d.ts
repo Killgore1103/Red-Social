@@ -12,7 +12,7 @@ export declare class SesionesService {
         id: string;
         email: string;
         perfil: string;
-    }): Promise<void>;
-    refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<void>;
+    }): Promise<number>;
+    refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<number>;
     obtenerUsuario(solicitud: Request): Promise<SolicitanteAutenticado>;
 }

@@ -1,0 +1,42 @@
+<a routerLink="/publicaciones">← Volver a publicaciones</a>
+<p *ngIf="cargando" role="status">Cargando publicación...</p>
+<p *ngIf="error" role="alert">{{ error }}</p>
+
+<ng-container *ngIf="publicacion && !cargando">
+  <article class="panel">
+    <h1>{{ publicacion.titulo }}</h1>
+    <p class="datos">{{ publicacion.autor }} · {{ publicacion.creadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
+    <p class="texto">{{ publicacion.cuerpo }}</p>
+    <img *ngIf="publicacion.imagenUrl" [src]="publicacion.imagenUrl" [alt]="publicacion.titulo" />
+  </article>
+
+  <section class="panel" aria-labelledby="comentarios-titulo">
+    <h2 id="comentarios-titulo">Comentarios</h2>
+    <form [formGroup]="formulario" (ngSubmit)="comentar()">
+      <label for="comentario-nuevo">Escribí un comentario</label>
+      <textarea id="comentario-nuevo" formControlName="texto" rows="3" maxlength="500"></textarea>
+      <small *ngIf="formulario.controls.texto.touched && formulario.invalid" role="alert">Ingresá entre 1 y 500 caracteres, sin contar espacios de los extremos.</small>
+      <button type="submit" [disabled]="guardando || cargandoComentarios">Comentar</button>
+    </form>
+
+    <p *ngIf="errorComentarios" role="alert">{{ errorComentarios }}</p>
+    <button *ngIf="errorComentarios && !cargandoComentarios" type="button" (click)="cargarComentarios(comentarios.length === 0)">Reintentar carga</button>
+    <article class="comentario" *ngFor="let comentario of comentarios">
+      <p class="datos"><strong>{{ comentario.autor }}</strong> · {{ comentario.creadoEn | date:'dd/MM/yyyy HH:mm' }} <span *ngIf="comentario.modificado">· Editado</span></p>
+      <p class="texto" *ngIf="editandoId !== comentario._id">{{ comentario.texto }}</p>
+      <button *ngIf="comentario.autorId === usuarioId && editandoId !== comentario._id" type="button" [disabled]="guardando" (click)="editar(comentario)">Editar</button>
+      <form *ngIf="editandoId === comentario._id" [formGroup]="edicion" (ngSubmit)="guardarEdicion(comentario)">
+        <label [for]="'editar-' + comentario._id">Editar comentario</label>
+        <textarea [id]="'editar-' + comentario._id" formControlName="texto" rows="3" maxlength="500"></textarea>
+        <small *ngIf="edicion.touched && edicion.invalid" role="alert">Ingresá entre 1 y 500 caracteres.</small>
+        <div>
+          <button type="submit" [disabled]="guardando">Guardar</button>
+          <button type="button" [disabled]="guardando" (click)="editandoId = ''">Cancelar</button>
+        </div>
+      </form>
+    </article>
+    <p *ngIf="cargandoComentarios" role="status">Cargando comentarios...</p>
+    <p *ngIf="!cargandoComentarios && !comentarios.length && !errorComentarios">Todavía no hay comentarios.</p>
+    <button *ngIf="comentarios.length < total" type="button" [disabled]="cargandoComentarios || guardando" (click)="cargarComentarios()">Cargar más</button>
+  </section>
+</ng-container>

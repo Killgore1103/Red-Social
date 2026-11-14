@@ -19,3 +19,13 @@
 <main class="page-shell">
   <router-outlet />
 </main>
+
+<div *ngIf="sesion.mostrarAviso()" class="modal-fondo">
+  <section class="modal-sesion" role="dialog" aria-modal="true" aria-labelledby="titulo-sesion" (keydown.escape)="sesion.continuar()">
+    <h2 id="titulo-sesion">Tu sesión está por vencer</h2>
+    <p>Quedan 5 minutos o menos. ¿Querés extender la sesión por otros 15 minutos?</p>
+    <p *ngIf="sesion.error()" role="alert">{{ sesion.error() }}</p>
+    <button type="button" [disabled]="sesion.renovando()" (click)="sesion.extender()">{{ sesion.renovando() ? 'Extendiendo...' : 'Extender sesión' }}</button>
+    <button type="button" [disabled]="sesion.renovando()" (click)="sesion.continuar()">Continuar sin extender</button>
+  </section>
+</div>

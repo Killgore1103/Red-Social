@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import type { Publicacion } from '../publicacion.interface';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-publicacion',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './publicacion.component.html',
   styleUrl: './publicacion.component.scss'
 })

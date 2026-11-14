@@ -1,7 +1,6 @@
 ﻿import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 
 interface ComentarioPerfil {
@@ -40,10 +39,10 @@ interface UsuarioPerfilBackend {
 })
 export class PerfilComponent implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
   cargando = true;
+  errorCarga = false;
   imagenPerfilSeleccionada: File | null = null;
 
   usuario = {
@@ -138,6 +137,8 @@ export class PerfilComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargando = true;
+    this.errorCarga = false;
     this.http.get<UsuarioPerfilBackend>(`${API_BASE_URL}/autenticacion/mi-perfil`).subscribe({
       next: (perfil) => {
         const imagenPerfil = this.normalizarImagenPerfil(perfil.imagenPerfil);
@@ -161,8 +162,8 @@ export class PerfilComponent implements OnInit {
       error: (error) => {
         console.error('Error al cargar perfil:', error);
         this.cargando = false;
+        this.errorCarga = true;
         this.cdr.detectChanges();
-        this.router.navigateByUrl('/iniciar-sesion');
       }
     });
   }

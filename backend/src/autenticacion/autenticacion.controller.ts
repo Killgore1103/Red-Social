@@ -29,8 +29,8 @@ export class AutenticacionController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     const resultado = await this.autenticacionService.registrar(dto);
-    await this.sesionesService.crear(respuesta, resultado.usuario);
-    return resultado;
+    const venceEn = await this.sesionesService.crear(respuesta, resultado.usuario);
+    return { ...resultado, venceEn };
   }
 
   @Post('iniciar-sesion')
@@ -39,21 +39,23 @@ export class AutenticacionController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     const resultado = await this.autenticacionService.iniciarSesion(dto);
-    await this.sesionesService.crear(respuesta, resultado.usuario);
-    return resultado;
+    const venceEn = await this.sesionesService.crear(respuesta, resultado.usuario);
+    return { ...resultado, venceEn };
   }
 
   @Get('mi-perfil')
   @UseGuards(GuardiaSesion)
   async obtenerMiPerfil(@Solicitante() solicitante: SolicitanteAutenticado) {
-    return this.autenticacionService.obtenerPerfil(solicitante.sub);
+    const perfil = await this.autenticacionService.obtenerPerfil(solicitante.sub);
+    return { ...perfil, venceEn: solicitante.exp! * 1000 };
   }
 
   @Post('autorizar')
   @HttpCode(200)
   @UseGuards(GuardiaSesion)
-  autorizar(@Solicitante() usuario: SolicitanteAutenticado) {
-    return this.autenticacionService.obtenerPerfil(usuario.sub);
+  async autorizar(@Solicitante() usuario: SolicitanteAutenticado) {
+    const perfil = await this.autenticacionService.obtenerPerfil(usuario.sub);
+    return { ...perfil, venceEn: usuario.exp! * 1000 };
   }
 
   @Post('refrescar')
@@ -63,7 +65,7 @@ export class AutenticacionController {
     @Solicitante() usuario: SolicitanteAutenticado,
     @Res({ passthrough: true }) respuesta: Response,
   ) {
-    await this.sesionesService.refrescar(respuesta, usuario);
-    return { mensaje: 'Sesión extendida por 15 minutos.' };
+    const venceEn = await this.sesionesService.refrescar(respuesta, usuario);
+    return { mensaje: 'Sesión extendida por 15 minutos.', venceEn };
   }
 }

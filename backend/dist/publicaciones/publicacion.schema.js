@@ -58,8 +58,10 @@ __decorate([
         type: [
             {
                 autor: { type: String, required: true },
+                autorId: { type: String },
                 texto: { type: String, required: true },
                 creadoEn: { type: Date, default: () => new Date() },
+                modificado: { type: Boolean, default: false },
             },
         ],
         default: [],

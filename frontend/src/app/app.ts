@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { SesionService } from './autenticacion/sesion.service';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -10,6 +11,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './app.scss'
 })
 export class App {
+  readonly sesion = inject(SesionService);
   readonly navItems = [
     { label: 'Iniciar sesión', route: '/iniciar-sesion' },
     { label: 'Registro', route: '/registro' },

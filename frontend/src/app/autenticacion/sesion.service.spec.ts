@@ -1,0 +1,59 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Router, provideRouter } from '@angular/router';
+import { SesionService } from './sesion.service';
+import { sesionInterceptor } from './sesion.interceptor';
+import { API_BASE_URL } from '../config/api';
+
+describe('Sesión y renovación', () => {
+  let sesion: SesionService;
+  let http: HttpTestingController;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(withInterceptors([sesionInterceptor])), provideHttpClientTesting()] });
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    sesion = TestBed.inject(SesionService);
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => { http.verify(); sesion.limpiar(); vi.useRealTimers(); });
+
+  it('avisa a los 10 minutos y vuelve al login a los 15 aunque se cierre el aviso', () => {
+    sesion.programar(Date.now() + 15 * 60 * 1000);
+    vi.advanceTimersByTime(10 * 60 * 1000 - 1);
+    expect(sesion.mostrarAviso()).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(sesion.mostrarAviso()).toBe(true);
+    sesion.continuar();
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/iniciar-sesion', { replaceUrl: true });
+  });
+
+  it('respeta el tiempo restante al recuperar una sesión después de recargar', () => {
+    sesion.programar(Date.now() + 4 * 60 * 1000);
+    vi.advanceTimersByTime(0);
+    expect(sesion.mostrarAviso()).toBe(true);
+    vi.advanceTimersByTime(4 * 60 * 1000);
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalled();
+  });
+
+  it('renueva mediante cookie y reemplaza el contador anterior', () => {
+    sesion.programar(Date.now() + 15 * 60 * 1000);
+    vi.advanceTimersByTime(10 * 60 * 1000);
+    sesion.extender();
+    const peticion = http.expectOne(`${API_BASE_URL}/autenticacion/refrescar`);
+    expect(peticion.request.withCredentials).toBe(true);
+    peticion.flush({ venceEn: Date.now() + 15 * 60 * 1000 });
+    expect(sesion.mostrarAviso()).toBe(false);
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    expect(sesion.mostrarAviso()).toBe(true);
+  });
+
+  it.each(['publicaciones', 'autenticacion/iniciar-sesion'])('gestiona el 401 de %s sin ocultar el error del login', (ruta) => {
+    TestBed.inject(HttpClient).post(`${API_BASE_URL}/${ruta}`, {}).subscribe({ error: () => {} });
+    http.expectOne(`${API_BASE_URL}/${ruta}`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledTimes(ruta === 'publicaciones' ? 1 : 0);
+  });
+});

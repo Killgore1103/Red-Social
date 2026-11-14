@@ -24,7 +24,7 @@ let SesionesService = class SesionesService {
             ?.slice(this.nombreCookie.length + 1);
     }
     async crear(respuesta, usuario) {
-        await this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
+        return this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
     }
     async refrescar(respuesta, usuario) {
         const token = await this.jwt.signAsync({ sub: usuario.sub, email: usuario.email, perfil: usuario.perfil });
@@ -35,6 +35,7 @@ let SesionesService = class SesionesService {
             path: '/',
             maxAge: this.duracion,
         });
+        return this.jwt.decode(token).exp * 1000;
     }
     async obtenerUsuario(solicitud) {
         const token = this.leerCookie(solicitud);
@@ -42,10 +43,10 @@ let SesionesService = class SesionesService {
             throw new UnauthorizedException('Debés iniciar sesión.');
         try {
             const usuario = await this.jwt.verifyAsync(token);
-            if (!usuario.sub || !usuario.email || !['usuario', 'administrador'].includes(usuario.perfil ?? '')) {
+            if (!usuario.sub || !usuario.email || typeof usuario.exp !== 'number' || !['usuario', 'administrador'].includes(usuario.perfil ?? '')) {
                 throw new Error('Datos del token inválidos.');
             }
-            return { sub: usuario.sub, email: usuario.email, perfil: usuario.perfil };
+            return { sub: usuario.sub, email: usuario.email, perfil: usuario.perfil, exp: usuario.exp };
         }
         catch {
             throw new UnauthorizedException('La sesión es inválida o venció. Iniciá sesión nuevamente.');

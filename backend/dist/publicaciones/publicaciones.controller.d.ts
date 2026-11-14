@@ -45,7 +45,6 @@ export declare class PublicacionesController {
         datetime: any;
         cantidadLikes: any;
         meGusta: any;
-        comentarios: any;
         creadoEn: any;
         actualizadoEn: any;
     }>;

@@ -1,4 +1,8 @@
-<section class="profile-shell" *ngIf="!cargando; else cargandoPerfil">
+<div *ngIf="!cargando && errorCarga" role="alert">
+  <p>No se pudo cargar el perfil.</p>
+  <button type="button" (click)="ngOnInit()">Reintentar</button>
+</div>
+<section class="profile-shell" *ngIf="!cargando && !errorCarga">
   <div class="profile-card">
     <div class="profile-cover" aria-hidden="true"></div>
 
@@ -68,10 +72,10 @@
   </div>
 </section>
 
-<ng-template #cargandoPerfil>
+<ng-container *ngIf="cargando">
   <section class="profile-shell">
     <div class="profile-card">
       <p>Cargando perfil...</p>
     </div>
   </section>
-</ng-template>
+</ng-container>

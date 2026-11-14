@@ -42,7 +42,7 @@ describe('Autenticaci?n JWT del sprint 3', () => {
   it.each(['registro', 'iniciar-sesion'])('%s env?a un JWT de 15 minutos con identidad y rol en cookie HttpOnly', async (ruta) => {
     const agente = request.agent(app.getHttpServer());
     const respuesta = await agente.post(`/autenticacion/${ruta}`).send({}).expect(201);
-    expect(Object.keys(respuesta.body).sort()).toEqual(['mensaje', 'usuario']);
+    expect(Object.keys(respuesta.body).sort()).toEqual(['mensaje', 'usuario', 'venceEn']);
     const encabezado = respuesta.headers['set-cookie'][0];
     expect(encabezado).toContain('HttpOnly');
     expect(encabezado).toContain('SameSite=Lax');
@@ -52,8 +52,12 @@ describe('Autenticaci?n JWT del sprint 3', () => {
     expect(payload).toMatchObject(identidad);
     expect(payload.exp - payload.iat).toBe(900);
     expect(payload).not.toHaveProperty('contrasena');
-    await agente.post('/autenticacion/autorizar').expect(200).expect(usuario);
-    await agente.get('/autenticacion/mi-perfil').expect(200).expect(usuario);
+    const autorizacion = await agente.post('/autenticacion/autorizar').expect(200);
+    expect(autorizacion.body).toMatchObject(usuario);
+    expect(autorizacion.body.venceEn).toBe(payload.exp * 1000);
+    expect(respuesta.body.venceEn).toBe(payload.exp * 1000);
+    const perfil = await agente.get('/autenticacion/mi-perfil').expect(200);
+    expect(perfil.body).toMatchObject(usuario);
   });
 
   it.each(['autorizar', 'refrescar'])('%s rechaza cookies ausentes, inventadas, vencidas y de otra firma', async (ruta) => {
@@ -79,12 +83,13 @@ describe('Autenticaci?n JWT del sprint 3', () => {
     expect(payload).toMatchObject(identidad);
     expect(payload.exp - payload.iat).toBe(900);
     expect(payload.exp - original.exp).toBe(600);
+    expect(respuesta.body.venceEn).toBe(payload.exp * 1000);
     await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookie(nuevo)).expect(200);
   });
 
   it('otra instancia puede validar el token con la misma clave sin consultar sesiones en MongoDB', async () => {
     const servicio = new SesionesService(jwt);
     expect(await servicio.obtenerUsuario({ headers: { cookie: cookie(jwt.sign(identidad)) } } as Request))
-      .toEqual(identidad);
+      .toMatchObject(identidad);
   });
 });

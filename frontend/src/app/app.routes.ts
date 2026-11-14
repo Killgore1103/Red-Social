@@ -3,12 +3,16 @@ import { IniciarSesionComponent } from './inicio-sesion/iniciar-sesion.component
 import { PerfilComponent } from './perfil/perfil.component';
 import { PublicacionesComponent } from './publicaciones/publicaciones.component';
 import { RegistroComponent } from './registro/registro.component';
+import { CargandoComponent } from './cargando/cargando.component';
+import { PublicacionDetalleComponent } from './publicacion-detalle/publicacion-detalle.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/iniciar-sesion', pathMatch: 'full' },
+  { path: '', redirectTo: '/cargando', pathMatch: 'full' },
+  { path: 'cargando', component: CargandoComponent },
   { path: 'iniciar-sesion', component: IniciarSesionComponent },
   { path: 'registro', component: RegistroComponent },
   { path: 'publicaciones', component: PublicacionesComponent },
+  { path: 'publicaciones/:id', component: PublicacionDetalleComponent },
   { path: 'mi-perfil', component: PerfilComponent },
   { path: '**', redirectTo: '/iniciar-sesion' }
 ];
