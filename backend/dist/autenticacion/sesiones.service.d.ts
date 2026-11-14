@@ -15,4 +15,5 @@ export declare class SesionesService {
     }): Promise<number>;
     refrescar(respuesta: Response, usuario: SolicitanteAutenticado): Promise<number>;
     obtenerUsuario(solicitud: Request): Promise<SolicitanteAutenticado>;
+    cerrar(respuesta: Response): void;
 }

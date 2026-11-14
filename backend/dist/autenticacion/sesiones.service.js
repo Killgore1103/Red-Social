@@ -52,6 +52,14 @@ let SesionesService = class SesionesService {
             throw new UnauthorizedException('La sesión es inválida o venció. Iniciá sesión nuevamente.');
         }
     }
+    cerrar(respuesta) {
+        respuesta.clearCookie(this.nombreCookie, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
+            path: '/',
+        });
+    }
 };
 SesionesService = __decorate([
     Injectable(),

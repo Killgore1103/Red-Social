@@ -92,4 +92,14 @@ describe('Autenticaci?n JWT del sprint 3', () => {
     expect(await servicio.obtenerUsuario({ headers: { cookie: cookie(jwt.sign(identidad)) } } as Request))
       .toMatchObject(identidad);
   });
+
+  it('cierra la sesión del navegador borrando la cookie y rechaza su siguiente autorización', async () => {
+    const agente = request.agent(app.getHttpServer());
+    await agente.post('/autenticacion/iniciar-sesion').send({}).expect(201);
+    await agente.post('/autenticacion/autorizar').expect(200);
+    const cierre = await agente.post('/autenticacion/cerrar-sesion').expect(200);
+    expect(cierre.headers['set-cookie'][0]).toContain('sesionRedSocial=;');
+    expect(cierre.headers['set-cookie'][0]).toContain('Expires=Thu, 01 Jan 1970');
+    await agente.post('/autenticacion/autorizar').expect(401);
+  });
 });

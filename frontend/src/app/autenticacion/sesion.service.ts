@@ -14,6 +14,24 @@ export class SesionService {
   readonly mostrarAviso = signal(false);
   readonly renovando = signal(false);
   readonly error = signal('');
+  readonly activa = signal(false);
+  readonly comprobando = signal(true);
+  readonly errorComprobacion = signal(false);
+  readonly cerrando = signal(false);
+  readonly errorCierre = signal('');
+
+  comprobar(): void {
+    this.comprobando.set(true);
+    this.errorComprobacion.set(false);
+    this.http.post<{ venceEn: number }>(`${API_BASE_URL}/autenticacion/autorizar`, {}).subscribe({
+      next: ({ venceEn }) => { this.programar(venceEn); this.comprobando.set(false); },
+      error: (error) => {
+        this.limpiar();
+        this.errorComprobacion.set(error.status !== 401);
+        this.comprobando.set(false);
+      },
+    });
+  }
 
   programar(venceEn: number): void {
     if (this.venceEn === venceEn) return;
@@ -21,6 +39,8 @@ export class SesionService {
     this.venceEn = venceEn;
     const restante = venceEn - Date.now();
     if (restante <= 0) { this.finalizar(); return; }
+    this.activa.set(true);
+    this.comprobando.set(false);
     this.aviso = setTimeout(() => this.mostrarAviso.set(true), Math.max(0, restante - 5 * 60 * 1000));
     this.vencimiento = setTimeout(() => this.finalizar(), restante);
   }
@@ -44,12 +64,27 @@ export class SesionService {
     clearTimeout(this.aviso);
     clearTimeout(this.vencimiento);
     this.venceEn = 0;
+    this.activa.set(false);
     this.mostrarAviso.set(false);
     this.error.set('');
+    this.errorCierre.set('');
   }
 
   finalizar(): void {
     this.limpiar();
     this.router.navigateByUrl('/iniciar-sesion', { replaceUrl: true });
+  }
+
+  cerrarSesion(): void {
+    if (this.cerrando()) return;
+    this.cerrando.set(true);
+    this.errorCierre.set('');
+    this.http.post(`${API_BASE_URL}/autenticacion/cerrar-sesion`, {}).subscribe({
+      next: () => { this.cerrando.set(false); this.finalizar(); },
+      error: () => {
+        this.cerrando.set(false);
+        this.errorCierre.set('No se pudo cerrar la sesión. Intentá nuevamente.');
+      },
+    });
   }
 }

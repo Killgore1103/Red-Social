@@ -5,6 +5,10 @@
   </div>
 
   <nav class="main-nav" aria-label="Navegaci�n principal">
+    <ng-container *ngIf="!sesion.comprobando() && !sesion.activa()">
+      <a routerLink="/iniciar-sesion" routerLinkActive="active">Iniciar sesión</a>
+      <a routerLink="/registro" routerLinkActive="active">Registro</a>
+    </ng-container>
     <a
       *ngFor="let item of navItems"
       [routerLink]="item.route"
@@ -13,10 +17,13 @@
     >
       {{ item.label }}
     </a>
+    <button *ngIf="sesion.activa()" class="cerrar-sesion" type="button" [disabled]="sesion.cerrando() || sesion.renovando()" (click)="sesion.cerrarSesion()">{{ sesion.cerrando() ? 'Cerrando...' : 'Cerrar sesión' }}</button>
   </nav>
 </header>
 
 <main class="page-shell">
+  <app-spinner *ngIf="carga.cargando()" />
+  <p *ngIf="sesion.errorCierre()" role="alert">{{ sesion.errorCierre() }}</p>
   <router-outlet />
 </main>
 

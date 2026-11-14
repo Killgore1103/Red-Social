@@ -53,6 +53,9 @@ export declare class AutenticacionController {
         imagenPerfil: any;
         creadoEn: any;
     }>;
+    cerrarSesion(respuesta: Response): {
+        mensaje: string;
+    };
     autorizar(usuario: SolicitanteAutenticado): Promise<{
         venceEn: number;
         id: any;

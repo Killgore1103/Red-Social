@@ -8,6 +8,7 @@ export const sesionInterceptor: HttpInterceptorFn = (solicitud, siguiente) => {
   if (!solicitud.url.startsWith(`${API_BASE_URL}/`)) return siguiente(solicitud);
   const sesion = inject(SesionService);
   const ingreso = solicitud.url.endsWith('/iniciar-sesion') || solicitud.url.endsWith('/registro');
+  const comprobacion = solicitud.url.endsWith('/autorizar');
   return siguiente(solicitud.clone({ withCredentials: true })).pipe(
     tap((evento) => {
       if (evento instanceof HttpResponse) {
@@ -16,7 +17,7 @@ export const sesionInterceptor: HttpInterceptorFn = (solicitud, siguiente) => {
       }
     }),
     catchError((error) => {
-      if (error.status === 401 && !ingreso) sesion.finalizar();
+      if (error.status === 401 && !ingreso && !comprobacion) sesion.finalizar();
       return throwError(() => error);
     }),
   );

@@ -38,6 +38,10 @@ let AutenticacionController = class AutenticacionController {
         const perfil = await this.autenticacionService.obtenerPerfil(solicitante.sub);
         return { ...perfil, venceEn: solicitante.exp * 1000 };
     }
+    cerrarSesion(respuesta) {
+        this.sesionesService.cerrar(respuesta);
+        return { mensaje: 'Sesión cerrada.' };
+    }
     async autorizar(usuario) {
         const perfil = await this.autenticacionService.obtenerPerfil(usuario.sub);
         return { ...perfil, venceEn: usuario.exp * 1000 };
@@ -71,6 +75,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AutenticacionController.prototype, "obtenerMiPerfil", null);
+__decorate([
+    Post('cerrar-sesion'),
+    HttpCode(200),
+    __param(0, Res({ passthrough: true })),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AutenticacionController.prototype, "cerrarSesion", null);
 __decorate([
     Post('autorizar'),
     HttpCode(200),

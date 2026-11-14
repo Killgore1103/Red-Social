@@ -50,6 +50,13 @@ export class AutenticacionController {
     return { ...perfil, venceEn: solicitante.exp! * 1000 };
   }
 
+  @Post('cerrar-sesion')
+  @HttpCode(200)
+  cerrarSesion(@Res({ passthrough: true }) respuesta: Response) {
+    this.sesionesService.cerrar(respuesta);
+    return { mensaje: 'Sesión cerrada.' };
+  }
+
   @Post('autorizar')
   @HttpCode(200)
   @UseGuards(GuardiaSesion)
