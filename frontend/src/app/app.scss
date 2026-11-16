@@ -1,7 +1,7 @@
 ﻿:host { display:block; min-height:100vh; background:repeating-linear-gradient(0deg,#ffffff02 0 1px,transparent 1px 4px),#19231f; }
 .topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1rem 2rem; color:#e4e7dc; background:#293a32; border-bottom:4px solid #8b2b28; }
 .brand-wrap { display:flex; align-items:center; gap:0.8rem; }
-.brand-mark { width:40px; height:40px; padding:4px; border:1px solid #a8ada1; filter:grayscale(1); }
+.brand-mark { display:grid; place-items:center; width:52px; height:52px; border:2px solid currentColor; font:bold 2.3rem Georgia,serif; }
 .brand-name { display:block; font:bold 1.15rem Arial,sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
 .brand-caption { display:block; margin-top:0.3rem; font-size:0.55rem; letter-spacing:0.16em; }
 .main-nav { display:flex; flex-wrap:wrap; gap:0.5rem; }

@@ -35,7 +35,8 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand-name')?.textContent).toBe('Fantasmigos');
     expect(compiled.querySelector('a[href="/registro"]')).not.toBeNull();
-    expect(compiled.querySelector('a[href="/publicaciones"]')).not.toBeNull();
+    expect(compiled.querySelector('a[href="/publicaciones"]')).toBeNull();
+    expect(compiled.querySelector('a[href="/mi-perfil"]')).toBeNull();
     expect(compiled.querySelector('app-spinner')).toBeNull();
     expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
   });
@@ -48,12 +49,16 @@ describe('App', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a[href="/registro"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/iniciar-sesion"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/publicaciones"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/mi-perfil"]')).not.toBeNull();
     fixture.nativeElement.querySelector('.cerrar-sesion').click();
     const cierre = http.expectOne(`${API_BASE_URL}/autenticacion/cerrar-sesion`);
     expect(cierre.request.withCredentials).toBe(true);
     cierre.flush({ mensaje: 'Sesión cerrada.' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.cerrar-sesion')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/publicaciones"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/mi-perfil"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/registro"]')).not.toBeNull();
     expect(TestBed.inject(SesionService).activa()).toBe(false);
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/iniciar-sesion', { replaceUrl: true });
