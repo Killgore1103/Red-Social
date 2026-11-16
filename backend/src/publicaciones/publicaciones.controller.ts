@@ -60,7 +60,7 @@ export class PublicacionesController {
     @Solicitante() usuario: SolicitanteAutenticado,
     @UploadedFile() archivo?: Express.Multer.File,
   ) {
-    return this.publicacionesService.crearPublicacion(dto, usuario, archivo ? `/uploads/${archivo.filename}` : undefined);
+    return this.publicacionesService.crearPublicacion(dto, usuario, archivo?.path);
   }
 
   @Post(':id/imagen')
@@ -71,7 +71,7 @@ export class PublicacionesController {
     @UploadedFile() archivo: Express.Multer.File,
   ) {
     if (!archivo) throw new BadRequestException('Debés adjuntar una imagen.');
-    const imagenUrl = `/uploads/${archivo.filename}`;
+    const imagenUrl = archivo.path;
     return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
   }
 

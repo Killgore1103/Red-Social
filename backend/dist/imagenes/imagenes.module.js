@@ -10,13 +10,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Global, Injectable, Module, NotFoundException, Param, Res } from '@nestjs/common';
+import { Controller, Get, Global, Injectable, Module, NotFoundException, Param, Res, ServiceUnavailableException } from '@nestjs/common';
 import { InjectModel, MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { randomUUID } from 'node:crypto';
-const extensiones = {
-    'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp',
-};
+import { v2 as cloudinary } from 'cloudinary';
 let Imagen = class Imagen {
     nombre;
     tipo;
@@ -45,12 +42,24 @@ let ImagenesService = class ImagenesService {
         this.imagenes = imagenes;
     }
     async guardar(archivo) {
-        const nombre = `${randomUUID()}${extensiones[archivo.mimetype]}`;
-        await this.imagenes.create({ nombre, tipo: archivo.mimetype, datos: archivo.buffer });
-        return nombre;
+        const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+        if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+            throw new ServiceUnavailableException('Falta configurar Cloudinary en el backend.');
+        }
+        cloudinary.config({ cloud_name: CLOUDINARY_CLOUD_NAME, api_key: CLOUDINARY_API_KEY, api_secret: CLOUDINARY_API_SECRET });
+        return new Promise((resolve, reject) => {
+            const subida = cloudinary.uploader.upload_stream({ folder: 'red-social', resource_type: 'image' }, (error, resultado) => {
+                if (error || !resultado) {
+                    reject(new ServiceUnavailableException('No se pudo subir la imagen a Cloudinary.'));
+                    return;
+                }
+                resolve({ id: resultado.public_id, url: resultado.secure_url });
+            });
+            subida.end(archivo.buffer);
+        });
     }
-    async eliminar(nombre) {
-        await this.imagenes.deleteOne({ nombre }).exec();
+    async eliminar(id) {
+        await cloudinary.uploader.destroy(id);
     }
     async obtener(nombre) {
         const imagen = await this.imagenes.findOne({ nombre }).exec();

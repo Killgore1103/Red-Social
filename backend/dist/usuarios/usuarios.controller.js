@@ -31,7 +31,7 @@ let UsuariosController = class UsuariosController {
     async actualizarImagenPerfil(solicitante, archivo) {
         if (!archivo)
             throw new BadRequestException('Debés adjuntar una imagen.');
-        const imagenPerfil = `/uploads/${archivo.filename}`;
+        const imagenPerfil = archivo.path;
         return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
     }
 };

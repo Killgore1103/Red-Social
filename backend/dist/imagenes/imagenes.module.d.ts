@@ -49,8 +49,11 @@ export declare const ImagenSchema: import("mongoose").Schema<Imagen, Model<Image
 export declare class ImagenesService {
     private readonly imagenes;
     constructor(imagenes: Model<Imagen>);
-    guardar(archivo: Express.Multer.File): Promise<string>;
-    eliminar(nombre: string): Promise<void>;
+    guardar(archivo: Express.Multer.File): Promise<{
+        id: string;
+        url: string;
+    }>;
+    eliminar(id: string): Promise<void>;
     obtener(nombre: string): Promise<import("mongoose").Document<unknown, {}, Imagen, {}, import("mongoose").DefaultSchemaOptions> & Imagen & {
         _id: import("mongoose").Types.ObjectId;
     } & {

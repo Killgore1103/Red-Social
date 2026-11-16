@@ -40,7 +40,7 @@ export class UsuariosController {
     @UploadedFile() archivo: Express.Multer.File,
   ) {
     if (!archivo) throw new BadRequestException('Debés adjuntar una imagen.');
-    const imagenPerfil = `/uploads/${archivo.filename}`;
+    const imagenPerfil = archivo.path;
     return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
   }
 }

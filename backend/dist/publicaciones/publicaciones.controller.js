@@ -43,12 +43,12 @@ let PublicacionesController = class PublicacionesController {
         return this.publicacionesService.cambiarLike(id, usuario.sub, false);
     }
     crear(dto, usuario, archivo) {
-        return this.publicacionesService.crearPublicacion(dto, usuario, archivo ? `/uploads/${archivo.filename}` : undefined);
+        return this.publicacionesService.crearPublicacion(dto, usuario, archivo?.path);
     }
     async subirImagen(id, usuario, archivo) {
         if (!archivo)
             throw new BadRequestException('Debés adjuntar una imagen.');
-        const imagenUrl = `/uploads/${archivo.filename}`;
+        const imagenUrl = archivo.path;
         return this.publicacionesService.actualizarImagen(id, usuario, imagenUrl);
     }
     actualizar(id, dto, usuario) {

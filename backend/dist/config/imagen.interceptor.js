@@ -32,7 +32,9 @@ let ImagenInterceptor = class ImagenInterceptor {
                 }[archivo.mimetype];
                 if (!valido)
                     throw new BadRequestException('El archivo no corresponde a una imagen válida del tipo indicado.');
-                archivo.filename = await this.imagenes.guardar(archivo);
+                const imagen = await this.imagenes.guardar(archivo);
+                archivo.filename = imagen.id;
+                archivo.path = imagen.url;
             }
             catch (error) {
                 await limpiar();

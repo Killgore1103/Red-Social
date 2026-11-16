@@ -3,6 +3,9 @@ import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { AppModule } from './app.module.js';
+import { v2 as cloudinary } from 'cloudinary';
+
+vi.mock('cloudinary', () => ({ v2: { config: vi.fn(), uploader: { upload_stream: vi.fn() } } }));
 
 describe('Aplicación completa con almacenamiento persistente para Vercel', () => {
   let mongo: MongoMemoryServer;
@@ -23,6 +26,12 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
     vi.stubEnv('VERCEL', '1');
     vi.stubEnv('FRONTEND_URL', 'https://frontend.example.com');
     vi.stubEnv('JWT_SECRET', 'secreto-solo-para-pruebas-de-despliegue');
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', 'pruebas');
+    vi.stubEnv('CLOUDINARY_API_KEY', 'clave-prueba');
+    vi.stubEnv('CLOUDINARY_API_SECRET', 'secreto-prueba');
+    vi.mocked(cloudinary.uploader.upload_stream).mockImplementation(((_opciones: unknown, callback: any) => ({
+      end: vi.fn(() => callback(undefined, { public_id: 'red-social/foto', secure_url: 'https://res.cloudinary.com/pruebas/image/upload/foto.png' })),
+    })) as any);
     await iniciar();
   }, 30000);
 
@@ -50,14 +59,14 @@ describe('Aplicación completa con almacenamiento persistente para Vercel', () =
     await iniciar();
     const perfil = await request(app.getHttpServer()).get('/autenticacion/mi-perfil').set('Cookie', cookie).expect(200);
     expect(perfil.body.imagenPerfil).toBe(foto.body.imagenPerfil);
-    await request(app.getHttpServer()).get(foto.body.imagenPerfil).expect('Content-Type', 'image/png').expect(200);
-    const imagen = await request(app.getHttpServer()).get(publicacion.body.imagenUrl).expect(200);
-    expect(Buffer.from(imagen.body).equals(png)).toBe(true);
+    expect(perfil.body.imagenPerfil).toBe('https://res.cloudinary.com/pruebas/image/upload/foto.png');
     const listado = await request(app.getHttpServer()).get('/publicaciones?offset=0&limit=10&orden=likes')
       .set('Cookie', cookie).expect(200);
     expect(listado.body.total).toBe(1);
     expect(listado.body.publicaciones[0].id).toBe(publicacion.body.id);
     expect(listado.body.publicaciones[0].autor).toBe('ana');
+    expect(listado.body.publicaciones[0].imagenUrl).toBe(publicacion.body.imagenUrl);
+    expect(listado.body.publicaciones[0].imagenUrl).toBe('https://res.cloudinary.com/pruebas/image/upload/foto.png');
     expect(listado.body.publicaciones[0]).not.toHaveProperty('autorNombre');
   }, 20000);
 
