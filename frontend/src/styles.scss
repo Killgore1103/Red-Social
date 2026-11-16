@@ -1,14 +1,35 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: #020817;
-}
-
-body {
-  min-height: 100vh;
-}
-
-* {
-  box-sizing: border-box;
-}
+﻿:root { --paper:#e5e3d8; --ink:#292f2c; --muted:#586158; --rule:#a8ada1; --red:#8b2b28; --green:#293a32; }
+html,body { margin:0; padding:0; min-height:100%; background:#19231f; }
+body { min-height:100vh; color:var(--ink); font-family:'Courier New',Courier,monospace; }
+*,*::before,*::after { box-sizing:border-box; }
+a { color:#3c5142; text-underline-offset:4px; }
+a:hover { color:var(--red); }
+button,input,textarea,select { font:inherit; border-radius:0; }
+button { padding:0.75rem 1rem; border:1px solid var(--green); background:var(--green); color:#f4f3e9; cursor:pointer; font-size:0.8rem; line-height:1.4; }
+button:hover:not(:disabled) { background:#405846; }
+button:disabled { opacity:0.5; cursor:not-allowed; }
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
+input:not([type='radio']),textarea,select { min-width:0; max-width:100%; width:100%; border:1px solid #929c8e; background:#f4f2e8; color:var(--ink); padding:0.8rem; font-size:0.85rem; }
+input::placeholder,textarea::placeholder { color:#687063; opacity:1; }
+input[type='file'] { font-size:0.75rem; }
+input::file-selector-button { border:0; border-right:1px solid var(--rule); background:#d6d8cb; color:var(--ink); padding:0.5rem; margin-right:0.7rem; cursor:pointer; font:inherit; }
+input[type='radio'] { accent-color:var(--green); }
+textarea { resize:vertical; }
+label { display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1rem; font-size:0.8rem; }
+label>span,legend { font-size:0.7rem; letter-spacing:0.04em; }
+fieldset { min-width:0; margin:0; padding:0; border:0; }
+h1 { margin:0.5rem 0 1rem; font:bold clamp(1.8rem,4vw,2.5rem)/1.1 Arial,sans-serif; text-transform:uppercase; overflow-wrap:anywhere; }
+h2 { font-size:1rem; text-transform:uppercase; line-height:1.5; }
+p { line-height:1.7; overflow-wrap:anywhere; }
+.eyebrow { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted); }
+.auth-card,.composer-card,.state-card,.post-card { background:var(--paper); border:1px solid var(--rule); box-shadow:5px 5px #101814; padding:1.5rem; }
+.auth-shell { min-height:80vh; display:grid; place-items:center; padding:2.5rem 1rem 4rem; }
+.auth-card { width:min(100%,480px); border-top:5px solid var(--red); }
+.auth-header { margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--rule); }
+.auth-header::before { content:'MURKOFF CORPORATION / ACCESO INTERNO'; display:block; margin-bottom:1.5rem; font-size:0.6rem; letter-spacing:0.1em; color:var(--muted); }
+.auth-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem; border-top:1px solid var(--rule); padding-top:1rem; margin-top:1.5rem; font-size:0.75rem; }
+.primary-button { text-transform:uppercase; letter-spacing:0.06em; }
+.field-error,[role='alert'] { color:var(--red); font-size:0.8rem; line-height:1.6; }
+.field-error { display:block; margin-bottom:0.8rem; }
+.status-message { border-left:3px solid var(--red); padding-left:0.75rem; font-size:0.8rem; }
+@media(max-width:640px) { .auth-card,.composer-card,.state-card,.post-card { padding:1.15rem; } }

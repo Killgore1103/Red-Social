@@ -1,2 +1,4 @@
-.estado { min-height: 60vh; display: grid; place-items: center; text-align: center; color: #e2e8f0; }
-button { background: #7c3aed; color: white; border: 0; border-radius: 12px; padding: 0.75rem 1.2rem; cursor: pointer; font: inherit; }
+﻿.estado { min-height:60vh; display:grid; place-items:center; padding:2rem 1rem; }
+.estado>div { width:min(100%,640px); padding:2rem; background:var(--paper); border:1px solid var(--rule); border-top:5px solid var(--red); box-shadow:6px 6px #101814; }
+.estado>div::before { content:'MURKOFF / VERIFICACIÓN DE ACCESO'; color:var(--muted); font-size:0.65rem; letter-spacing:0.08em; }
+h1 { font-size:1.5rem; }

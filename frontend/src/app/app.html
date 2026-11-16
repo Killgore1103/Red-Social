@@ -1,10 +1,10 @@
 <header class="topbar">
   <div class="brand-wrap">
-    <img src="/fantasma.ico" alt="Fantasmigos" class="brand-mark" />
-    <span class="brand-name">Fantasmigos</span>
+    <img src="/1.jpg" alt="Murkoff" class="brand-mark" />
+    <div><span class="brand-name">Fantasmigos</span><span class="brand-caption">MURKOFF / RED INTERNA</span></div>
   </div>
 
-  <nav class="main-nav" aria-label="Navegaci�n principal">
+  <nav class="main-nav" aria-label="Navegación principal">
     <ng-container *ngIf="!sesion.comprobando() && !sesion.activa()">
       <a routerLink="/iniciar-sesion" routerLinkActive="active">Iniciar sesión</a>
       <a routerLink="/registro" routerLinkActive="active">Registro</a>
@@ -23,7 +23,7 @@
 
 <main class="page-shell">
   <app-spinner *ngIf="carga.cargando()" />
-  <p *ngIf="sesion.errorCierre()" role="alert">{{ sesion.errorCierre() }}</p>
+  <p class="session-error" *ngIf="sesion.errorCierre()" role="alert">{{ sesion.errorCierre() }}</p>
   <router-outlet />
 </main>
 

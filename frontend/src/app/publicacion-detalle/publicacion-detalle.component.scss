@@ -1,13 +1,15 @@
-:host { display: block; max-width: 850px; margin: auto; color: #e2e8f0; }
-a { color: #c4b5fd; }
-.panel { background: #111827; border: 1px solid #334155; border-radius: 20px; padding: 1.5rem; margin-top: 1rem; }
-h1 { font-size: 2rem; overflow-wrap: anywhere; }
-.texto { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
-.datos { color: #a5b4c8; }
-img { display: block; max-width: 100%; max-height: 650px; object-fit: contain; margin: auto; border-radius: 12px; }
-form { display: grid; gap: 0.7rem; }
-textarea { box-sizing: border-box; width: 100%; resize: vertical; background: #0f172a; color: #f8fafc; border: 1px solid #64748b; border-radius: 10px; padding: 0.8rem; font: inherit; }
-button { justify-self: start; background: #7c3aed; color: white; border: 0; padding: 0.7rem 1rem; border-radius: 10px; cursor: pointer; font: inherit; margin-right: 0.5rem; }
-button:disabled { opacity: 0.6; cursor: default; }
-.comentario { border-top: 1px solid #334155; margin-top: 1rem; padding-top: 0.6rem; }
-small, [role='alert'] { color: #fca5a5; }
+﻿:host { display:block; max-width:1040px; margin:auto; padding:2rem 1rem 4rem; }
+:host>a { display:inline-block; color:#e4e7dc; font-size:0.8rem; margin-bottom:0.75rem; }
+:host>p { color:#e4e7dc; }
+.panel { background:var(--paper); border:1px solid var(--rule); box-shadow:5px 5px #101814; padding:1.5rem; margin:1rem 0 1.5rem; }
+article.panel { border-top:5px solid var(--red); }
+.datos { font-size:0.75rem; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:0.8rem; }
+.texto { white-space:pre-wrap; overflow-wrap:anywhere; font-size:0.9rem; }
+img { display:block; max-width:100%; max-height:650px; object-fit:contain; margin:auto; border:1px solid var(--rule); }
+form { display:grid; gap:0.7rem; }
+form label { margin:0; }
+button { justify-self:start; margin:0.3rem 0.5rem 0.3rem 0; }
+.comentario { border-top:1px solid var(--rule); margin-top:1rem; padding-top:0.6rem; }
+.comentario .datos { border:0; }
+small[role='alert'] { line-height:1.6; }
+@media(max-width:640px) { :host { padding:1.25rem 0.75rem 2rem; } .panel { padding:1.15rem; } }

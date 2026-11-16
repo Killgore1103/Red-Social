@@ -1,30 +1,37 @@
-<div *ngIf="!cargando && errorCarga" role="alert">
+<div class="profile-error" *ngIf="!cargando && errorCarga" role="alert">
+  <span class="eyebrow">Murkoff / Archivo de personal</span>
   <p>No se pudo cargar el perfil.</p>
   <button type="button" (click)="ngOnInit()">Reintentar</button>
 </div>
 <section class="profile-shell" *ngIf="!cargando && !errorCarga">
   <div class="profile-card">
-    <div class="profile-cover" aria-hidden="true"></div>
+    <div class="profile-cover" aria-hidden="true">
+      <div class="corporate-signature"><span class="corporate-mark">M</span><div><strong>MURKOFF</strong><span>CORPORATION</span></div></div>
+      <span class="cover-classification">DIVISIÓN DE INVESTIGACIÓN<br>DOCUMENTACIÓN INTERNA</span>
+      <div class="cover-bottom"><span>ARCHIVO DE PERSONAL</span><span>ACCESO RESTRINGIDO</span></div>
+    </div>
+    <div class="document-strip" aria-hidden="true"><span>MRK / REGISTRO INDIVIDUAL</span><span>COPIA CONTROLADA</span></div>
 
     <div class="profile-header">
       <img [src]="usuario.imagenPerfil || '/fantasma.ico'" [alt]="usuario.nombre" class="avatar" />
 
       <div class="profile-identity">
-        <span class="eyebrow">Perfil</span>
+        <span class="eyebrow">Expediente / Mi perfil</span>
         <h1>{{ usuario.nombre }}</h1>
         <p class="username">{{ usuario.nombreUsuario }}</p>
       </div>
 
+      <span class="file-stamp" aria-hidden="true">CONFIDENCIAL<span>USO INTERNO</span></span>
     </div>
 
     <div class="profile-grid">
       <div class="panel">
-        <h2>Sobre mí</h2>
+        <h2><span class="section-number" aria-hidden="true">01</span> Sobre mí</h2>
         <p>{{ usuario.biografia }}</p>
       </div>
 
       <div class="panel">
-        <h2>Datos</h2>
+        <h2><span class="section-number" aria-hidden="true">02</span> Datos personales</h2>
         <ul>
           <li><strong>Correo:</strong> {{ usuario.correo }}</li>
           <li><strong>Fecha de nacimiento:</strong> {{ usuario.fechaNacimiento }}</li>
@@ -34,12 +41,13 @@
 
     <div class="posts-block">
       <div class="posts-title-row">
-        <h2>Últimas publicaciones</h2>
+        <h2><span class="section-number" aria-hidden="true">03</span> Últimas publicaciones</h2>
+        <span class="archive-label" aria-hidden="true">REGISTRO DE ACTIVIDAD</span>
       </div>
 
       <div class="mini-posts" *ngIf="ultimasPublicaciones.length; else sinPublicaciones">
         <article class="mini-post" *ngFor="let publicacion of ultimasPublicaciones">
-          <div>
+          <div class="mini-post-heading">
             <span class="mini-title">{{ publicacion.titulo }}</span>
             <small>{{ publicacion.fecha }}</small>
           </div>
@@ -69,13 +77,14 @@
         <p>No hay publicaciones recientes.</p>
       </ng-template>
     </div>
+    <footer class="document-footer" aria-hidden="true"><span>MURKOFF CORPORATION · ARCHIVO INTERNO</span><span class="barcode"></span><span>FIN DEL EXPEDIENTE</span></footer>
   </div>
 </section>
 
 <ng-container *ngIf="cargando">
   <section class="profile-shell">
     <div class="profile-card">
-      <p>Cargando perfil...</p>
+      <p class="loading-message" role="status">Consultando archivo de personal…</p>
     </div>
   </section>
 </ng-container>

@@ -4,6 +4,7 @@
 
 <ng-container *ngIf="publicacion && !cargando">
   <article class="panel">
+    <span class="eyebrow">Murkoff / Archivo de comunicaciones</span>
     <h1>{{ publicacion.titulo }}</h1>
     <p class="datos">{{ publicacion.autor }} · {{ publicacion.creadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
     <p class="texto">{{ publicacion.cuerpo }}</p>
