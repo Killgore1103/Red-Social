@@ -6,7 +6,7 @@ import type { SolicitanteAutenticado } from './solicitante.interface.js';
 @Injectable()
 export class SesionesService {
   constructor(private readonly jwt: JwtService) {}
-  private readonly duracionMinutos = 1;
+  private readonly duracionMinutos = 15;
   private readonly duracion = this.duracionMinutos * 60 * 1000;
   private readonly nombreCookie = 'sesionRedSocial';
 
