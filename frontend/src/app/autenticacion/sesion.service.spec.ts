@@ -37,6 +37,18 @@ describe('Sesión y renovación', () => {
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalled();
   });
 
+  it('finaliza al minuto si el backend comunica ese vencimiento, sin extenderlo al repetir una consulta', () => {
+    const venceEn = Date.now() + 60 * 1000;
+    sesion.programar(venceEn);
+    vi.advanceTimersByTime(30 * 1000);
+    sesion.programar(venceEn);
+    vi.advanceTimersByTime(30 * 1000 - 1);
+    expect(sesion.activa()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(sesion.activa()).toBe(false);
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/iniciar-sesion', { replaceUrl: true });
+  });
+
   it('renueva mediante cookie y reemplaza el contador anterior', () => {
     sesion.programar(Date.now() + 15 * 60 * 1000);
     vi.advanceTimersByTime(10 * 60 * 1000);

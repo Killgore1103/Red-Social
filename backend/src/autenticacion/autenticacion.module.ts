@@ -14,7 +14,7 @@ import { JwtModule } from '@nestjs/jwt';
       useFactory: () => {
         const secret = process.env.JWT_SECRET;
         if (!secret) throw new Error('Configurá JWT_SECRET para iniciar el backend.');
-        return { secret, signOptions: { expiresIn: '15m', algorithm: 'HS256' }, verifyOptions: { algorithms: ['HS256'] } };
+        return { secret, signOptions: { algorithm: 'HS256' }, verifyOptions: { algorithms: ['HS256'] } };
       },
     }),
   ],

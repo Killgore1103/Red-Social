@@ -48,7 +48,7 @@ let AutenticacionController = class AutenticacionController {
     }
     async refrescar(usuario, respuesta) {
         const venceEn = await this.sesionesService.refrescar(respuesta, usuario);
-        return { mensaje: 'Sesión extendida por 15 minutos.', venceEn };
+        return { mensaje: 'Sesión extendida.', venceEn };
     }
 };
 __decorate([

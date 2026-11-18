@@ -73,6 +73,6 @@ export class AutenticacionController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     const venceEn = await this.sesionesService.refrescar(respuesta, usuario);
-    return { mensaje: 'Sesión extendida por 15 minutos.', venceEn };
+    return { mensaje: 'Sesión extendida.', venceEn };
   }
 }

@@ -28,6 +28,7 @@ describe('Autenticaci?n JWT del sprint 3', () => {
       }],
     }).compile();
     app = modulo.createNestApplication();
+    Object.defineProperty(modulo.get(SesionesService), 'duracion', { value: 15 * 60 * 1000 });
     jwt = modulo.get(JwtService);
     await app.init();
   });
@@ -38,6 +39,22 @@ describe('Autenticaci?n JWT del sprint 3', () => {
   });
 
   function cookie(token: string) { return `sesionRedSocial=${token}`; }
+
+  it('usa la misma duración para JWT y cookie y rechaza el token al cumplirse un minuto', async () => {
+    Object.defineProperty(app.get(SesionesService), 'duracion', { value: 60 * 1000 });
+    const respuesta = await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion').send({}).expect(201);
+    const encabezado = respuesta.headers['set-cookie'][0];
+    expect(encabezado).toContain('Max-Age=60');
+    const token = encabezado.split(';')[0].split('=')[1];
+    const payload = jwt.verify(token);
+    expect(payload.exp - payload.iat).toBe(60);
+    expect(respuesta.body.venceEn).toBe(payload.exp * 1000);
+    vi.spyOn(Date, 'now').mockReturnValue((payload.exp - 1) * 1000);
+    await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookie(token)).expect(200);
+    vi.mocked(Date.now).mockReturnValue(payload.exp * 1000);
+    await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookie(token)).expect(401);
+    await request(app.getHttpServer()).post('/autenticacion/refrescar').set('Cookie', cookie(token)).expect(401);
+  });
 
   it.each(['registro', 'iniciar-sesion'])('%s env?a un JWT de 15 minutos con identidad y rol en cookie HttpOnly', async (ruta) => {
     const agente = request.agent(app.getHttpServer());

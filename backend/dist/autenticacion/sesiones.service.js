@@ -14,7 +14,7 @@ let SesionesService = class SesionesService {
     constructor(jwt) {
         this.jwt = jwt;
     }
-    duracionMinutos = 15;
+    duracionMinutos = 1;
     duracion = this.duracionMinutos * 60 * 1000;
     nombreCookie = 'sesionRedSocial';
     leerCookie(solicitud) {
@@ -27,7 +27,7 @@ let SesionesService = class SesionesService {
         return this.refrescar(respuesta, { sub: usuario.id, email: usuario.email, perfil: usuario.perfil });
     }
     async refrescar(respuesta, usuario) {
-        const token = await this.jwt.signAsync({ sub: usuario.sub, email: usuario.email, perfil: usuario.perfil });
+        const token = await this.jwt.signAsync({ sub: usuario.sub, email: usuario.email, perfil: usuario.perfil }, { expiresIn: this.duracion / 1000 });
         respuesta.cookie(this.nombreCookie, token, {
             httpOnly: true,
             sameSite: 'lax',
