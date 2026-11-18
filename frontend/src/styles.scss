@@ -32,4 +32,11 @@ p { line-height:1.7; overflow-wrap:anywhere; }
 .field-error,[role='alert'] { color:var(--red); font-size:0.8rem; line-height:1.6; }
 .field-error { display:block; margin-bottom:0.8rem; }
 .status-message { border-left:3px solid var(--red); padding-left:0.75rem; font-size:0.8rem; }
+.profile-editor { margin:0 1.25rem 1.5rem; padding:1.25rem; border:1px solid var(--rule); }
+.profile-editor fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1rem; }
+.profile-editor h2 { margin:0 0 1rem; }
+.profile-editor [role='alert'] { grid-column:1 / -1; }
+.profile-editor button { justify-self:start; }
+.profile-feedback { margin:0 2rem 1.5rem; }
+@media(max-width:640px) { .profile-editor fieldset { grid-template-columns:1fr; gap:0.5rem; } }
 @media(max-width:640px) { .auth-card,.composer-card,.state-card,.post-card { padding:1.15rem; } }

@@ -1,10 +1,23 @@
 import { Model } from 'mongoose';
 import { UsuarioDocument } from '../autenticacion/usuario.schema.js';
+import type { EditarPerfilDto } from './dto/editar-perfil.dto.js';
 export declare class UsuariosService {
     private readonly usuarioModel;
     constructor(usuarioModel: Model<UsuarioDocument>);
     private serializarUsuario;
     actualizarImagenPerfil(idUsuario: string, imagenPerfil: string): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
+    actualizarPerfil(idUsuario: string, dto: EditarPerfilDto): Promise<{
         id: any;
         nombre: any;
         apellido: any;

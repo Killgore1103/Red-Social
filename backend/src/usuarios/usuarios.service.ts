@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Usuario, UsuarioDocument } from '../autenticacion/usuario.schema.js';
+import type { EditarPerfilDto } from './dto/editar-perfil.dto.js';
 
 @Injectable()
 export class UsuariosService {
@@ -38,6 +39,22 @@ export class UsuariosService {
     }
 
     return this.serializarUsuario(usuario.toObject());
+  }
+
+  async actualizarPerfil(idUsuario: string, dto: EditarPerfilDto) {
+    try {
+      const usuario = await this.usuarioModel.findByIdAndUpdate(idUsuario, { $set: {
+        nombre: dto.nombre, apellido: dto.apellido, nombreUsuario: dto.nombreUsuario,
+        email: dto.email, fechaNacimiento: dto.fechaNacimiento, biografia: dto.biografia,
+      } }, { new: true, runValidators: true }).exec();
+      if (!usuario) throw new NotFoundException('No se encontró el usuario.');
+      return this.serializarUsuario(usuario.toObject());
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000) {
+        throw new ConflictException('El correo o el nombre de usuario ya está en uso.');
+      }
+      throw error;
+    }
   }
 
   async obtenerPorId(idUsuario: string) {

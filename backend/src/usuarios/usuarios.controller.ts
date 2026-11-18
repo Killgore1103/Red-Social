@@ -1,9 +1,12 @@
 import {
   Controller,
   BadRequestException,
+  Body,
   Get,
   Param,
   Post,
+  Put,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -15,10 +18,25 @@ import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interf
 import { multerConfig } from '../config/multer.config.js';
 import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { UsuariosService } from './usuarios.service.js';
+import { EditarPerfilDto } from './dto/editar-perfil.dto.js';
+import { SesionesService } from '../autenticacion/sesiones.service.js';
+import type { Response } from 'express';
 
 @Controller('usuarios')
 export class UsuariosController {
-  constructor(private readonly usuariosService: UsuariosService) {}
+  constructor(private readonly usuariosService: UsuariosService, private readonly sesionesService: SesionesService) {}
+
+  @Put('mi-perfil')
+  @UseGuards(GuardiaSesion)
+  async editarMiPerfil(
+    @Solicitante() solicitante: SolicitanteAutenticado,
+    @Body() dto: EditarPerfilDto,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const usuario = await this.usuariosService.actualizarPerfil(solicitante.sub, dto);
+    const venceEn = await this.sesionesService.crear(respuesta, usuario);
+    return { ...usuario, venceEn };
+  }
 
   @Get('mi-perfil')
   @UseGuards(GuardiaSesion)

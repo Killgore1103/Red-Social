@@ -33,7 +33,7 @@ describe('App', () => {
       .flush({}, { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-name')?.textContent).toBe('Fantasmigos');
+    expect(compiled.querySelector('.brand-name')?.textContent).toBe('Terminal');
     expect(compiled.querySelector('a[href="/registro"]')).not.toBeNull();
     expect(compiled.querySelector('a[href="/publicaciones"]')).toBeNull();
     expect(compiled.querySelector('a[href="/mi-perfil"]')).toBeNull();
