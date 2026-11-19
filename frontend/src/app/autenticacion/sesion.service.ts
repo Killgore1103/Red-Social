@@ -41,7 +41,7 @@ export class SesionService {
     if (restante <= 0) { this.finalizar(); return; }
     this.activa.set(true);
     this.comprobando.set(false);
-    this.aviso = setTimeout(() => this.mostrarAviso.set(true), Math.max(0, restante - 5 * 60 * 1000));
+    this.aviso = setTimeout(() => this.mostrarAviso.set(true), Math.max(0, restante - 1 * 60 * 1000));
     this.vencimiento = setTimeout(() => this.finalizar(), restante);
   }
 
