@@ -50,7 +50,7 @@
 
       <label>
         <span>Descripción breve</span>
-        <textarea rows="3" formControlName="biografia" placeholder="Contanos un poco sobre vos..."></textarea>
+        <textarea appAutoajustar rows="3" formControlName="biografia" placeholder="Contanos un poco sobre vos..."></textarea>
           <small class="field-error" role="alert" *ngIf="errorCampo('biografia')">{{ errorCampo('biografia') }}</small>
       </label>
 

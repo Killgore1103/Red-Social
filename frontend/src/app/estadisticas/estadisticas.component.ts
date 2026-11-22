@@ -4,13 +4,14 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { API_BASE_URL } from '../config/api';
 import { forkJoin } from 'rxjs';
+import { CantidadComentariosPipe } from '../pipes/cantidad-comentarios.pipe';
 
 interface PublicacionesPorUsuario { usuarioId: string; nombreUsuario: string; cantidad: number; }
 interface ComentariosPorDia { fecha: string; cantidad: number; }
 interface ComentariosPorPublicacion { publicacionId: string; titulo: string; cantidad: number; }
 
 @Component({
-  selector: 'app-estadisticas', standalone: true, imports: [CommonModule, ReactiveFormsModule],
+  selector: 'app-estadisticas', standalone: true, imports: [CommonModule, ReactiveFormsModule, CantidadComentariosPipe],
   templateUrl: './estadisticas.component.html', styleUrl: './estadisticas.component.scss',
 })
 export class EstadisticasComponent implements OnInit {

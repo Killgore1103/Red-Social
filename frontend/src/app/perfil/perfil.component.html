@@ -13,11 +13,11 @@
     <div class="document-strip" aria-hidden="true"><span>MRK / REGISTRO INDIVIDUAL</span><span>COPIA CONTROLADA</span></div>
 
     <div class="profile-header">
-      <img [src]="usuario.imagenPerfil || '/fantasma.ico'" [alt]="usuario.nombre" class="avatar" />
+      <img appImagenAlternativa [src]="usuario.imagenPerfil || '/fantasma.ico'" [alt]="usuario | nombreCompleto" class="avatar" />
 
       <div class="profile-identity">
         <span class="eyebrow">Expediente / Mi perfil</span>
-        <h1>{{ usuario.nombre }}</h1>
+        <h1>{{ usuario | nombreCompleto }}</h1>
         <p class="username">{{ usuario.nombreUsuario }}</p>
         <button *ngIf="!editando" type="button" (click)="editarPerfil()">Editar perfil</button>
       </div>
@@ -28,7 +28,7 @@
     <form class="profile-editor" *ngIf="editando" [formGroup]="formularioPerfil" (ngSubmit)="guardarPerfil()" novalidate aria-labelledby="editar-perfil-titulo">
       <h2 id="editar-perfil-titulo">Actualizar datos personales</h2>
       <fieldset [disabled]="guardandoPerfil">
-        <label><span>Nombre</span><input formControlName="nombre" autocomplete="given-name" />
+        <label><span>Nombre</span><input appEnfocar formControlName="nombre" autocomplete="given-name" />
           <small class="field-error" *ngIf="formularioPerfil.controls.nombre.touched && formularioPerfil.controls.nombre.invalid">Ingresá al menos 2 caracteres.</small>
         </label>
         <label><span>Apellido</span><input formControlName="apellido" autocomplete="family-name" />
@@ -43,7 +43,7 @@
         <label><span>Fecha de nacimiento</span><input type="date" formControlName="fechaNacimiento" autocomplete="bday" />
           <small class="field-error" *ngIf="formularioPerfil.controls.fechaNacimiento.touched && formularioPerfil.controls.fechaNacimiento.invalid">Ingresá tu fecha de nacimiento.</small>
         </label>
-        <label><span>Biografía</span><textarea rows="3" maxlength="160" formControlName="biografia"></textarea>
+        <label><span>Biografía</span><textarea appAutoajustar rows="3" maxlength="160" formControlName="biografia"></textarea>
           <small class="field-error" *ngIf="formularioPerfil.controls.biografia.touched && formularioPerfil.controls.biografia.invalid">Ingresá entre 1 y 160 caracteres.</small>
         </label>
         <p *ngIf="errorEdicion" role="alert">{{ errorEdicion }}</p>

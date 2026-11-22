@@ -5,6 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { Router, RouterLink } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 import { validarTexto } from '../validadores/texto';
+import { AutoajustarDirective } from '../directivas/autoajustar.directive';
 
 function validarFortalezaContrasena(control: AbstractControl) {
   const valor = control.value ?? '';
@@ -22,7 +23,7 @@ function coincidirContrasenas(group: AbstractControl) {
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AutoajustarDirective],
   host: { '[class.registro-administrativo]': 'administrativo' },
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.scss'

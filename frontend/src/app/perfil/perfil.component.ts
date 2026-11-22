@@ -4,6 +4,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { API_BASE_URL } from '../config/api';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { validarTexto } from '../validadores/texto';
+import { NombreCompletoPipe } from '../pipes/nombre-completo.pipe';
+import { EnfocarDirective } from '../directivas/enfocar.directive';
+import { ImagenAlternativaDirective } from '../directivas/imagen-alternativa.directive';
+import { AutoajustarDirective } from '../directivas/autoajustar.directive';
 
 interface ComentarioPerfil {
   autor: string;
@@ -35,7 +39,7 @@ interface UsuarioPerfilBackend {
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NombreCompletoPipe, EnfocarDirective, ImagenAlternativaDirective, AutoajustarDirective],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss'
 })

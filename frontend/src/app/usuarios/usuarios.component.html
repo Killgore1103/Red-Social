@@ -17,9 +17,9 @@
       <p *ngIf="!usuarios.length">No hay usuarios para mostrar.</p>
       <ul class="users-list">
         <li *ngFor="let usuario of usuarios">
-          <img [src]="imagen(usuario.imagenPerfil)" [alt]="'Foto de ' + usuario.nombreUsuario" />
-          <div class="identity"><h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2><p>{{ '@' + usuario.nombreUsuario }}</p><p>{{ usuario.email }}</p></div>
-          <span class="role">{{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}</span>
+          <img appImagenAlternativa [src]="imagen(usuario.imagenPerfil)" [alt]="'Foto de ' + usuario.nombreUsuario" />
+          <div class="identity"><h2>{{ usuario | nombreCompleto }}</h2><p>{{ '@' + usuario.nombreUsuario }}</p><p>{{ usuario.email }}</p></div>
+          <span class="role">{{ usuario.perfil | rolUsuario }}</span>
           <span class="role" [class.disabled-status]="usuario.habilitado === false">{{ usuario.habilitado === false ? 'Deshabilitado' : 'Habilitado' }}</span>
           <button type="button" [disabled]="cambiandoEstado" (click)="usuarioSeleccionado = usuario; errorEstado = ''">{{ usuario.habilitado === false ? 'Habilitar' : 'Deshabilitar' }}</button>
         </li>

@@ -27,7 +27,7 @@
       <p class="note">Cada barra representa un usuario; el número indica su cantidad de publicaciones.</p>
     </figure>
     <figure *ngIf="!cargando && periodoMostrado">
-      <figcaption><h2>Comentarios por día</h2><p>{{ periodoMostrado }} · {{ totalComentarios }} comentarios</p></figcaption>
+      <figcaption><h2>Comentarios por día</h2><p>{{ periodoMostrado }} · {{ totalComentarios | cantidadComentarios }}</p></figcaption>
       <p *ngIf="!totalComentarios" role="status">No hay comentarios en este período.</p>
       <div class="line-chart" aria-hidden="true">
         <span class="note">Máximo de escala: {{ maximoComentarios }} comentarios por día</span>
@@ -46,7 +46,7 @@
       </details>
     </figure>
     <figure *ngIf="!cargando && periodoMostrado">
-      <figcaption><h2>Comentarios por publicación</h2><p>{{ periodoMostrado }} · {{ totalComentariosPorPublicacion }} comentarios</p></figcaption>
+      <figcaption><h2>Comentarios por publicación</h2><p>{{ periodoMostrado }} · {{ totalComentariosPorPublicacion | cantidadComentarios }}</p></figcaption>
       <p *ngIf="!publicacionesComentadas.length">No hay publicaciones con comentarios en este período.</p>
       <div class="donut-layout" *ngIf="publicacionesComentadas.length">
         <div class="donut" [style.background]="fondoDona" aria-hidden="true"><span>{{ totalComentariosPorPublicacion }}<small>comentarios</small></span></div>

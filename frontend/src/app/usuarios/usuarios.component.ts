@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { API_BASE_URL } from '../config/api';
 import { RegistroComponent } from '../registro/registro.component';
+import { NombreCompletoPipe } from '../pipes/nombre-completo.pipe';
+import { RolUsuarioPipe } from '../pipes/rol-usuario.pipe';
+import { ImagenAlternativaDirective } from '../directivas/imagen-alternativa.directive';
 
 interface UsuarioListado {
   id: string;
@@ -16,7 +19,7 @@ interface UsuarioListado {
 }
 
 @Component({
-  selector: 'app-usuarios', standalone: true, imports: [CommonModule, RegistroComponent],
+  selector: 'app-usuarios', standalone: true, imports: [CommonModule, RegistroComponent, NombreCompletoPipe, RolUsuarioPipe, ImagenAlternativaDirective],
   templateUrl: './usuarios.component.html', styleUrl: './usuarios.component.scss',
 })
 export class UsuariosComponent implements OnInit {

@@ -5,6 +5,8 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
 import { validarTexto } from '../validadores/texto';
+import { AutoajustarDirective } from '../directivas/autoajustar.directive';
+import { EnfocarDirective } from '../directivas/enfocar.directive';
 
 interface Comentario {
   _id: string;
@@ -26,7 +28,7 @@ interface PublicacionDetalle {
 
 @Component({
   selector: 'app-publicacion-detalle', standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AutoajustarDirective, EnfocarDirective],
   templateUrl: './publicacion-detalle.component.html',
   styleUrl: './publicacion-detalle.component.scss',
 })

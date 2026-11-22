@@ -16,7 +16,7 @@
     <h2 id="comentarios-titulo">Comentarios</h2>
     <form [formGroup]="formulario" (ngSubmit)="comentar()">
       <label for="comentario-nuevo">Escribí un comentario</label>
-      <textarea id="comentario-nuevo" formControlName="texto" rows="3" maxlength="500"></textarea>
+      <textarea appAutoajustar id="comentario-nuevo" formControlName="texto" rows="3" maxlength="500"></textarea>
       <small *ngIf="formulario.controls.texto.touched && formulario.invalid" role="alert">Ingresá entre 1 y 500 caracteres, sin contar espacios de los extremos.</small>
       <button type="submit" [disabled]="guardando || cargandoComentarios">Comentar</button>
     </form>
@@ -29,7 +29,7 @@
       <button *ngIf="comentario.autorId === usuarioId && editandoId !== comentario._id" type="button" [disabled]="guardando" (click)="editar(comentario)">Editar</button>
       <form *ngIf="editandoId === comentario._id" [formGroup]="edicion" (ngSubmit)="guardarEdicion(comentario)">
         <label [for]="'editar-' + comentario._id">Editar comentario</label>
-        <textarea [id]="'editar-' + comentario._id" formControlName="texto" rows="3" maxlength="500"></textarea>
+        <textarea appEnfocar appAutoajustar [id]="'editar-' + comentario._id" formControlName="texto" rows="3" maxlength="500"></textarea>
         <small *ngIf="edicion.touched && edicion.invalid" role="alert">Ingresá entre 1 y 500 caracteres.</small>
         <div>
           <button type="submit" [disabled]="guardando">Guardar</button>
