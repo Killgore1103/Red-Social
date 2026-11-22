@@ -9,6 +9,7 @@
     <p class="datos">{{ publicacion.autor }} · {{ publicacion.creadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
     <p class="texto">{{ publicacion.cuerpo }}</p>
     <img *ngIf="publicacion.imagenUrl" [src]="publicacion.imagenUrl" [alt]="publicacion.titulo" />
+    <button *ngIf="puedeEliminar" class="delete-post" type="button" [disabled]="guardando || eliminando" (click)="confirmarEliminacion = true; errorEliminacion = ''">Eliminar publicación</button>
   </article>
 
   <section class="panel" aria-labelledby="comentarios-titulo">
@@ -41,3 +42,14 @@
     <button *ngIf="comentarios.length < total" type="button" [disabled]="cargandoComentarios || guardando" (click)="cargarComentarios()">Cargar más</button>
   </section>
 </ng-container>
+
+<div *ngIf="confirmarEliminacion" class="delete-backdrop" (keydown.escape)="!eliminando && (confirmarEliminacion = false)">
+  <section class="delete-dialog" role="dialog" aria-modal="true" aria-labelledby="eliminar-publicacion-titulo">
+    <span class="eyebrow">Murkoff / Control de publicaciones</span>
+    <h2 id="eliminar-publicacion-titulo">Eliminar publicación</h2>
+    <p>¿Confirmás eliminar «{{ publicacion?.titulo }}»? La publicación y sus comentarios dejarán de estar disponibles.</p>
+    <p *ngIf="errorEliminacion" role="alert">{{ errorEliminacion }}</p>
+    <button type="button" [disabled]="eliminando" (click)="eliminarPublicacion()">{{ eliminando ? 'Eliminando...' : 'Confirmar eliminación' }}</button>
+    <button type="button" [disabled]="eliminando" (click)="confirmarEliminacion = false">Cancelar</button>
+  </section>
+</div>

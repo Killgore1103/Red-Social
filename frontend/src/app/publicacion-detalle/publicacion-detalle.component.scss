@@ -12,4 +12,7 @@ button { justify-self:start; margin:0.3rem 0.5rem 0.3rem 0; }
 .comentario { border-top:1px solid var(--rule); margin-top:1rem; padding-top:0.6rem; }
 .comentario .datos { border:0; }
 small[role='alert'] { line-height:1.6; }
+.delete-post { background:transparent; color:var(--red); border-color:var(--red); }
+.delete-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:1rem; background:#101814dd; }
+.delete-dialog { width:min(100%,480px); background:var(--paper); padding:1.5rem; border:1px solid var(--rule); border-top:5px solid var(--red); }
 @media(max-width:640px) { :host { padding:1.25rem 0.75rem 2rem; } .panel { padding:1.15rem; } }

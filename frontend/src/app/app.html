@@ -21,6 +21,7 @@
     </ng-container>
     <button *ngIf="sesion.activa()" class="cerrar-sesion" type="button" [disabled]="sesion.cerrando() || sesion.renovando()" (click)="sesion.cerrarSesion()">{{ sesion.cerrando() ? 'Cerrando...' : 'Cerrar sesión' }}</button>
     <a *ngIf="sesion.activa() && sesion.esAdministrador()" routerLink="/dashboard/usuarios" routerLinkActive="active">Usuarios</a>
+    <a *ngIf="sesion.activa() && sesion.esAdministrador()" routerLink="/dashboard/estadisticas" routerLinkActive="active">Estadísticas</a>
   </nav>
 </header>
 

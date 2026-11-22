@@ -1,0 +1,18 @@
+:host { display:block; }
+.stats-shell { max-width:1040px; margin:auto; padding:2.5rem 1rem 4rem; }
+.stats-header { padding:1.5rem 2rem; background:var(--green); color:#e4e7dc; border:1px solid #819382; border-bottom:5px solid var(--red); }
+.stats-header .eyebrow { color:#c3ccbd; }
+.stats-header p { margin-bottom:0; font-size:0.8rem; }
+.stats-content { background:var(--paper); padding:1.5rem 2rem; border:1px solid var(--rule); box-shadow:5px 5px #101814; }
+form { display:flex; align-items:end; flex-wrap:wrap; gap:1rem; }
+label { flex:1; min-width:160px; margin:0; }
+.note { font-size:0.7rem; color:var(--muted); }
+figure { margin:1.5rem 0 0; padding-top:1rem; border-top:1px solid var(--rule); }
+figcaption p { font-size:0.8rem; }
+.bar-chart { list-style:none; padding:0; margin:1.5rem 0; }
+li { display:grid; grid-template-columns:minmax(100px,180px) minmax(0,1fr) 3ch; gap:1rem; align-items:center; padding:0.75rem 0; border-bottom:1px solid #a8ada150; font-size:0.8rem; }
+.user-label { overflow-wrap:anywhere; }
+.bar-track { display:block; height:26px; background:#cdd2c4; border-left:1px solid var(--muted); }
+.bar { display:block; height:100%; background:var(--green); box-shadow:inset -2px 0 var(--red); }
+.quantity { font-weight:bold; text-align:right; }
+@media(max-width:640px) { .stats-shell { padding:1.25rem 0.75rem 2rem; } .stats-header,.stats-content { padding:1.25rem; } li { grid-template-columns:minmax(75px,110px) minmax(0,1fr) 3ch; gap:0.6rem; } }

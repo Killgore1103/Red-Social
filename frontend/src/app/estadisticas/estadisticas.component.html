@@ -1,0 +1,30 @@
+<section class="stats-shell" aria-labelledby="estadisticas-titulo">
+  <header class="stats-header">
+    <span class="eyebrow">Murkoff / Informe de actividad</span>
+    <h1 id="estadisticas-titulo">Estadísticas</h1>
+    <p>Publicaciones realizadas por usuario</p>
+  </header>
+  <div class="stats-content">
+    <form [formGroup]="periodo" (ngSubmit)="consultar()">
+      <label><span>Desde</span><input type="date" formControlName="desde" [readOnly]="cargando" required /></label>
+      <label><span>Hasta</span><input type="date" formControlName="hasta" [readOnly]="cargando" required /></label>
+      <button type="submit" [disabled]="cargando">{{ cargando ? 'Consultando...' : 'Consultar' }}</button>
+    </form>
+    <p class="note">Se incluyen ambos días completos en UTC y las publicaciones dadas de baja lógica.</p>
+    <p *ngIf="error" role="alert">{{ error }}</p>
+    <p *ngIf="cargando" role="status">Cargando estadísticas...</p>
+    <figure *ngIf="!cargando && periodoMostrado">
+      <figcaption><h2>Publicaciones por usuario</h2><p>{{ periodoMostrado }} · {{ total }} publicaciones</p></figcaption>
+      <p *ngIf="!total" role="status">No hay publicaciones en este período.</p>
+      <p *ngIf="!datos.length">No hay usuarios para mostrar.</p>
+      <ul class="bar-chart" aria-label="Cantidad de publicaciones por usuario">
+        <li *ngFor="let usuario of datos">
+          <span class="user-label">{{ '@' + usuario.nombreUsuario }}</span>
+          <span class="bar-track" aria-hidden="true"><span class="bar" [style.width.%]="usuario.cantidad / maximo * 100"></span></span>
+          <span class="quantity">{{ usuario.cantidad }}</span>
+        </li>
+      </ul>
+      <p class="note">Cada barra representa un usuario; el número indica su cantidad de publicaciones.</p>
+    </figure>
+  </div>
+</section>

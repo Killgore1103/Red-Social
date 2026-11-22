@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { PublicacionDetalleComponent } from './publicacion-detalle.component';
 import { API_BASE_URL } from '../config/api';
 
@@ -22,10 +22,11 @@ describe('Detalle y comentarios de una publicación', () => {
       }],
     });
     fixture = TestBed.createComponent(PublicacionDetalleComponent);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne(`${API_BASE_URL}/autenticacion/mi-perfil`).flush({ id: 'yo' });
-    http.expectOne(url).flush({ titulo: 'Mi título', cuerpo: 'Mi contenido', autor: 'ana', creadoEn: '2026-01-01' });
+    http.expectOne(`${API_BASE_URL}/autenticacion/mi-perfil`).flush({ id: 'yo', perfil: 'usuario' });
+    http.expectOne(url).flush({ titulo: 'Mi título', cuerpo: 'Mi contenido', autor: 'ana', autorId: 'yo', creadoEn: '2026-01-01' });
     const pagina = http.expectOne((p) => p.url === `${url}/comentarios`);
     expect(pagina.request.params.get('limit')).toBe('5');
     pagina.flush({ comentarios: Array.from({ length: 5 }, (_, i) => comentario(i)), total: 7 });
@@ -71,5 +72,54 @@ describe('Detalle y comentarios de una publicación', () => {
     http.expectOne(`${url}/comentarios`).flush({}, { status: 500, statusText: 'Error' });
     expect(fixture.componentInstance.formulario.controls.texto.value).toBe('Un comentario nuevo');
     expect(fixture.componentInstance.guardando).toBe(false);
+  });
+
+  it('permite eliminar al autor o administrador, pero no a otro usuario común', () => {
+    const componente = fixture.componentInstance;
+    expect(fixture.nativeElement.querySelector('.delete-post')).not.toBeNull();
+    componente.usuarioId = 'otro';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.delete-post')).toBeNull();
+    componente.esAdministrador = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.delete-post')).not.toBeNull();
+  });
+
+  it('cancelar el modal no elimina la publicación', async () => {
+    fixture.nativeElement.querySelector('.delete-post').click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    const cancelar = [...fixture.nativeElement.querySelectorAll('.delete-dialog button')].find((boton: any) => boton.textContent.trim() === 'Cancelar');
+    cancelar.click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    http.expectNone(url);
+  });
+
+  it('al confirmar elimina una sola vez y vuelve al listado', () => {
+    const componente = fixture.componentInstance;
+    componente.confirmarEliminacion = true;
+    componente.eliminarPublicacion();
+    componente.eliminarPublicacion();
+    const peticion = http.expectOne(url);
+    expect(peticion.request.method).toBe('DELETE');
+    peticion.flush({ mensaje: 'Publicación eliminada.' });
+    expect(componente.publicacion).toBeUndefined();
+    expect(componente.comentarios).toHaveLength(0);
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/publicaciones');
+  });
+
+  it('conserva la publicación y permite reintentar si falla la eliminación', () => {
+    const componente = fixture.componentInstance;
+    componente.confirmarEliminacion = true;
+    componente.eliminarPublicacion();
+    http.expectOne(url).flush({}, { status: 500, statusText: 'Error' });
+    expect(componente.publicacion?.titulo).toBe('Mi título');
+    expect(componente.confirmarEliminacion).toBe(true);
+    expect(componente.eliminando).toBe(false);
+    expect(componente.errorEliminacion).toContain('No se pudo eliminar');
+    expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@ import { CargandoComponent } from './cargando/cargando.component';
 import { PublicacionDetalleComponent } from './publicacion-detalle/publicacion-detalle.component';
 import { UsuariosComponent } from './usuarios/usuarios.component';
 import { administradorGuard } from './autenticacion/administrador.guard';
+import { EstadisticasComponent } from './estadisticas/estadisticas.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/cargando', pathMatch: 'full' },
@@ -17,5 +18,6 @@ export const routes: Routes = [
   { path: 'publicaciones/:id', component: PublicacionDetalleComponent },
   { path: 'mi-perfil', component: PerfilComponent },
   { path: 'dashboard/usuarios', component: UsuariosComponent, canActivate: [administradorGuard] },
+  { path: 'dashboard/estadisticas', component: EstadisticasComponent, canActivate: [administradorGuard] },
   { path: '**', redirectTo: '/iniciar-sesion' }
 ];
