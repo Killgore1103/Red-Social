@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
@@ -31,6 +31,7 @@ let AutenticacionService = class AutenticacionService {
             nombreUsuario: usuario.nombreUsuario,
             email: usuario.email,
             perfil: usuario.perfil ?? 'usuario',
+            habilitado: usuario.habilitado !== false,
             imagenPerfil: usuario.imagenPerfil ?? null,
             creadoEn: usuario.creadoEn,
         };
@@ -81,6 +82,9 @@ let AutenticacionService = class AutenticacionService {
         if (!contrasenaValida) {
             throw new UnauthorizedException('Credenciales inválidas.');
         }
+        if (usuario.habilitado === false) {
+            throw new ForbiddenException('Tu cuenta está deshabilitada. Contactá a un administrador.');
+        }
         const usuarioGuardado = usuario.toObject();
         return {
             mensaje: 'Inicio de sesión correcto.',
@@ -93,6 +97,11 @@ let AutenticacionService = class AutenticacionService {
             throw new NotFoundException('No se encontró el usuario.');
         }
         return this.serializarUsuario(usuario.toObject());
+    }
+    async validarUsuarioHabilitado(idUsuario) {
+        const usuario = await this.usuarioModel.exists({ _id: idUsuario, habilitado: { $ne: false } });
+        if (!usuario)
+            throw new UnauthorizedException('Tu cuenta está deshabilitada o ya no está disponible.');
     }
 };
 AutenticacionService = __decorate([

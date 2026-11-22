@@ -9,20 +9,24 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Injectable } from '@nestjs/common';
 import { SesionesService } from './sesiones.service.js';
+import { AutenticacionService } from './autenticacion.service.js';
 let GuardiaSesion = class GuardiaSesion {
     sesionesService;
-    constructor(sesionesService) {
+    autenticacion;
+    constructor(sesionesService, autenticacion) {
         this.sesionesService = sesionesService;
+        this.autenticacion = autenticacion;
     }
     async canActivate(contexto) {
         const solicitud = contexto.switchToHttp().getRequest();
         solicitud.usuario = await this.sesionesService.obtenerUsuario(solicitud);
+        await this.autenticacion.validarUsuarioHabilitado(solicitud.usuario.sub);
         return true;
     }
 };
 GuardiaSesion = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [SesionesService])
+    __metadata("design:paramtypes", [SesionesService, AutenticacionService])
 ], GuardiaSesion);
 export { GuardiaSesion };
 //# sourceMappingURL=guardia-sesion.js.map

@@ -14,6 +14,7 @@ export declare class UsuariosService {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -26,6 +27,7 @@ export declare class UsuariosService {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -38,6 +40,7 @@ export declare class UsuariosService {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -51,7 +54,21 @@ export declare class UsuariosService {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }[]>;
+    cambiarHabilitacion(id: string, habilitado: boolean): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        habilitado: boolean;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
 }

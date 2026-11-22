@@ -1,6 +1,6 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { Usuario, UsuarioDocument } from '../autenticacion/usuario.schema.js';
 import type { EditarPerfilDto } from './dto/editar-perfil.dto.js';
 
@@ -22,6 +22,7 @@ export class UsuariosService {
       nombreUsuario: usuario.nombreUsuario,
       email: usuario.email,
       perfil: usuario.perfil ?? 'usuario',
+      habilitado: usuario.habilitado !== false,
       imagenPerfil: usuario.imagenPerfil ?? null,
       creadoEn: usuario.creadoEn,
     };
@@ -79,5 +80,12 @@ export class UsuariosService {
     const usuarios = await this.usuarioModel.find().select('-contrasena')
       .sort({ nombreUsuario: 1, _id: 1 }).lean().exec();
     return usuarios.map((usuario) => this.serializarUsuario(usuario));
+  }
+
+  async cambiarHabilitacion(id: string, habilitado: boolean) {
+    if (!isValidObjectId(id)) throw new BadRequestException('El ID del usuario no es válido.');
+    const usuario = await this.usuarioModel.findByIdAndUpdate(id, { $set: { habilitado } }, { new: true }).exec();
+    if (!usuario) throw new NotFoundException('No se encontró el usuario.');
+    return this.serializarUsuario(usuario.toObject());
   }
 }

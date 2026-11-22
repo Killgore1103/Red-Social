@@ -11,6 +11,7 @@ interface UsuarioListado {
   nombreUsuario: string;
   email: string;
   perfil: string;
+  habilitado?: boolean;
   imagenPerfil?: string | null;
 }
 
@@ -26,6 +27,33 @@ export class UsuariosComponent implements OnInit {
   error = '';
   creando = false;
   mensaje = '';
+  usuarioSeleccionado: UsuarioListado | null = null;
+  cambiandoEstado = false;
+  errorEstado = '';
+
+  confirmarEstado(): void {
+    if (!this.usuarioSeleccionado || this.cambiandoEstado) return;
+    const usuario = this.usuarioSeleccionado;
+    this.cambiandoEstado = true;
+    this.errorEstado = '';
+    const peticion = usuario.habilitado === false
+      ? this.http.post(`${API_BASE_URL}/usuarios/${usuario.id}/habilitar`, {})
+      : this.http.delete(`${API_BASE_URL}/usuarios/${usuario.id}`);
+    peticion.subscribe({
+      next: () => {
+        this.cambiandoEstado = false;
+        this.usuarioSeleccionado = null;
+        this.mensaje = usuario.habilitado === false ? 'Usuario habilitado.' : 'Usuario deshabilitado.';
+        this.cargar();
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.cambiandoEstado = false;
+        this.errorEstado = error.error?.message || 'No se pudo cambiar el estado. Intentá nuevamente.';
+        this.cdr.markForCheck();
+      },
+    });
+  }
 
   usuarioCreado(): void {
     this.creando = false;

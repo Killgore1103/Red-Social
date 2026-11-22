@@ -32,4 +32,29 @@ describe('Listado de usuarios', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('No hay usuarios');
   });
+
+  it.each([true, false])('confirma el cambio del usuario habilitado=%s y recarga el listado', habilitado => {
+    const componente = TestBed.createComponent(UsuariosComponent).componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    componente.usuarioSeleccionado = { id: '1', nombre: 'Ana', apellido: 'Pérez', nombreUsuario: 'ana', email: 'ana@ejemplo.com', perfil: 'usuario', habilitado };
+    componente.confirmarEstado();
+    componente.confirmarEstado();
+    const peticion = http.expectOne(`${API_BASE_URL}/usuarios/1${habilitado ? '' : '/habilitar'}`);
+    expect(peticion.request.method).toBe(habilitado ? 'DELETE' : 'POST');
+    peticion.flush({ habilitado: !habilitado });
+    http.expectOne(`${API_BASE_URL}/usuarios`).flush([]);
+    expect(componente.usuarioSeleccionado).toBeNull();
+    expect(componente.cambiandoEstado).toBe(false);
+    expect(componente.mensaje).toBe(habilitado ? 'Usuario deshabilitado.' : 'Usuario habilitado.');
+  });
+
+  it('permite reintentar si falla el cambio de estado', () => {
+    const componente = TestBed.createComponent(UsuariosComponent).componentInstance;
+    componente.usuarioSeleccionado = { id: '1', nombre: 'Ana', apellido: 'Pérez', nombreUsuario: 'ana', email: 'ana@ejemplo.com', perfil: 'usuario', habilitado: true };
+    componente.confirmarEstado();
+    TestBed.inject(HttpTestingController).expectOne(`${API_BASE_URL}/usuarios/1`).flush({}, { status: 500, statusText: 'Error' });
+    expect(componente.errorEstado).toContain('No se pudo');
+    expect(componente.usuarioSeleccionado?.habilitado).toBe(true);
+    expect(componente.cambiandoEstado).toBe(false);
+  });
 });

@@ -21,6 +21,7 @@ export declare class UsuariosController {
             nombreUsuario: any;
             email: any;
             perfil: any;
+            habilitado: boolean;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -34,9 +35,36 @@ export declare class UsuariosController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }[]>;
+    deshabilitar(id: string): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        habilitado: boolean;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
+    habilitar(id: string): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        habilitado: boolean;
+        imagenPerfil: any;
+        creadoEn: any;
+    }>;
     editarMiPerfil(solicitante: SolicitanteAutenticado, dto: EditarPerfilDto, respuesta: Response): Promise<{
         venceEn: number;
         id: any;
@@ -47,6 +75,7 @@ export declare class UsuariosController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -59,6 +88,7 @@ export declare class UsuariosController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -71,6 +101,7 @@ export declare class UsuariosController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -83,6 +114,7 @@ export declare class UsuariosController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;

@@ -16,6 +16,7 @@ let Usuario = class Usuario {
     nombreUsuario;
     email;
     perfil;
+    habilitado;
     contrasena;
     imagenPerfil;
     creadoEn;
@@ -48,6 +49,10 @@ __decorate([
     Prop({ required: true, enum: ['usuario', 'administrador'], default: 'usuario' }),
     __metadata("design:type", String)
 ], Usuario.prototype, "perfil", void 0);
+__decorate([
+    Prop({ default: true }),
+    __metadata("design:type", Boolean)
+], Usuario.prototype, "habilitado", void 0);
 __decorate([
     Prop({ required: true }),
     __metadata("design:type", String)

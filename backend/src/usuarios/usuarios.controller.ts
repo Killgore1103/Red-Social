@@ -1,5 +1,7 @@
 import {
   Controller,
+  Delete,
+  HttpCode,
   BadRequestException,
   Body,
   Get,
@@ -41,6 +43,19 @@ export class UsuariosController {
   @UseGuards(GuardiaSesion, GuardiaAdministrador)
   listarUsuarios() {
     return this.usuariosService.listarUsuarios();
+  }
+
+  @Delete(':id')
+  @UseGuards(GuardiaSesion, GuardiaAdministrador)
+  deshabilitar(@Param('id') id: string) {
+    return this.usuariosService.cambiarHabilitacion(id, false);
+  }
+
+  @Post(':id/habilitar')
+  @HttpCode(200)
+  @UseGuards(GuardiaSesion, GuardiaAdministrador)
+  habilitar(@Param('id') id: string) {
+    return this.usuariosService.cambiarHabilitacion(id, true);
   }
 
   @Put('mi-perfil')

@@ -12,4 +12,8 @@ img { width:56px; height:68px; object-fit:cover; filter:grayscale(1); border:1px
 h2 { margin:0; overflow-wrap:anywhere; }
 .identity p { font-size:0.75rem; margin:0.3rem 0 0; }
 .role { font-size:0.65rem; border:1px solid var(--rule); padding:0.5rem; text-transform:uppercase; }
+.disabled-status { color:var(--red); border-color:var(--red); }
+.state-modal-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:1rem; background:#101814dd; }
+.state-modal { width:min(100%,480px); padding:1.5rem; background:var(--paper); border:1px solid var(--rule); border-top:5px solid var(--red); }
+.state-modal button { margin:0.3rem 0.5rem 0 0; }
 @media(max-width:640px) { .users-shell { padding:1.25rem 0.75rem 2rem; } .users-header,.users-content { padding:1.25rem; } }

@@ -24,6 +24,7 @@ describe('Autenticaci?n JWT del sprint 3', () => {
           registrar: async () => ({ mensaje: 'Registro correcto.', usuario }),
           iniciarSesion: async () => ({ mensaje: 'Login correcto.', usuario }),
           obtenerPerfil: async () => usuario,
+          validarUsuarioHabilitado: async () => {},
         },
       }],
     }).compile();

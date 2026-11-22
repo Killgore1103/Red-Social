@@ -63,7 +63,7 @@ export class IniciarSesionComponent {
         this.guardando = false;
         const mensaje = error.error?.message;
         this.mensajeEstado = error.status === 401 ? 'Correo, usuario o contraseña inválidos.'
-          : error.status === 400 && mensaje ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
+          : [400, 403].includes(error.status) && mensaje ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje)
           : 'No se pudo conectar con el servidor. Intentá nuevamente.';
         this.cdr.markForCheck();
       }

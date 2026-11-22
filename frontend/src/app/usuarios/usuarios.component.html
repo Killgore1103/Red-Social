@@ -20,8 +20,22 @@
           <img [src]="imagen(usuario.imagenPerfil)" [alt]="'Foto de ' + usuario.nombreUsuario" />
           <div class="identity"><h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2><p>{{ '@' + usuario.nombreUsuario }}</p><p>{{ usuario.email }}</p></div>
           <span class="role">{{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}</span>
+          <span class="role" [class.disabled-status]="usuario.habilitado === false">{{ usuario.habilitado === false ? 'Deshabilitado' : 'Habilitado' }}</span>
+          <button type="button" [disabled]="cambiandoEstado" (click)="usuarioSeleccionado = usuario; errorEstado = ''">{{ usuario.habilitado === false ? 'Habilitar' : 'Deshabilitar' }}</button>
         </li>
       </ul>
     </ng-container>
   </div>
 </section>
+
+<div *ngIf="usuarioSeleccionado as usuario" class="state-modal-backdrop" (keydown.escape)="!cambiandoEstado && (usuarioSeleccionado = null)">
+  <section class="state-modal" role="dialog" aria-modal="true" aria-labelledby="cambiar-estado-titulo">
+    <span class="eyebrow">Murkoff / Control de acceso</span>
+    <h2 id="cambiar-estado-titulo">{{ usuario.habilitado === false ? 'Habilitar usuario' : 'Deshabilitar usuario' }}</h2>
+    <p>¿Confirmás {{ usuario.habilitado === false ? 'habilitar' : 'deshabilitar' }} a {{ '@' + usuario.nombreUsuario }}?</p>
+    <p *ngIf="usuario.habilitado !== false">No podrá iniciar sesión ni continuar utilizando una sesión abierta. Sus datos y publicaciones se conservan.</p>
+    <p *ngIf="errorEstado" role="alert">{{ errorEstado }}</p>
+    <button type="button" [disabled]="cambiandoEstado" (click)="confirmarEstado()">{{ cambiandoEstado ? 'Guardando...' : 'Confirmar' }}</button>
+    <button type="button" [disabled]="cambiandoEstado" (click)="usuarioSeleccionado = null">Cancelar</button>
+  </section>
+</div>

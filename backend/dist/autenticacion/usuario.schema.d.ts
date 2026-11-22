@@ -8,6 +8,7 @@ export declare class Usuario {
     nombreUsuario: string;
     email: string;
     perfil: 'usuario' | 'administrador';
+    habilitado: boolean;
     contrasena: string;
     imagenPerfil?: string | null;
     creadoEn: Date;
@@ -80,6 +81,15 @@ export declare const UsuarioSchema: import("mongoose").Schema<Usuario, import("m
         id: string;
     }>> | undefined;
     perfil?: import("mongoose").SchemaDefinitionProperty<"usuario" | "administrador", Usuario, import("mongoose").Document<unknown, {}, Usuario, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    habilitado?: import("mongoose").SchemaDefinitionProperty<boolean, Usuario, import("mongoose").Document<unknown, {}, Usuario, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Usuario & {
         _id: import("mongoose").Types.ObjectId;

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -29,6 +30,7 @@ export class AutenticacionService {
       nombreUsuario: usuario.nombreUsuario,
       email: usuario.email,
       perfil: usuario.perfil ?? 'usuario',
+      habilitado: usuario.habilitado !== false,
       imagenPerfil: usuario.imagenPerfil ?? null,
       creadoEn: usuario.creadoEn,
     };
@@ -91,6 +93,10 @@ export class AutenticacionService {
       throw new UnauthorizedException('Credenciales inválidas.');
     }
 
+    if (usuario.habilitado === false) {
+      throw new ForbiddenException('Tu cuenta está deshabilitada. Contactá a un administrador.');
+    }
+
     const usuarioGuardado = usuario.toObject();
 
     return {
@@ -107,5 +113,10 @@ export class AutenticacionService {
     }
 
     return this.serializarUsuario(usuario.toObject());
+  }
+
+  async validarUsuarioHabilitado(idUsuario: string): Promise<void> {
+    const usuario = await this.usuarioModel.exists({ _id: idUsuario, habilitado: { $ne: false } });
+    if (!usuario) throw new UnauthorizedException('Tu cuenta está deshabilitada o ya no está disponible.');
   }
 }

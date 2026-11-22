@@ -85,4 +85,35 @@ describe('Listado administrativo de usuarios', () => {
     expect(respuesta.body.usuario.imagenPerfil).toBe('https://res.cloudinary.com/pruebas/nuevo.png');
     expect(respuesta.headers['set-cookie']).toBeUndefined();
   });
+
+  it('protege las altas y bajas lógicas y valida el ID', async () => {
+    for (const habilitar of [false, true]) {
+      const ruta = habilitar ? '/usuarios/no-valido/habilitar' : '/usuarios/no-valido';
+      const peticion = () => habilitar ? request(app.getHttpServer()).post(ruta) : request(app.getHttpServer()).delete(ruta);
+      await peticion().expect(401);
+      await peticion().set('Cookie', cookieUsuario).expect(403);
+      await peticion().set('Cookie', cookieAdmin).expect(400);
+    }
+    await request(app.getHttpServer()).delete('/usuarios/000000000000000000000000').set('Cookie', cookieAdmin).expect(404);
+  });
+
+  it('deshabilita sin borrar datos, bloquea login y JWT existentes y permite rehabilitar', async () => {
+    const perfil = await request(app.getHttpServer()).get('/usuarios/mi-perfil').set('Cookie', cookieUsuario).expect(200);
+    const id = perfil.body.id;
+    const baja = await request(app.getHttpServer()).delete(`/usuarios/${id}`).set('Cookie', cookieAdmin).expect(200);
+    expect(baja.body).toMatchObject({ id, habilitado: false, nombreUsuario: 'usuario' });
+    expect(baja.body).not.toHaveProperty('contrasena');
+    const login = await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion')
+      .send({ nombreUsuario: 'usuario', contrasena: 'Clave1234' }).expect(403);
+    expect(login.body.message).toContain('deshabilitada');
+    await request(app.getHttpServer()).get('/publicaciones').set('Cookie', cookieUsuario).expect(401);
+    await request(app.getHttpServer()).post('/autenticacion/refrescar').set('Cookie', cookieUsuario).expect(401);
+    await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookieUsuario).expect(401);
+    const listado = await request(app.getHttpServer()).get('/usuarios').set('Cookie', cookieAdmin).expect(200);
+    expect(listado.body.find((usuario: any) => usuario.id === id).habilitado).toBe(false);
+    const alta = await request(app.getHttpServer()).post(`/usuarios/${id}/habilitar`).set('Cookie', cookieAdmin).expect(200);
+    expect(alta.body).toMatchObject({ id, habilitado: true, nombreUsuario: 'usuario' });
+    await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion')
+      .send({ nombreUsuario: 'usuario', contrasena: 'Clave1234' }).expect(201);
+  });
 });

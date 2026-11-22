@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, BadRequestException, Body, Get, Param, Post, Put, Res, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { Controller, Delete, HttpCode, BadRequestException, Body, Get, Param, Post, Put, Res, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
@@ -36,6 +36,12 @@ let UsuariosController = class UsuariosController {
     }
     listarUsuarios() {
         return this.usuariosService.listarUsuarios();
+    }
+    deshabilitar(id) {
+        return this.usuariosService.cambiarHabilitacion(id, false);
+    }
+    habilitar(id) {
+        return this.usuariosService.cambiarHabilitacion(id, true);
     }
     async editarMiPerfil(solicitante, dto, respuesta) {
         const usuario = await this.usuariosService.actualizarPerfil(solicitante.sub, dto);
@@ -72,6 +78,23 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], UsuariosController.prototype, "listarUsuarios", null);
+__decorate([
+    Delete(':id'),
+    UseGuards(GuardiaSesion, GuardiaAdministrador),
+    __param(0, Param('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], UsuariosController.prototype, "deshabilitar", null);
+__decorate([
+    Post(':id/habilitar'),
+    HttpCode(200),
+    UseGuards(GuardiaSesion, GuardiaAdministrador),
+    __param(0, Param('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], UsuariosController.prototype, "habilitar", null);
 __decorate([
     Put('mi-perfil'),
     UseGuards(GuardiaSesion),

@@ -26,6 +26,9 @@ export class Usuario {
   @Prop({ required: true, enum: ['usuario', 'administrador'], default: 'usuario' })
   perfil!: 'usuario' | 'administrador';
 
+  @Prop({ default: true })
+  habilitado!: boolean;
+
   @Prop({ required: true })
   contrasena!: string;
 

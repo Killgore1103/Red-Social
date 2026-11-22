@@ -20,6 +20,7 @@ export declare class AutenticacionController {
             nombreUsuario: any;
             email: any;
             perfil: any;
+            habilitado: boolean;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -36,6 +37,7 @@ export declare class AutenticacionController {
             nombreUsuario: any;
             email: any;
             perfil: any;
+            habilitado: boolean;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -50,6 +52,7 @@ export declare class AutenticacionController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
@@ -66,6 +69,7 @@ export declare class AutenticacionController {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;

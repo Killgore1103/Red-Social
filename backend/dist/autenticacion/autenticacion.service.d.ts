@@ -17,6 +17,7 @@ export declare class AutenticacionService {
             nombreUsuario: any;
             email: any;
             perfil: any;
+            habilitado: boolean;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -32,6 +33,7 @@ export declare class AutenticacionService {
             nombreUsuario: any;
             email: any;
             perfil: any;
+            habilitado: boolean;
             imagenPerfil: any;
             creadoEn: any;
         };
@@ -45,7 +47,9 @@ export declare class AutenticacionService {
         nombreUsuario: any;
         email: any;
         perfil: any;
+        habilitado: boolean;
         imagenPerfil: any;
         creadoEn: any;
     }>;
+    validarUsuarioHabilitado(idUsuario: string): Promise<void>;
 }
