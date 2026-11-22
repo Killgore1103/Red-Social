@@ -27,7 +27,7 @@ describe('Listado de usuarios', () => {
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(`${API_BASE_URL}/usuarios`).flush({}, { status: 500, statusText: 'Error' });
     await fixture.whenStable();
-    fixture.nativeElement.querySelector('button').click();
+    fixture.nativeElement.querySelector('[role="alert"] button').click();
     http.expectOne(`${API_BASE_URL}/usuarios`).flush([]);
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('No hay usuarios');

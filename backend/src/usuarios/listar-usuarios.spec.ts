@@ -1,8 +1,11 @@
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { AppModule } from '../app.module.js';
+import { v2 as cloudinary } from 'cloudinary';
+
+vi.mock('cloudinary', () => ({ v2: { config: vi.fn(), uploader: { upload_stream: vi.fn(), destroy: vi.fn() } } }));
 
 describe('Listado administrativo de usuarios', () => {
   let mongo: MongoMemoryServer;
@@ -15,6 +18,7 @@ describe('Listado administrativo de usuarios', () => {
     vi.stubEnv('JWT_SECRET', 'clave-para-listado-de-usuarios');
     const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = modulo.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
     for (const perfil of ['usuario', 'administrador']) {
       const respuesta = await request(app.getHttpServer()).post('/autenticacion/registro').send({
@@ -42,5 +46,43 @@ describe('Listado administrativo de usuarios', () => {
       expect(usuario).toHaveProperty('id');
       expect(usuario).toHaveProperty('perfil');
     }
+  });
+
+  const nuevosDatos = { nombre: 'Luis', apellido: 'Pérez', fechaNacimiento: '2000-01-02', biografia: 'Usuario nuevo', contrasena: 'Clave1234' };
+
+  it('solo permite crear cuentas con sesión de administrador y valida los datos', async () => {
+    await request(app.getHttpServer()).post('/usuarios').send({}).expect(401);
+    await request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieUsuario).send({}).expect(403);
+    await request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieAdmin).send({}).expect(400);
+    await request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieAdmin)
+      .send({ ...nuevosDatos, nombreUsuario: 'nuevo', email: 'nuevo@ejemplo.com', perfil: 'inventado' }).expect(400);
+  });
+
+  it.each(['usuario', 'administrador'])('crea una cuenta de rol %s conservando la sesión original', async perfil => {
+    const datos = { ...nuevosDatos, nombreUsuario: `nuevo-${perfil}`, email: `nuevo-${perfil}@ejemplo.com`, perfil };
+    const respuesta = await request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieAdmin).send(datos).expect(201);
+    expect(respuesta.headers['set-cookie']).toBeUndefined();
+    expect(respuesta.body.usuario.perfil).toBe(perfil);
+    expect(respuesta.body.usuario).not.toHaveProperty('contrasena');
+    const autorizacion = await request(app.getHttpServer()).post('/autenticacion/autorizar').set('Cookie', cookieAdmin).expect(200);
+    expect(autorizacion.body.nombreUsuario).toBe('administrador');
+    const login = await request(app.getHttpServer()).post('/autenticacion/iniciar-sesion').send({ nombreUsuario: datos.nombreUsuario, contrasena: datos.contrasena }).expect(201);
+    expect(login.body.usuario.nombreUsuario).toBe(datos.nombreUsuario);
+    await request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieAdmin).send(datos).expect(409);
+  });
+
+  it('recibe foto y datos en una petición y guarda la URL de Cloudinary en el nuevo usuario', async () => {
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', 'pruebas');
+    vi.stubEnv('CLOUDINARY_API_KEY', 'clave');
+    vi.stubEnv('CLOUDINARY_API_SECRET', 'secreto');
+    vi.mocked(cloudinary.uploader.upload_stream).mockImplementation(((_opciones: unknown, callback: any) => ({
+      end: () => callback(undefined, { public_id: 'red-social/nuevo', secure_url: 'https://res.cloudinary.com/pruebas/nuevo.png' }),
+    })) as any);
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf1sAAAAASUVORK5CYII=', 'base64');
+    let peticion = request(app.getHttpServer()).post('/usuarios').set('Cookie', cookieAdmin);
+    for (const [campo, valor] of Object.entries({ ...nuevosDatos, nombreUsuario: 'con-foto', email: 'foto@ejemplo.com', perfil: 'usuario' })) peticion = peticion.field(campo, valor);
+    const respuesta = await peticion.attach('imagen', png, { filename: 'foto.png', contentType: 'image/png' }).expect(201);
+    expect(respuesta.body.usuario.imagenPerfil).toBe('https://res.cloudinary.com/pruebas/nuevo.png');
+    expect(respuesta.headers['set-cookie']).toBeUndefined();
   });
 });

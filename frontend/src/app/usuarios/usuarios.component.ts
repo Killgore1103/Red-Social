@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { API_BASE_URL } from '../config/api';
+import { RegistroComponent } from '../registro/registro.component';
 
 interface UsuarioListado {
   id: string;
@@ -14,7 +15,7 @@ interface UsuarioListado {
 }
 
 @Component({
-  selector: 'app-usuarios', standalone: true, imports: [CommonModule],
+  selector: 'app-usuarios', standalone: true, imports: [CommonModule, RegistroComponent],
   templateUrl: './usuarios.component.html', styleUrl: './usuarios.component.scss',
 })
 export class UsuariosComponent implements OnInit {
@@ -23,6 +24,14 @@ export class UsuariosComponent implements OnInit {
   usuarios: UsuarioListado[] = [];
   cargando = false;
   error = '';
+  creando = false;
+  mensaje = '';
+
+  usuarioCreado(): void {
+    this.creando = false;
+    this.mensaje = 'Usuario creado correctamente.';
+    this.cargar();
+  }
 
   ngOnInit(): void { this.cargar(); }
 

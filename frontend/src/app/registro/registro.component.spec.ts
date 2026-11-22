@@ -64,4 +64,32 @@ describe('Mensajes y reintentos del registro', () => {
     http.expectOne(`${API_BASE_URL}/usuarios/mi-perfil/imagen`).flush({});
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/mi-perfil');
   });
+
+  it('en modo administrativo envía datos y foto a usuarios sin cambiar de pantalla', () => {
+    componente.administrativo = true;
+    componente.formularioRegistro.controls.perfil.setValue('administrador');
+    componente.imagenPerfilSeleccionada = new File(['imagen'], 'foto.png', { type: 'image/png' });
+    const creado = vi.spyOn(componente.usuarioCreado, 'emit');
+    componente.onSubmit();
+    componente.onSubmit();
+    const peticion = http.expectOne(`${API_BASE_URL}/usuarios`);
+    const datos = peticion.request.body as FormData;
+    expect(datos.get('perfil')).toBe('administrador');
+    expect(datos.get('email')).toBe('ana@ejemplo.com');
+    expect(datos.has('repetirContrasena')).toBe(false);
+    expect(datos.get('imagen')).toBeInstanceOf(File);
+    peticion.flush({ mensaje: 'Usuario creado.', usuario: { perfil: 'administrador' } });
+    expect(creado).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
+    http.expectNone(`${API_BASE_URL}/usuarios/mi-perfil/imagen`);
+  });
+
+  it('conserva los datos al rechazar un usuario duplicado desde el dashboard', () => {
+    componente.administrativo = true;
+    componente.onSubmit();
+    http.expectOne(`${API_BASE_URL}/usuarios`).flush({ message: 'Usuario duplicado.' }, { status: 409, statusText: 'Conflict' });
+    expect(componente.formularioRegistro.controls.nombre.value).toBe('Ana');
+    expect(componente.guardando).toBe(false);
+    expect(componente.mensajeEstado).toBe('Usuario duplicado.');
+  });
 });

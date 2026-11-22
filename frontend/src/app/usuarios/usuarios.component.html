@@ -5,6 +5,9 @@
     <p>Listado de cuentas registradas · Acceso exclusivo para administradores</p>
   </header>
   <div class="users-content">
+    <button *ngIf="!creando" type="button" (click)="creando = true; mensaje = ''">Crear usuario</button>
+    <p *ngIf="mensaje" role="status">{{ mensaje }}</p>
+    <app-registro *ngIf="creando" [administrativo]="true" (usuarioCreado)="usuarioCreado()" (cancelar)="creando = false" />
     <p *ngIf="cargando" role="status">Consultando archivo de usuarios...</p>
     <div *ngIf="error" role="alert">
       <p>{{ error }}</p><button type="button" (click)="cargar()">Reintentar</button>

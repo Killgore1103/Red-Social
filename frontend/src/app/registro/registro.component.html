@@ -2,7 +2,7 @@
   <div class="auth-card wide-card">
     <div class="auth-header">
       <span class="eyebrow">Archivo de personal / Nueva incorporación</span>
-      <h1>Crear cuenta</h1>
+      <h1>{{ administrativo ? 'Crear usuario' : 'Crear cuenta' }}</h1>
     </div>
 
     <form [formGroup]="formularioRegistro" (ngSubmit)="onSubmit()" novalidate>
@@ -80,7 +80,8 @@
       </fieldset>
 
       <p class="field-error" role="alert" *ngIf="errorImagen">{{ errorImagen }}</p>
-      <button type="submit" class="primary-button" [disabled]="guardando || !!errorImagen">{{ guardando ? 'Guardando...' : cuentaCreada ? 'Reintentar foto' : 'Registrarme' }}</button>
+      <button type="submit" class="primary-button" [disabled]="guardando || !!errorImagen">{{ guardando ? 'Guardando...' : administrativo ? 'Crear usuario' : cuentaCreada ? 'Reintentar foto' : 'Registrarme' }}</button>
+      <button *ngIf="administrativo" type="button" (click)="cancelar.emit()">Cancelar</button>
       <a *ngIf="cuentaCreada" routerLink="/mi-perfil">Ir a mi perfil</a>
       </fieldset>
     </form>
@@ -89,7 +90,7 @@
       {{ mensajeEstado }}
     </p>
 
-    <div class="auth-footer">
+    <div class="auth-footer" *ngIf="!administrativo">
       <span>¿Ya tenés una cuenta?</span>
       <a routerLink="/iniciar-sesion">Iniciá sesión</a>
     </div>

@@ -22,10 +22,20 @@ import { UsuariosService } from './usuarios.service.js';
 import { EditarPerfilDto } from './dto/editar-perfil.dto.js';
 import { SesionesService } from '../autenticacion/sesiones.service.js';
 import type { Response } from 'express';
+import { AutenticacionService } from '../autenticacion/autenticacion.service.js';
+import { RegistroDto } from '../autenticacion/dto/registro.dto.js';
 
 @Controller('usuarios')
 export class UsuariosController {
-  constructor(private readonly usuariosService: UsuariosService, private readonly sesionesService: SesionesService) {}
+  constructor(private readonly usuariosService: UsuariosService, private readonly sesionesService: SesionesService,
+    private readonly autenticacion: AutenticacionService) {}
+
+  @Post()
+  @UseGuards(GuardiaSesion, GuardiaAdministrador)
+  @UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor)
+  crearUsuario(@Body() dto: RegistroDto, @UploadedFile() archivo?: Express.Multer.File) {
+    return this.autenticacion.registrar({ ...dto, imagenPerfil: archivo?.path ?? dto.imagenPerfil });
+  }
 
   @Get()
   @UseGuards(GuardiaSesion, GuardiaAdministrador)

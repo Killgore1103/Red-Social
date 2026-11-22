@@ -1,5 +1,7 @@
 ﻿.wide-card { width:min(100%,760px); }
 .two-columns { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+:host(.registro-administrativo) .auth-shell { min-height:0; padding:1.5rem 0; }
+:host(.registro-administrativo) .auth-card { width:100%; box-shadow:none; }
 .selector-perfil { padding:1rem; border:1px solid var(--rule); margin:0.5rem 0 1.25rem; }
 .selector-perfil label { flex-direction:row; align-items:center; margin:0.6rem 0; }
 .selector-perfil legend { text-transform:uppercase; padding:0 0.4rem; }

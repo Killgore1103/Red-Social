@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { API_BASE_URL } from '../config/api';
@@ -23,10 +23,14 @@ function coincidirContrasenas(group: AbstractControl) {
   selector: 'app-registro',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  host: { '[class.registro-administrativo]': 'administrativo' },
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.scss'
 })
 export class RegistroComponent {
+  @Input() administrativo = false;
+  @Output() usuarioCreado = new EventEmitter<void>();
+  @Output() cancelar = new EventEmitter<void>();
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -122,6 +126,27 @@ export class RegistroComponent {
     const datos = this.formularioRegistro.getRawValue();
     this.guardando = true;
     this.mensajeEstado = '';
+
+    if (this.administrativo) {
+      const formulario = new FormData();
+      const { repetirContrasena, correo, ...campos } = datos;
+      for (const [clave, valor] of Object.entries({ ...campos, email: correo })) formulario.append(clave, valor);
+      if (this.imagenPerfilSeleccionada) formulario.append('imagen', this.imagenPerfilSeleccionada);
+      this.http.post(`${API_BASE_URL}/usuarios`, formulario).subscribe({
+        next: () => {
+          this.guardando = false;
+          this.usuarioCreado.emit();
+          this.cdr.markForCheck();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.guardando = false;
+          const mensaje = error.error?.message;
+          this.mensajeEstado = mensaje ? (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje) : 'No se pudo crear el usuario. Intentá nuevamente.';
+          this.cdr.markForCheck();
+        },
+      });
+      return;
+    }
 
     this.http.post<{ mensaje: string }>(`${API_BASE_URL}/autenticacion/registro`, {
       nombre: datos.nombre.trim(),

@@ -20,12 +20,19 @@ import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { UsuariosService } from './usuarios.service.js';
 import { EditarPerfilDto } from './dto/editar-perfil.dto.js';
 import { SesionesService } from '../autenticacion/sesiones.service.js';
+import { AutenticacionService } from '../autenticacion/autenticacion.service.js';
+import { RegistroDto } from '../autenticacion/dto/registro.dto.js';
 let UsuariosController = class UsuariosController {
     usuariosService;
     sesionesService;
-    constructor(usuariosService, sesionesService) {
+    autenticacion;
+    constructor(usuariosService, sesionesService, autenticacion) {
         this.usuariosService = usuariosService;
         this.sesionesService = sesionesService;
+        this.autenticacion = autenticacion;
+    }
+    crearUsuario(dto, archivo) {
+        return this.autenticacion.registrar({ ...dto, imagenPerfil: archivo?.path ?? dto.imagenPerfil });
     }
     listarUsuarios() {
         return this.usuariosService.listarUsuarios();
@@ -48,6 +55,16 @@ let UsuariosController = class UsuariosController {
         return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
     }
 };
+__decorate([
+    Post(),
+    UseGuards(GuardiaSesion, GuardiaAdministrador),
+    UseInterceptors(FileInterceptor('imagen', multerConfig), ImagenInterceptor),
+    __param(0, Body()),
+    __param(1, UploadedFile()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [RegistroDto, Object]),
+    __metadata("design:returntype", void 0)
+], UsuariosController.prototype, "crearUsuario", null);
 __decorate([
     Get(),
     UseGuards(GuardiaSesion, GuardiaAdministrador),
@@ -93,7 +110,8 @@ __decorate([
 ], UsuariosController.prototype, "actualizarImagenPerfil", null);
 UsuariosController = __decorate([
     Controller('usuarios'),
-    __metadata("design:paramtypes", [UsuariosService, SesionesService])
+    __metadata("design:paramtypes", [UsuariosService, SesionesService,
+        AutenticacionService])
 ], UsuariosController);
 export { UsuariosController };
 //# sourceMappingURL=usuarios.controller.js.map

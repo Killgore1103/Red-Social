@@ -68,4 +68,13 @@ describe('Sesión y renovación', () => {
     http.expectOne(`${API_BASE_URL}/${ruta}`).flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledTimes(ruta === 'publicaciones' ? 1 : 0);
   });
+
+  it('crear un usuario común no cambia el rol de la sesión administrativa', () => {
+    sesion.programar(Date.now() + 900000);
+    sesion.esAdministrador.set(true);
+    TestBed.inject(HttpClient).post(`${API_BASE_URL}/usuarios`, {}).subscribe();
+    http.expectOne(`${API_BASE_URL}/usuarios`).flush({ usuario: { perfil: 'usuario' } });
+    expect(sesion.activa()).toBe(true);
+    expect(sesion.esAdministrador()).toBe(true);
+  });
 });
