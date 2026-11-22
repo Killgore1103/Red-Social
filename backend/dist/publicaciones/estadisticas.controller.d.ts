@@ -8,4 +8,13 @@ export declare class EstadisticasController {
         nombreUsuario: any;
         cantidad: number;
     }[]>;
+    comentariosPorDia(periodo: PeriodoEstadisticasDto): Promise<{
+        fecha: string;
+        cantidad: number;
+    }[]>;
+    comentariosPorPublicacion(periodo: PeriodoEstadisticasDto): Promise<{
+        publicacionId: string;
+        titulo: string;
+        cantidad: number;
+    }[]>;
 }

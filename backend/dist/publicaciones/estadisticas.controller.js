@@ -23,6 +23,12 @@ let EstadisticasController = class EstadisticasController {
     publicacionesPorUsuario(periodo) {
         return this.estadisticas.publicacionesPorUsuario(periodo.desde, periodo.hasta);
     }
+    comentariosPorDia(periodo) {
+        return this.estadisticas.comentariosPorDia(periodo.desde, periodo.hasta);
+    }
+    comentariosPorPublicacion(periodo) {
+        return this.estadisticas.comentariosPorPublicacion(periodo.desde, periodo.hasta);
+    }
 };
 __decorate([
     Get('publicaciones-por-usuario'),
@@ -31,6 +37,20 @@ __decorate([
     __metadata("design:paramtypes", [PeriodoEstadisticasDto]),
     __metadata("design:returntype", void 0)
 ], EstadisticasController.prototype, "publicacionesPorUsuario", null);
+__decorate([
+    Get('comentarios-por-dia'),
+    __param(0, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [PeriodoEstadisticasDto]),
+    __metadata("design:returntype", void 0)
+], EstadisticasController.prototype, "comentariosPorDia", null);
+__decorate([
+    Get('comentarios-por-publicacion'),
+    __param(0, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [PeriodoEstadisticasDto]),
+    __metadata("design:returntype", void 0)
+], EstadisticasController.prototype, "comentariosPorPublicacion", null);
 EstadisticasController = __decorate([
     Controller('estadisticas'),
     UseGuards(GuardiaSesion, GuardiaAdministrador),

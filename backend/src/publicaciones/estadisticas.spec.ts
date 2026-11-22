@@ -37,6 +37,12 @@ describe('Estadísticas de publicaciones por usuario', () => {
     ] as const) {
       await publicaciones.create({ titulo: 'Prueba', cuerpo: 'Contenido de prueba', autorId, autorEmail: 'usuario@ejemplo.com', creadoEn: new Date(fecha), eliminada });
     }
+    const comentario = (fecha: string) => ({ autor: 'usuario', autorId, texto: 'Comentario de prueba', creadoEn: new Date(fecha) });
+    await publicaciones.updateOne({ creadoEn: new Date('2026-11-09T23:59:59.999Z') }, { $set: { comentarios: [
+      comentario('2026-11-09T23:59:59.999Z'), comentario('2026-11-10T00:00:00.000Z'),
+      comentario('2026-11-10T23:59:59.999Z'), comentario('2026-11-12T00:00:00.000Z'),
+    ] } });
+    await publicaciones.updateOne({ eliminada: true }, { $set: { comentarios: [comentario('2026-11-10T12:00:00.000Z')] } });
   }, 30000);
   afterAll(async () => { await app?.close(); await mongo?.stop(); vi.unstubAllEnvs(); });
 
@@ -65,5 +71,34 @@ describe('Estadísticas de publicaciones por usuario', () => {
     const respuesta = await request(app.getHttpServer()).get(ruta).set('Cookie', admin).query({ desde: '2020-01-01', hasta: '2020-01-31' }).expect(200);
     expect(respuesta.body.every((fila: any) => fila.cantidad === 0)).toBe(true);
     expect(respuesta.body).toHaveLength(2);
+  });
+
+  it.each(['comentarios-por-dia', 'comentarios-por-publicacion'])('protege y valida el período de %s', async grafico => {
+    const url = `/estadisticas/${grafico}`;
+    await request(app.getHttpServer()).get(url).expect(401);
+    await request(app.getHttpServer()).get(url).set('Cookie', usuario).expect(403);
+    await request(app.getHttpServer()).get(url).set('Cookie', admin).expect(400);
+    await request(app.getHttpServer()).get(url).set('Cookie', admin).query({ desde: '2026-11-12', hasta: '2026-11-10' }).expect(400);
+  });
+
+  it('cuenta comentarios por su fecha e incluye los días sin actividad', async () => {
+    const respuesta = await request(app.getHttpServer()).get('/estadisticas/comentarios-por-dia').set('Cookie', admin)
+      .query({ desde: '2026-11-10', hasta: '2026-11-11' }).expect(200);
+    expect(respuesta.body).toEqual([{ fecha: '2026-11-10', cantidad: 3 }, { fecha: '2026-11-11', cantidad: 0 }]);
+  });
+
+  it('distribuye comentarios por publicación incluyendo publicaciones anteriores y dadas de baja', async () => {
+    const respuesta = await request(app.getHttpServer()).get('/estadisticas/comentarios-por-publicacion').set('Cookie', admin)
+      .query({ desde: '2026-11-10', hasta: '2026-11-10' }).expect(200);
+    expect(respuesta.body.map((fila: any) => fila.cantidad)).toEqual([2, 1]);
+    expect(respuesta.body.every((fila: any) => fila.publicacionId && fila.titulo)).toBe(true);
+  });
+
+  it('devuelve días en cero y distribución vacía cuando no hay comentarios', async () => {
+    const consulta = { desde: '2020-01-01', hasta: '2020-01-01' };
+    const dias = await request(app.getHttpServer()).get('/estadisticas/comentarios-por-dia').set('Cookie', admin).query(consulta).expect(200);
+    expect(dias.body).toEqual([{ fecha: '2020-01-01', cantidad: 0 }]);
+    const publicaciones = await request(app.getHttpServer()).get('/estadisticas/comentarios-por-publicacion').set('Cookie', admin).query(consulta).expect(200);
+    expect(publicaciones.body).toEqual([]);
   });
 });

@@ -3,8 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { API_BASE_URL } from '../config/api';
+import { forkJoin } from 'rxjs';
 
 interface PublicacionesPorUsuario { usuarioId: string; nombreUsuario: string; cantidad: number; }
+interface ComentariosPorDia { fecha: string; cantidad: number; }
+interface ComentariosPorPublicacion { publicacionId: string; titulo: string; cantidad: number; }
 
 @Component({
   selector: 'app-estadisticas', standalone: true, imports: [CommonModule, ReactiveFormsModule],
@@ -26,6 +29,14 @@ export class EstadisticasComponent implements OnInit {
   total = 0;
   maximo = 1;
   periodoMostrado = '';
+  dias: ComentariosPorDia[] = [];
+  publicacionesComentadas: Array<ComentariosPorPublicacion & { color: string }> = [];
+  totalComentarios = 0;
+  totalComentariosPorPublicacion = 0;
+  maximoComentarios = 1;
+  puntosLinea = '';
+  fondoDona = '';
+  readonly colores = ['#293a32', '#8b2b28', '#89743d', '#4f7473', '#75617d', '#ab613e', '#607c43', '#536189'];
 
   ngOnInit(): void { this.consultar(); }
 
@@ -41,11 +52,30 @@ export class EstadisticasComponent implements OnInit {
     this.error = '';
     this.datos = [];
     this.periodoMostrado = '';
-    this.http.get<PublicacionesPorUsuario[]>(`${API_BASE_URL}/estadisticas/publicaciones-por-usuario`, { params: { desde, hasta } }).subscribe({
-      next: datos => {
+    const params = { desde, hasta };
+    forkJoin({
+      publicaciones: this.http.get<PublicacionesPorUsuario[]>(`${API_BASE_URL}/estadisticas/publicaciones-por-usuario`, { params }),
+      dias: this.http.get<ComentariosPorDia[]>(`${API_BASE_URL}/estadisticas/comentarios-por-dia`, { params }),
+      comentarios: this.http.get<ComentariosPorPublicacion[]>(`${API_BASE_URL}/estadisticas/comentarios-por-publicacion`, { params }),
+    }).subscribe({
+      next: ({ publicaciones: datos, dias, comentarios }) => {
         this.datos = datos;
         this.total = datos.reduce((suma, usuario) => suma + usuario.cantidad, 0);
         this.maximo = Math.max(1, ...datos.map(usuario => usuario.cantidad));
+        this.dias = dias;
+        this.totalComentarios = dias.reduce((suma, dia) => suma + dia.cantidad, 0);
+        this.maximoComentarios = Math.max(1, ...dias.map(dia => dia.cantidad));
+        this.puntosLinea = dias.map((dia, indice) => `${dias.length === 1 ? 300 : 30 + indice / (dias.length - 1) * 540},${180 - dia.cantidad / this.maximoComentarios * 150}`).join(' ');
+        this.publicacionesComentadas = comentarios.map((publicacion, indice) => ({ ...publicacion, color: this.colores[indice % this.colores.length] }));
+        this.totalComentariosPorPublicacion = comentarios.reduce((suma, publicacion) => suma + publicacion.cantidad, 0);
+        let acumulado = 0;
+        const segmentos = this.publicacionesComentadas.map(publicacion => {
+          const desde = acumulado / this.totalComentariosPorPublicacion * 100;
+          acumulado += publicacion.cantidad;
+          const hasta = acumulado / this.totalComentariosPorPublicacion * 100;
+          return `${publicacion.color} ${desde}% ${hasta}%`;
+        });
+        this.fondoDona = this.totalComentariosPorPublicacion ? `conic-gradient(${segmentos.join(',')})` : '#cdd2c4';
         this.periodoMostrado = `${desde.split('-').reverse().join('/')} — ${hasta.split('-').reverse().join('/')}`;
         this.cargando = false;
         this.cdr.markForCheck();

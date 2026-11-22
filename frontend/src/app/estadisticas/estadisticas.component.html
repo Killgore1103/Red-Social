@@ -2,7 +2,7 @@
   <header class="stats-header">
     <span class="eyebrow">Murkoff / Informe de actividad</span>
     <h1 id="estadisticas-titulo">Estadísticas</h1>
-    <p>Publicaciones realizadas por usuario</p>
+    <p>Publicaciones y comentarios · Actividad en el período seleccionado</p>
   </header>
   <div class="stats-content">
     <form [formGroup]="periodo" (ngSubmit)="consultar()">
@@ -25,6 +25,39 @@
         </li>
       </ul>
       <p class="note">Cada barra representa un usuario; el número indica su cantidad de publicaciones.</p>
+    </figure>
+    <figure *ngIf="!cargando && periodoMostrado">
+      <figcaption><h2>Comentarios por día</h2><p>{{ periodoMostrado }} · {{ totalComentarios }} comentarios</p></figcaption>
+      <p *ngIf="!totalComentarios" role="status">No hay comentarios en este período.</p>
+      <div class="line-chart" aria-hidden="true">
+        <span class="note">Máximo de escala: {{ maximoComentarios }} comentarios por día</span>
+        <svg viewBox="0 0 600 210" focusable="false">
+          <path d="M30 25 V180 H570" class="axis" />
+          <polyline [attr.points]="puntosLinea" class="trend" />
+          <circle *ngIf="dias.length === 1" cx="300" [attr.cy]="180 - dias[0].cantidad / maximoComentarios * 150" r="4" class="single-point" />
+          <text x="30" y="202">{{ dias[0]?.fecha }}</text>
+          <text x="570" y="202" text-anchor="end">{{ dias[dias.length - 1]?.fecha }}</text>
+        </svg>
+      </div>
+      <details><summary>Ver cantidades por día</summary>
+        <div class="daily-data"><table><caption>Comentarios realizados por fecha UTC</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Comentarios</th></tr></thead><tbody>
+          <tr *ngFor="let dia of dias"><td>{{ dia.fecha }}</td><td>{{ dia.cantidad }}</td></tr>
+        </tbody></table></div>
+      </details>
+    </figure>
+    <figure *ngIf="!cargando && periodoMostrado">
+      <figcaption><h2>Comentarios por publicación</h2><p>{{ periodoMostrado }} · {{ totalComentariosPorPublicacion }} comentarios</p></figcaption>
+      <p *ngIf="!publicacionesComentadas.length">No hay publicaciones con comentarios en este período.</p>
+      <div class="donut-layout" *ngIf="publicacionesComentadas.length">
+        <div class="donut" [style.background]="fondoDona" aria-hidden="true"><span>{{ totalComentariosPorPublicacion }}<small>comentarios</small></span></div>
+        <ol class="donut-legend" aria-label="Comentarios por publicación">
+          <li *ngFor="let publicacion of publicacionesComentadas">
+            <span class="swatch" [style.background]="publicacion.color" aria-hidden="true"></span>
+            <span>{{ publicacion.titulo }}</span><strong>{{ publicacion.cantidad }}</strong>
+          </li>
+        </ol>
+      </div>
+      <p class="note">Cada segmento representa una publicación. Se cuentan los comentarios por su fecha de creación, aunque la publicación sea anterior al período o esté dada de baja.</p>
     </figure>
   </div>
 </section>

@@ -10,4 +10,14 @@ export declare class EstadisticasService {
         nombreUsuario: any;
         cantidad: number;
     }[]>;
+    private periodo;
+    comentariosPorDia(desde: string, hasta: string): Promise<{
+        fecha: string;
+        cantidad: number;
+    }[]>;
+    comentariosPorPublicacion(desde: string, hasta: string): Promise<{
+        publicacionId: string;
+        titulo: string;
+        cantidad: number;
+    }[]>;
 }

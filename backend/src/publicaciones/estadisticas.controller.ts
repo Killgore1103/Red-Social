@@ -13,4 +13,14 @@ export class EstadisticasController {
   publicacionesPorUsuario(@Query() periodo: PeriodoEstadisticasDto) {
     return this.estadisticas.publicacionesPorUsuario(periodo.desde, periodo.hasta);
   }
+
+  @Get('comentarios-por-dia')
+  comentariosPorDia(@Query() periodo: PeriodoEstadisticasDto) {
+    return this.estadisticas.comentariosPorDia(periodo.desde, periodo.hasta);
+  }
+
+  @Get('comentarios-por-publicacion')
+  comentariosPorPublicacion(@Query() periodo: PeriodoEstadisticasDto) {
+    return this.estadisticas.comentariosPorPublicacion(periodo.desde, periodo.hasta);
+  }
 }
