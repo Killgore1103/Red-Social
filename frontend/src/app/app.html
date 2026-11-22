@@ -20,11 +20,14 @@
     </a>
     </ng-container>
     <button *ngIf="sesion.activa()" class="cerrar-sesion" type="button" [disabled]="sesion.cerrando() || sesion.renovando()" (click)="sesion.cerrarSesion()">{{ sesion.cerrando() ? 'Cerrando...' : 'Cerrar sesión' }}</button>
+    <a *ngIf="sesion.activa() && sesion.esAdministrador()" routerLink="/dashboard/usuarios" routerLinkActive="active">Usuarios</a>
   </nav>
 </header>
 
 <main class="page-shell">
-  <app-spinner *ngIf="carga.cargando()" />
+  <app-spinner *ngIf="carga.cargando() || sesion.comprobando()"
+    [pantallaCompleta]="sesion.comprobando() || carga.validando()"
+    [mensaje]="sesion.comprobando() ? 'Comprobando tu sesión...' : carga.validando() ? 'Validando credenciales...' : 'Cargando...'" />
   <p class="session-error" *ngIf="sesion.errorCierre()" role="alert">{{ sesion.errorCierre() }}</p>
   <router-outlet />
 </main>
@@ -32,7 +35,7 @@
 <div *ngIf="sesion.mostrarAviso()" class="modal-fondo">
   <section class="modal-sesion" role="dialog" aria-modal="true" aria-labelledby="titulo-sesion" (keydown.escape)="sesion.continuar()">
     <h2 id="titulo-sesion">Tu sesión está por vencer</h2>
-    <p>Quedan 5 minutos o menos. ¿Querés renovar el tiempo de tu sesión?</p>
+    <p>Quedan 1 minutos o menos. ¿Querés renovar el tiempo de tu sesión?</p>
     <p *ngIf="sesion.error()" role="alert">{{ sesion.error() }}</p>
     <button type="button" [disabled]="sesion.renovando()" (click)="sesion.extender()">{{ sesion.renovando() ? 'Extendiendo...' : 'Extender sesión' }}</button>
     <button type="button" [disabled]="sesion.renovando()" (click)="sesion.continuar()">Continuar sin extender</button>

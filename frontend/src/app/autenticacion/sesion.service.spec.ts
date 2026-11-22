@@ -18,22 +18,22 @@ describe('Sesión y renovación', () => {
   });
   afterEach(() => { http.verify(); sesion.limpiar(); vi.useRealTimers(); });
 
-  it('avisa a los 10 minutos y vuelve al login a los 15 aunque se cierre el aviso', () => {
+  it('avisa un minuto antes y vuelve al login a los 15 aunque se cierre el aviso', () => {
     sesion.programar(Date.now() + 15 * 60 * 1000);
-    vi.advanceTimersByTime(10 * 60 * 1000 - 1);
+    vi.advanceTimersByTime(14 * 60 * 1000 - 1);
     expect(sesion.mostrarAviso()).toBe(false);
     vi.advanceTimersByTime(1);
     expect(sesion.mostrarAviso()).toBe(true);
     sesion.continuar();
-    vi.advanceTimersByTime(5 * 60 * 1000);
+    vi.advanceTimersByTime(60 * 1000);
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/iniciar-sesion', { replaceUrl: true });
   });
 
   it('respeta el tiempo restante al recuperar una sesión después de recargar', () => {
-    sesion.programar(Date.now() + 4 * 60 * 1000);
+    sesion.programar(Date.now() + 30 * 1000);
     vi.advanceTimersByTime(0);
     expect(sesion.mostrarAviso()).toBe(true);
-    vi.advanceTimersByTime(4 * 60 * 1000);
+    vi.advanceTimersByTime(30 * 1000);
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalled();
   });
 
@@ -51,15 +51,15 @@ describe('Sesión y renovación', () => {
 
   it('renueva mediante cookie y reemplaza el contador anterior', () => {
     sesion.programar(Date.now() + 15 * 60 * 1000);
-    vi.advanceTimersByTime(10 * 60 * 1000);
+    vi.advanceTimersByTime(14 * 60 * 1000);
     sesion.extender();
     const peticion = http.expectOne(`${API_BASE_URL}/autenticacion/refrescar`);
     expect(peticion.request.withCredentials).toBe(true);
     peticion.flush({ venceEn: Date.now() + 15 * 60 * 1000 });
     expect(sesion.mostrarAviso()).toBe(false);
-    vi.advanceTimersByTime(5 * 60 * 1000);
+    vi.advanceTimersByTime(60 * 1000);
     expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(5 * 60 * 1000);
+    vi.advanceTimersByTime(13 * 60 * 1000);
     expect(sesion.mostrarAviso()).toBe(true);
   });
 

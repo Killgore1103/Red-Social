@@ -14,7 +14,7 @@ let SesionesService = class SesionesService {
     constructor(jwt) {
         this.jwt = jwt;
     }
-    duracionMinutos = 2;
+    duracionMinutos = 3;
     duracion = this.duracionMinutos * 60 * 1000;
     nombreCookie = 'sesionRedSocial';
     leerCookie(solicitud) {

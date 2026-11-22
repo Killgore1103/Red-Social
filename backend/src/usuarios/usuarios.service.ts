@@ -74,4 +74,10 @@ export class UsuariosService {
       .select('nombreUsuario').lean().exec();
     return new Map(usuarios.map((usuario) => [usuario._id.toString(), usuario.nombreUsuario]));
   }
+
+  async listarUsuarios() {
+    const usuarios = await this.usuarioModel.find().select('-contrasena')
+      .sort({ nombreUsuario: 1, _id: 1 }).lean().exec();
+    return usuarios.map((usuario) => this.serializarUsuario(usuario));
+  }
 }

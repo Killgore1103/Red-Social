@@ -1,0 +1,24 @@
+<section class="users-shell" aria-labelledby="usuarios-titulo">
+  <header class="users-header">
+    <span class="eyebrow">Murkoff / Administración de personal</span>
+    <h1 id="usuarios-titulo">Usuarios</h1>
+    <p>Listado de cuentas registradas · Acceso exclusivo para administradores</p>
+  </header>
+  <div class="users-content">
+    <p *ngIf="cargando" role="status">Consultando archivo de usuarios...</p>
+    <div *ngIf="error" role="alert">
+      <p>{{ error }}</p><button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+    <ng-container *ngIf="!cargando && !error">
+      <p class="total">{{ usuarios.length }} cuentas registradas</p>
+      <p *ngIf="!usuarios.length">No hay usuarios para mostrar.</p>
+      <ul class="users-list">
+        <li *ngFor="let usuario of usuarios">
+          <img [src]="imagen(usuario.imagenPerfil)" [alt]="'Foto de ' + usuario.nombreUsuario" />
+          <div class="identity"><h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2><p>{{ '@' + usuario.nombreUsuario }}</p><p>{{ usuario.email }}</p></div>
+          <span class="role">{{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}</span>
+        </li>
+      </ul>
+    </ng-container>
+  </div>
+</section>

@@ -14,6 +14,7 @@ import { Controller, BadRequestException, Body, Get, Param, Post, Put, Res, Uplo
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
+import { GuardiaAdministrador } from '../autenticacion/guardia-administrador.js';
 import { multerConfig } from '../config/multer.config.js';
 import { ImagenInterceptor } from '../config/imagen.interceptor.js';
 import { UsuariosService } from './usuarios.service.js';
@@ -25,6 +26,9 @@ let UsuariosController = class UsuariosController {
     constructor(usuariosService, sesionesService) {
         this.usuariosService = usuariosService;
         this.sesionesService = sesionesService;
+    }
+    listarUsuarios() {
+        return this.usuariosService.listarUsuarios();
     }
     async editarMiPerfil(solicitante, dto, respuesta) {
         const usuario = await this.usuariosService.actualizarPerfil(solicitante.sub, dto);
@@ -44,6 +48,13 @@ let UsuariosController = class UsuariosController {
         return this.usuariosService.actualizarImagenPerfil(solicitante.sub, imagenPerfil);
     }
 };
+__decorate([
+    Get(),
+    UseGuards(GuardiaSesion, GuardiaAdministrador),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], UsuariosController.prototype, "listarUsuarios", null);
 __decorate([
     Put('mi-perfil'),
     UseGuards(GuardiaSesion),

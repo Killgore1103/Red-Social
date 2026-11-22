@@ -1,0 +1,15 @@
+:host { display:block; }
+.users-shell { max-width:1040px; margin:auto; padding:2.5rem 1rem 4rem; }
+.users-header { background:var(--green); color:#e4e7dc; padding:1.5rem 2rem; border:1px solid #819382; border-bottom:5px solid var(--red); }
+.users-header .eyebrow { color:#c3ccbd; }
+.users-header p { font-size:0.75rem; margin-bottom:0; }
+.users-content { padding:1.5rem 2rem; background:var(--paper); border:1px solid var(--rule); box-shadow:5px 5px #101814; }
+.total { font-size:0.75rem; text-transform:uppercase; }
+.users-list { padding:0; margin:0; list-style:none; }
+li { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding:1.25rem 0; border-top:1px solid var(--rule); }
+img { width:56px; height:68px; object-fit:cover; filter:grayscale(1); border:1px solid var(--rule); }
+.identity { flex:1; min-width:0; }
+h2 { margin:0; overflow-wrap:anywhere; }
+.identity p { font-size:0.75rem; margin:0.3rem 0 0; }
+.role { font-size:0.65rem; border:1px solid var(--rule); padding:0.5rem; text-transform:uppercase; }
+@media(max-width:640px) { .users-shell { padding:1.25rem 0.75rem 2rem; } .users-header,.users-content { padding:1.25rem; } }

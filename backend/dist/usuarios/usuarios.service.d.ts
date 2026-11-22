@@ -42,4 +42,16 @@ export declare class UsuariosService {
         creadoEn: any;
     }>;
     obtenerNombresUsuario(ids: string[]): Promise<Map<string, string>>;
+    listarUsuarios(): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }[]>;
 }

@@ -7,6 +7,18 @@ export declare class UsuariosController {
     private readonly usuariosService;
     private readonly sesionesService;
     constructor(usuariosService: UsuariosService, sesionesService: SesionesService);
+    listarUsuarios(): Promise<{
+        id: any;
+        nombre: any;
+        apellido: any;
+        fechaNacimiento: any;
+        biografia: any;
+        nombreUsuario: any;
+        email: any;
+        perfil: any;
+        imagenPerfil: any;
+        creadoEn: any;
+    }[]>;
     editarMiPerfil(solicitante: SolicitanteAutenticado, dto: EditarPerfilDto, respuesta: Response): Promise<{
         venceEn: number;
         id: any;

@@ -14,6 +14,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Solicitante } from '../autenticacion/decorador-solicitante.js';
 import { GuardiaSesion } from '../autenticacion/guardia-sesion.js';
+import { GuardiaAdministrador } from '../autenticacion/guardia-administrador.js';
 import type { SolicitanteAutenticado } from '../autenticacion/solicitante.interface.js';
 import { multerConfig } from '../config/multer.config.js';
 import { ImagenInterceptor } from '../config/imagen.interceptor.js';
@@ -25,6 +26,12 @@ import type { Response } from 'express';
 @Controller('usuarios')
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService, private readonly sesionesService: SesionesService) {}
+
+  @Get()
+  @UseGuards(GuardiaSesion, GuardiaAdministrador)
+  listarUsuarios() {
+    return this.usuariosService.listarUsuarios();
+  }
 
   @Put('mi-perfil')
   @UseGuards(GuardiaSesion)

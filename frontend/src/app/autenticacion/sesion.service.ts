@@ -15,6 +15,7 @@ export class SesionService {
   readonly renovando = signal(false);
   readonly error = signal('');
   readonly activa = signal(false);
+  readonly esAdministrador = signal(false);
   readonly comprobando = signal(true);
   readonly errorComprobacion = signal(false);
   readonly cerrando = signal(false);
@@ -35,11 +36,13 @@ export class SesionService {
 
   programar(venceEn: number): void {
     if (this.venceEn === venceEn) return;
+    const esAdministrador = this.esAdministrador();
     this.limpiar();
     this.venceEn = venceEn;
     const restante = venceEn - Date.now();
     if (restante <= 0) { this.finalizar(); return; }
     this.activa.set(true);
+    this.esAdministrador.set(esAdministrador);
     this.comprobando.set(false);
     this.aviso = setTimeout(() => this.mostrarAviso.set(true), Math.max(0, restante - 1 * 60 * 1000));
     this.vencimiento = setTimeout(() => this.finalizar(), restante);
@@ -65,6 +68,7 @@ export class SesionService {
     clearTimeout(this.vencimiento);
     this.venceEn = 0;
     this.activa.set(false);
+    this.esAdministrador.set(false);
     this.mostrarAviso.set(false);
     this.error.set('');
     this.errorCierre.set('');
