@@ -30,6 +30,12 @@
       <button type="submit" class="primary-button" [disabled]="guardando">{{ guardando ? 'Ingresando...' : 'Entrar' }}</button>
     </form>
 
+    <div class="quick-access" aria-label="Accesos rápidos">
+      <span class="eyebrow">Acceso rápido</span>
+      <button type="button" [disabled]="guardando" (click)="ingresarComo('usuario')">Ingresar como usuario</button>
+      <button type="button" [disabled]="guardando" (click)="ingresarComo('administrador')">Ingresar como administrador</button>
+    </div>
+
     <p class="status-message" *ngIf="mensajeEstado">
       {{ mensajeEstado }}
     </p>

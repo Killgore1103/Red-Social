@@ -36,6 +36,15 @@ export class IniciarSesionComponent {
   mensajeEstado = '';
   guardando = false;
 
+  ingresarComo(perfil: 'usuario' | 'administrador'): void {
+    if (this.guardando) return;
+    this.formularioInicioSesion.setValue({
+      identificador: perfil === 'administrador' ? 'admin@admin.com' : 'gonzalito@gmail.com',
+      contrasena: 'CONTRASEÑA1',
+    });
+    this.onSubmit();
+  }
+
   onSubmit(): void {
     if (this.guardando) return;
     this.formularioInicioSesion.markAllAsTouched();
